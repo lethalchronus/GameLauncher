@@ -2,14 +2,21 @@
 
 **A small, portable game launcher for Windows.** Drop your game shortcuts into a folder and the launcher shows them as a clean capsule-art library, with artwork fetched automatically from [SteamGridDB](https://www.steamgriddb.com/). Everything it reads or writes stays inside its own folder: no installer, no registry changes, nothing left behind.
 
+<p align="center">
+
+[![release](https://img.shields.io/github/v/release/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
+[![downloads](https://img.shields.io/github/downloads/lethalchronus/GameLauncher/total?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
+![platform](https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
+
+</p>
+
 <!-- Add screenshots here, for example:
 ![Library view](screenshots/library.png)
 ![Settings](screenshots/settings.png)
 -->
 
 https://github.com/user-attachments/assets/ecdfc21d-4f0f-4bee-9dc2-a01e8925c254
-
-[![release](https://img.shields.io/github/v/release/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
 
 ## Features
 
