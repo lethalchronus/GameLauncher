@@ -1,24 +1,43 @@
+<div align="center">
+
 # Game Launcher
 
-**A small, portable game launcher for Windows.** Drop your game shortcuts into a folder and the launcher shows them as a clean capsule-art library, with artwork fetched automatically from [SteamGridDB](https://www.steamgriddb.com/). Everything it reads or writes stays inside its own folder: no installer, no registry changes, nothing left behind.
+**A small, portable game launcher for Windows.**
+Drop your shortcuts into a folder and get a console-style capsule-art library with automatic SteamGridDB artwork, full gamepad support and an on-screen keyboard.
+
+[![release](https://img.shields.io/github/v/release/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
+[![downloads](https://img.shields.io/github/downloads/lethalchronus/GameLauncher/total?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
+[![stars](https://img.shields.io/github/stars/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/stargazers)
+[![last commit](https://img.shields.io/github/last-commit/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/commits/main)
+![platform](https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white)
+![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.x-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![gamepad](https://img.shields.io/badge/gamepad-XInput-107C10?style=flat-square&logo=xbox&logoColor=white)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
+
+[![Download](https://img.shields.io/badge/Download-GameLauncher.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/GameLauncher/releases)
+[![Join our Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
 
 <!-- Add screenshots here, for example:
 ![Library view](screenshots/library.png)
 ![Settings](screenshots/settings.png)
 -->
 
-https://github.com/user-attachments/assets/13c4a97a-3e69-42b7-88d0-33bdd3251593
+https://github.com/user-attachments/assets/0196f3b6-031a-4949-93b8-014907025b19
+
+</div>
+
+---
 
 ## Features
 
 - **Shortcut-based library:** every `.lnk` or `.url` in the `Shortcuts` folder becomes a tile, and the list updates live. You can also click **+** (`Ctrl+O`), pick a game's `.exe`, type a name, and the shortcut is created for you.
-- **Automatic artwork:** capsule art comes from SteamGridDB. Names are matched smartly: the full title first, then without subtitle or edition words, then with trailing words dropped (e.g. "Tekken 6 Native Online" finds "Tekken 6"). Generic shortcut names like "Game", "Launcher" or "Play" fall back to the program's product name or folder name.
+- **Automatic artwork:** capsule art comes from [SteamGridDB](https://www.steamgriddb.com/). Names are matched smartly: the full title first, then without subtitle or edition words, then with trailing words dropped (e.g. "Tekken 6 Native Online" finds "Tekken 6"). Generic shortcut names like "Game", "Launcher" or "Play" fall back to the program's product name or folder name.
 - **Fix wrong art in seconds:** right-click a tile to choose artwork from thumbnails, cycle to the next artwork, re-download, search with a different name, or use a SteamGridDB game ID.
 - **Full gamepad support:** navigate, launch, favorite, sort, search and change settings with an Xbox or any XInput controller.
 - **On-screen keyboard:** opens automatically when you need to type with a controller or touch (search, API key, rename, game ID).
 - **Favorites and sorting:** sort A-Z, Recently played, or Favorites only. Favorites show a star on their tile.
-- **Flexible launch behavior:** keep the launcher open, minimize it and have it return when the game exits, or close it.
-- **Smooth UI:** pre-rendered tiles for fluid scrolling (plain GDI+, nothing extra to install), Immersive and Compact layouts, adjustable text size, custom background with dimming, accent colors (including one taken from your background), and optional interface sounds.
+- **Flexible launch behavior:** keep the launcher open, minimize it and have it return when the game exits, or close it. It brings itself back to the front when the game closes.
+- **Smooth UI:** pre-rendered tiles for fluid scrolling (plain GDI+, nothing extra to install), Immersive and Compact layouts, adjustable text size, custom background with dimming, accent colours (including one taken from your background), and optional interface sounds.
 - **Intro video:** a short built-in intro, or your own (mp4, m4v, mov, wmv, avi, mkv). It can be switched off.
 - **Windowed or fullscreen:** toggle with `F11` or in Settings.
 - **Safe by design:** "Delete from list" removes only the shortcut, never the game, and asks first. An unreadable `library.json` is kept as `library.json.bad` instead of being overwritten.
@@ -26,17 +45,16 @@ https://github.com/user-attachments/assets/13c4a97a-3e69-42b7-88d0-33bdd3251593
 
 ## Requirements
 
-- Windows (builds with the `csc.exe` that ships with Windows; no installs needed)
-- A free SteamGridDB API key for artwork
+- Windows
+- A free [SteamGridDB](https://www.steamgriddb.com/) API key for artwork
 - A writable folder (not `Program Files`)
 - Optional: the WPF media player that ships with Windows, for the intro video (`build.bat` enables it automatically when found)
 
-## Build
+## Download or build
 
-1. Double-click **`build.bat`**.
-2. Optional: place an `intro.mp4` next to `build.bat` before building to compile it in as the default intro.
+**Download:** grab `GameLauncher.exe` from the [Releases](https://github.com/lethalchronus/GameLauncher/releases) page and put it in its own folder.
 
-If the launcher from the same folder is still running, `build.bat` closes it first and retries once if the file is still locked.
+**Build it yourself:** double-click `build.bat`. It uses the `csc.exe` that ships with Windows, so nothing needs to be installed. Place an `intro.mp4` next to `build.bat` first if you want it compiled in as the default intro. If the launcher from the same folder is still running, `build.bat` closes it first and retries once if the file is still locked.
 
 ## Getting started
 
@@ -66,7 +84,7 @@ If the launcher from the same folder is still running, `build.bat` closes it fir
 
 Launching shows "Launching" in the middle of the screen for 1.5 seconds; `Esc` or B cancels it. `Ctrl` + mouse wheel intentionally does nothing (no accidental zooming); tile size comes from **Layout** in Settings. The pad is ignored while another window (your game) has focus.
 
-## On-screen keyboard (controller / touch)
+### On-screen keyboard (controller / touch)
 
 D-pad moves, A types, X deletes, Y adds a space, LB / RB move the cursor, Back (Select) toggles shift, Start confirms, B cancels. The Paste key inserts the clipboard, handy for the API key. With a real keyboard and mouse you simply type.
 
@@ -111,10 +129,15 @@ Everything lives next to the exe:
 - **No artwork at all:** check that your SteamGridDB API key is set in Settings, then see `log.txt` for which search term matched or failed.
 - **Intro video doesn't play:** if it can't start within 8 seconds the launcher starts normally; `log.txt` says why.
 - **Launcher doesn't return after a game closes:** check `log.txt` for what it tracked, and try increasing `ReturnDelay`.
+- **SmartScreen warning:** Windows may warn about an unsigned exe. Click **More info** > **Run anyway** if you trust the source.
 
-## License
+## Community and support
 
-Add your license here (e.g. MIT) and include a `LICENSE` file.
+Questions, bug reports or ideas? Join the Discord:
+
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/tTUCbmvF8a)
+
+You can also open an [issue](https://github.com/lethalchronus/GameLauncher/issues) on GitHub. If you attach `log.txt`, check it first, since it can contain file paths.
 
 ## Credits
 
