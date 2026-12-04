@@ -1,6 +1,6 @@
 <div align="center">
 
-# Game Launcher
+<img width="1920" height="501" alt="{4D41EE24-BF0C-414E-B8FE-C5E560F0CC42}" src="https://github.com/user-attachments/assets/68d0c41f-cfdb-443e-8193-b9e93c5a6f06" />
 
 **A small, portable game launcher for Windows.**
 Add your games from Steam, Epic, Xbox, GOG, Ubisoft and EA, or drop shortcuts into a folder, and get a console-style capsule-art library with automatic SteamGridDB artwork, full gamepad support and an on-screen keyboard.
