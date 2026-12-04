@@ -2,15 +2,12 @@
 
 **A small, portable game launcher for Windows.** Drop your game shortcuts into a folder and the launcher shows them as a clean capsule-art library, with artwork fetched automatically from [SteamGridDB](https://www.steamgriddb.com/). Everything it reads or writes stays inside its own folder: no installer, no registry changes, nothing left behind.
 
-> Version 2.3.1 (Stable)
-
 <!-- Add screenshots here, for example:
 ![Library view](screenshots/library.png)
 ![Settings](screenshots/settings.png)
 -->
 
 https://github.com/user-attachments/assets/13c4a97a-3e69-42b7-88d0-33bdd3251593
-
 
 ## Features
 
