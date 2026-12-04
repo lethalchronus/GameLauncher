@@ -22,6 +22,8 @@ Drop your shortcuts into a folder and get a console-style capsule-art library wi
 ![Settings](screenshots/settings.png)
 -->
 
+https://github.com/user-attachments/assets/0196f3b6-031a-4949-93b8-014907025b19
+
 </div>
 
 ---
