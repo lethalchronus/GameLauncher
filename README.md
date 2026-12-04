@@ -9,6 +9,9 @@
 ![Settings](screenshots/settings.png)
 -->
 
+https://github.com/user-attachments/assets/13c4a97a-3e69-42b7-88d0-33bdd3251593
+
+
 ## Features
 
 - **Shortcut-based library:** every `.lnk` or `.url` in the `Shortcuts` folder becomes a tile, and the list updates live. You can also click **+** (`Ctrl+O`), pick a game's `.exe`, type a name, and the shortcut is created for you.
