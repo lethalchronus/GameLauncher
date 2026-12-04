@@ -1,3 +1,5 @@
+<div align="center">
+
 # Game Launcher
 
 **A small, portable game launcher for Windows.** Drop your game shortcuts into a folder and the launcher shows them as a clean capsule-art library, with artwork fetched automatically from [SteamGridDB](https://www.steamgriddb.com/). Everything it reads or writes stays inside its own folder: no installer, no registry changes, nothing left behind.
@@ -128,3 +130,5 @@ Add your license here (e.g. MIT) and include a `LICENSE` file.
 ## Credits
 
 Artwork provided by [SteamGridDB](https://www.steamgriddb.com/).
+
+</div>
