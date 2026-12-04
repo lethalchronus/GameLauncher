@@ -139,10 +139,6 @@ Questions, bug reports or ideas? Join the Discord:
 
 You can also open an [issue](https://github.com/lethalchronus/GameLauncher/issues) on GitHub. If you attach `log.txt`, check it first, since it can contain file paths.
 
-## License
-
-Add your license here (e.g. MIT) and include a `LICENSE` file.
-
 ## Credits
 
 Artwork provided by [SteamGridDB](https://www.steamgriddb.com/).
