@@ -7,7 +7,9 @@
 ![Settings](screenshots/settings.png)
 -->
 
-https://github.com/user-attachments/assets/13c4a97a-3e69-42b7-88d0-33bdd3251593
+https://github.com/user-attachments/assets/ecdfc21d-4f0f-4bee-9dc2-a01e8925c254
+
+[![release](https://img.shields.io/github/v/release/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
 
 ## Features
 
