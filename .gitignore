@@ -1,0 +1,10 @@
+*.exe
+config.ini
+library.json
+library.json.bad
+log.txt
+Cache/
+Shortcuts/
+background.*
+intro_custom.*
+SteamGridDB-API.txt
