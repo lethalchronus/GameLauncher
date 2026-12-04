@@ -20,6 +20,8 @@
 
 https://github.com/user-attachments/assets/ecdfc21d-4f0f-4bee-9dc2-a01e8925c254
 
+</div>
+
 ## Features
 
 - **Shortcut-based library:** every `.lnk` or `.url` in the `Shortcuts` folder becomes a tile, and the list updates live. You can also click **+** (`Ctrl+O`), pick a game's `.exe`, type a name, and the shortcut is created for you.
@@ -131,4 +133,4 @@ Add your license here (e.g. MIT) and include a `LICENSE` file.
 
 Artwork provided by [SteamGridDB](https://www.steamgriddb.com/).
 
-</div>
+
