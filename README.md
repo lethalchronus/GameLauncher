@@ -5,6 +5,8 @@
 **A small, portable game launcher for Windows.**
 Add your games from Steam, Epic, Xbox, GOG, Ubisoft and EA, or drop shortcuts into a folder, and get a console-style capsule-art library with automatic SteamGridDB artwork, full gamepad support and an on-screen keyboard.
 
+[![Buy me a coffee](https://img.shields.io/badge/☕_Buy_me_a_coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white&labelColor=29abe0)](https://ko-fi.com/payaso13th)
+
 [![release](https://img.shields.io/github/v/release/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
 [![downloads](https://img.shields.io/github/downloads/lethalchronus/GameLauncher/total?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
 [![stars](https://img.shields.io/github/stars/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/stargazers)
