@@ -6,7 +6,7 @@
 //  >>> AI / ASSISTANT: READ THIS FIRST <<<
 //  This file carries its own version number and its own working rules, so you do not need to be told them.
 //
-//  VERSION 2.21.0 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
+//  VERSION 2.22.3 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
 //
 //  BEFORE YOU EDIT
 //   1. Tell the user which VERSION you are working from. If the user mentions a different or newer version number than the
@@ -27,6 +27,43 @@
 // ======================================================================================================================
 //
 //  CHANGELOG (newest first; version numbers only, no dates)
+//   2.22.3 Smoother scrolling (patch: performance only; looks the same at rest, no setting needed). From log.txt on a 1920x1080 / 120 Hz /
+//          150 % screen: a scroll frame cost 15-23 ms and arrived every 18-26 ms (about 40 fps, worst frames 45-55 ms). Causes found and fixed:
+//          (1) The selected tile (bigger, glow, shadow, title) was drawn live every frame, and during a scroll two tiles were live (the one
+//          gaining and the one losing the selection), about 6 ms each. At rest the selected tile is now rendered once into a bitmap and copied,
+//          like the other tiles, and while the list moves (or when frames are slow) the selection no longer eases in and out, so no tile is
+//          drawn live while scrolling. (2) Frames were driven by a WM_TIMER, which is low priority, cannot tick faster than about 15 ms and
+//          waits behind the previous paint. While something animates, frames are now paced by the monitor's refresh (DwmFlush from the message
+//          loop's idle time); if that cannot work the old timer is used (SmoothScroll=0 in config.ini forces the timer). (3) The art decoder
+//          (one background thread, GDI+, which has a single lock per process) kept decoding every row that flew past during a long scroll
+//          and made the next paint wait for it; it now waits while the list is travelling more than 1.5 rows (the covers of the rows you stop
+//          on fill in right after; if you keep going it still decodes one cover per 1.5 s). "Perf setup" in log.txt now says which frame loop
+//          is used. New key in config.ini: SmoothScroll (default 1).
+//   2.22.2 Interface polish (patch: layout, spacing and contrast only; no setting, key or behaviour changed). (1) The "Search games" hint in the
+//          search box was drawn underneath the text box and never showed; it is now the text box's own hint, in the box's font, so it follows
+//          Text size. (2) The tile grid shares its leftover pixels between the left and right margins (they could differ by several pixels, the
+//          row looked pushed to the left). (3) Header: the clock column is as wide as the clock needs (it reserved a fixed 130 px, which left a
+//          wide empty gap before the clock), and the game count and the clock now use matching text sizes. (4) The hint lines in Settings
+//          are lighter (Theme.Hint) so they are readable on the dark panel, and two hints that were cut with "..." are shorter.
+//          (5) The Exit / Settings footer pills have the same space left and right of their content. All sizes still go through Theme.Scale /
+//          the window DPI, so 100 / 125 / 150 / 175 % keep the same proportions.
+//   2.22.1 One switch for Start with Windows (patch: the second switch of 2.22.0 is gone). "Skip Windows startup delay" (StartNoDelay) was
+//          redundant, so Start with Windows now does both: it adds the startup entry AND sets Windows' own StartupDelayInMSec to 0 for your
+//          account, so the launcher opens as soon as the desktop has loaded instead of about 10 s later (that setting also applies to your other
+//          startup apps; it takes effect at the next sign-in). Turning the switch off removes the entry and the 0 again (the 0 only if it is 0).
+//          The start-up repair also adds the 0 back when the value is missing, but never replaces a delay you set yourself. An old config.ini
+//          that still has StartNoDelay= is simply ignored. Settings > BEHAVIOR has one row and the wizard keeps its one row on page 5.
+//   2.22.0 Start with Windows. New switch Settings > BEHAVIOR > Start with Windows (StartWithWindows=1 in config.ini, OFF by default), also on
+//          page 5 of the setup wizard (Behavior) and in its summary; the wizard applies it when you press Finish, Settings when you save.
+//          It adds one value to the current user's own Run key (HKCU, no administrator rights, no scheduled task, nothing system-wide), pointing at
+//          this exe, so the launcher opens when you sign in; turning it off removes the value. If you switched the entry off in Task Manager >
+//          Startup apps, turning the switch on here turns it on again; the repair at start-up never overrides Task Manager. If the folder is
+//          moved or renamed the stored path is corrected at the next start (written to log.txt). Second switch Settings > BEHAVIOR > Skip Windows
+//          startup delay (StartNoDelay=1, OFF by default): sets Windows' own StartupDelayInMSec to 0 for your account, so Windows starts all of
+//          your startup apps at once instead of after about 10 s; turning it off removes that value again, but only if it is 0, so a delay you
+//          set yourself is never touched. Windows starts these items after the desktop (and taskbar) has loaded; a normal program cannot run
+//          before that, so the launcher's fullscreen window covers the taskbar as soon as it is up. log.txt shows "start with Windows=on/off" on
+//          the Ready line and a line whenever either switch is applied. New keys in config.ini: StartWithWindows, StartNoDelay.
 //   2.21.0 Dim and Fade are off by default, both are in the setup wizard, and the start-up fade is easier to see. (1) "Dim behind menus"
 //          (DimDialogs) is now OFF by default, like "Fade menus" (FadeMenus). A config.ini that already has DimDialogs=0 or 1 keeps its value;
 //          only a new install, or a config.ini without the key, gets the new default. (2) Both switches are on the wizard's page 3, now called
@@ -290,15 +327,15 @@ using WinTimer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Game Launcher")]
 [assembly: AssemblyProduct("Game Launcher")]
-[assembly: AssemblyVersion("2.21.0.0")]
-[assembly: AssemblyFileVersion("2.21.0.0")]
+[assembly: AssemblyVersion("2.22.3.0")]
+[assembly: AssemblyFileVersion("2.22.3.0")]
 
 namespace GameLauncher
 {
     // The version of this build. Bump it (and the header comment + CHANGELOG at the top of the file) with every change.
     static class AppInfo
     {
-        public const string Version = "2.21.0";
+        public const string Version = "2.22.3";
         public const int ExitHoldMs = 1500;       // how long Back + Start / Ctrl + Alt + Q must be held to ask "exit the game?"
         public const string Channel = "Stable";   // label shown after the version; only the user decides when it changes
         public static string Full { get { return "v" + Version + " (" + Channel + ")"; } }
@@ -329,6 +366,145 @@ namespace GameLauncher
         public static readonly string Library = Path.Combine(AppDir, "library.json");
         public static readonly string LogFile = Path.Combine(AppDir, "log.txt");
         public static readonly string KeyTxt = Path.Combine(AppDir, "SteamGridDB-API.txt");
+    }
+
+    // Start with Windows. Everything is in the current user's own registry: no administrator rights, no scheduled task, no service.
+    //  - One value under HKCU\...\Run starts the launcher when the user signs in. Windows starts Run items once the desktop has loaded,
+    //    so the taskbar is already there; the launcher's own fullscreen window then covers it.
+    //  - Together with it StartupDelayInMSec = 0 under HKCU\...\Explorer\Serialize. Without it Windows waits about 10 s after the desktop
+    //    appears before it starts the startup apps of that user, so the launcher opens as soon as the desktop has loaded. The value belongs
+    //    to Windows (it also applies to the user's other startup apps) and is only removed again if it is 0.
+    //  - StartupApproved is the on / off flag that Task Manager > Startup apps writes. It is cleared when the user turns the switch on
+    //    here, and is never touched by the start-up repair, so a launcher switched off in Task Manager stays off.
+    static class AutoStart
+    {
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+        const string SerializeKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize";
+        const string Name = "GameLauncher";
+        const string DelayName = "StartupDelayInMSec";
+
+        static string Command()
+        {
+            return "\"" + Application.ExecutablePath + "\"";
+        }
+
+        static string Stored()
+        {
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, false))
+                {
+                    string v = (k == null) ? null : k.GetValue(Name) as string;
+                    return v ?? "";
+                }
+            }
+            catch (Exception) { return ""; }
+        }
+
+        public static bool Registered()
+        {
+            return string.Equals(Stored(), Command(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        // After the user changed the switch (Settings or the setup wizard saved it). One switch does both things: the Run entry, and the removal
+        // of Windows' startup delay, so the launcher opens as soon as the desktop has loaded.
+        public static void Apply(Settings cfg)
+        {
+            bool on = cfg.StartWithWindows;
+            try
+            {
+                SetRun(on);
+                Log.Write("Start with Windows: " + (on ? "on (" + Command() + ")" : "off"));
+            }
+            catch (Exception ex) { Log.Write("Start with Windows: could not be " + (on ? "turned on" : "turned off") + " (" + ex.Message + ")"); }
+            try
+            {
+                SetNoDelay(on);
+                Log.Write("Windows startup delay: " + (on ? "removed (StartupDelayInMSec = 0, takes effect at the next sign-in)" : "back to normal"));
+            }
+            catch (Exception ex) { Log.Write("Windows startup delay: could not be changed (" + ex.Message + ")"); }
+        }
+
+        // At every start, only while the switch is on: if the stored path is missing or points to another place (the folder was moved or
+        // renamed), point it at this copy; if there is no startup-delay value at all, add the 0 again. A delay the user set themselves, and
+        // the on / off flag of Task Manager, are left alone.
+        public static void Heal(Settings cfg)
+        {
+            if (cfg == null || !cfg.StartWithWindows) return;
+            try
+            {
+                if (!Registered())
+                {
+                    using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey))
+                    {
+                        if (k == null) return;
+                        k.SetValue(Name, Command(), Microsoft.Win32.RegistryValueKind.String);
+                    }
+                    Log.Write("Start with Windows: the stored path was updated to " + Application.ExecutablePath);
+                }
+            }
+            catch (Exception ex) { Log.Write("Start with Windows: could not update the stored path (" + ex.Message + ")"); }
+            try
+            {
+                if (!DelayValueExists())
+                {
+                    SetNoDelay(true);
+                    Log.Write("Windows startup delay: removed again (StartupDelayInMSec = 0, takes effect at the next sign-in)");
+                }
+            }
+            catch (Exception ex) { Log.Write("Windows startup delay: could not be changed (" + ex.Message + ")"); }
+        }
+
+        static bool DelayValueExists()
+        {
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(SerializeKey, false))
+            {
+                return k != null && k.GetValue(DelayName) != null;
+            }
+        }
+
+        static void SetRun(bool on)
+        {
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey))
+            {
+                if (k == null) throw new InvalidOperationException("the Run key could not be opened");
+                if (on) k.SetValue(Name, Command(), Microsoft.Win32.RegistryValueKind.String);
+                else if (k.GetValue(Name) != null) k.DeleteValue(Name, false);
+            }
+            if (on)
+            {
+                try
+                {
+                    using (Microsoft.Win32.RegistryKey a = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ApprovedKey, true))
+                    {
+                        if (a != null && a.GetValue(Name) != null) a.DeleteValue(Name, false);   // switched off in Task Manager earlier: the user now wants it on
+                    }
+                }
+                catch (Exception) { }
+            }
+        }
+
+        static void SetNoDelay(bool on)
+        {
+            if (on)
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(SerializeKey))
+                {
+                    if (k == null) throw new InvalidOperationException("the Serialize key could not be opened");
+                    k.SetValue(DelayName, 0, Microsoft.Win32.RegistryValueKind.DWord);
+                }
+            }
+            else
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(SerializeKey, true))
+                {
+                    if (k == null) return;
+                    object v = k.GetValue(DelayName);
+                    if (v is int && (int)v == 0) k.DeleteValue(DelayName, false);   // only our own value (0); a delay the user set themselves stays
+                }
+            }
+        }
     }
 
     static class Log
@@ -397,6 +573,7 @@ namespace GameLauncher
         public static Color Text = Color.FromArgb(242, 245, 248);
         public static Color Muted = Color.FromArgb(138, 148, 163);
         public static Color Dim = Color.FromArgb(92, 101, 115);
+        public static Color Hint = Color.FromArgb(124, 134, 150);   // secondary text on the dark panels (hint lines): between Dim and Muted
         public static Color Accent = Color.FromArgb(34, 211, 238);
         public static float TextScale = 1f;
         public static readonly string IconFont = PickIconFont();
@@ -1648,8 +1825,10 @@ namespace GameLauncher
         public bool IntroEnabled = true;          // IntroEnabled=0: no intro video at start
         public string LastGame = "";              // shortcut file name of the game that was selected last (the launcher opens on it)
         public bool HideCursor = true;            // HideCursor=0: keep the mouse pointer visible while using the pad / keyboard
+        public bool SmoothScroll = true;          // SmoothScroll=0: frames are paced by a plain timer instead of the monitor refresh (only if the new pacing misbehaves)
         public bool DimDialogs = false;           // DimDialogs=1: darken the launcher behind menus and dialogs (off by default; Settings > THEME > Dim behind menus)
         public bool FadeMenus = false;            // FadeMenus=1: menus and windows fade in and out (off by default; Settings > THEME > Fade menus)
+        public bool StartWithWindows = false;     // StartWithWindows=1: start the launcher as soon as Windows has loaded your desktop after you sign in (off by default; Settings > BEHAVIOR, setup wizard page 5)
         public bool HideLaunchers = true;         // HideLaunchers=0: do not minimize the Steam / Epic / ... window after a launcher game starts
         public bool BlockSteamInput = true;       // BlockSteamInput=0: do not ignore the keys / clicks Steam Input adds to a pad button
         public string GlyphSet = "Xbox";          // Glyphs=: how controller buttons are shown: Minimal | Xbox | PlayStation | Nintendo
@@ -1684,9 +1863,11 @@ namespace GameLauncher
                         case "category": if (CategoryTabs.Valid(v)) s.Category = v; break;
                         case "lastgame": s.LastGame = v; break;
                         case "hidecursor": s.HideCursor = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "smoothscroll": s.SmoothScroll = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "glyphs": s.GlyphSet = Glyphs.NameOf(Glyphs.FromName(v)); break;
                         case "dimdialogs": s.DimDialogs = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "fademenus": s.FadeMenus = (v == "1" || v.ToLowerInvariant() == "true"); break;
+                        case "startwithwindows": s.StartWithWindows = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "hidelaunchers": s.HideLaunchers = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "blocksteaminput": s.BlockSteamInput = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "tilewidth": s.TileWidth = Math.Max(120, Math.Min(360, ToInt(v, 200))); break;
@@ -1728,9 +1909,11 @@ namespace GameLauncher
             sb.AppendLine("Category=" + Category);
             sb.AppendLine("LastGame=" + LastGame);
             sb.AppendLine("HideCursor=" + (HideCursor ? "1" : "0"));
+            sb.AppendLine("SmoothScroll=" + (SmoothScroll ? "1" : "0"));
             sb.AppendLine("Glyphs=" + GlyphSet);
             sb.AppendLine("DimDialogs=" + (DimDialogs ? "1" : "0"));
             sb.AppendLine("FadeMenus=" + (FadeMenus ? "1" : "0"));
+            sb.AppendLine("StartWithWindows=" + (StartWithWindows ? "1" : "0"));
             sb.AppendLine("HideLaunchers=" + (HideLaunchers ? "1" : "0"));
             sb.AppendLine("BlockSteamInput=" + (BlockSteamInput ? "1" : "0"));
             sb.AppendLine("TileWidth=" + TileWidth.ToString(CultureInfo.InvariantCulture));
@@ -3660,12 +3843,24 @@ namespace GameLauncher
             Box.ForeColor = Theme.Text;
             Box.Font = new Font("Segoe UI", 11f);
             Controls.Add(Box);
+            Box.HandleCreated += delegate { SetCue(); };
             Box.GotFocus += delegate { Invalidate(); };
             Box.LostFocus += delegate { Invalidate(); };
             Box.TextChanged += delegate { Invalidate(); };
         }
 
         float Sc { get { return Native.Dpi(this) / 96f; } }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
+        // The text box covers the whole input area, so a hint painted by this control is hidden behind it. The box's own hint
+        // (EM_SETCUEBANNER, wParam 1 = also shown while the box has the focus) is drawn by Windows in the box's font.
+        void SetCue()
+        {
+            try { SendMessage(Box.Handle, 0x1501, (IntPtr)1, "Search games"); }
+            catch { }
+        }
 
         bool nav;
         public bool NavSelected { get { return nav; } set { if (nav != value) { nav = value; Invalidate(); } } }
@@ -3708,9 +3903,6 @@ namespace GameLauncher
                 sf.LineAlignment = StringAlignment.Center;
                 using (SolidBrush ib = new SolidBrush(Box.Focused ? Theme.Accent : Theme.Muted))
                     g.DrawString("\uE721", iconFont, ib, new RectangleF(14 * Sc, 0, 26 * Sc, Height), sf);
-                if (Box.Text.Length == 0)
-                    using (SolidBrush hb = new SolidBrush(Theme.Dim))
-                        g.DrawString("Search games", hintFont, hb, new RectangleF(Box.Left + 2, 0, Width - Box.Left, Height), sf);
             }
         }
 
@@ -4145,6 +4337,23 @@ namespace GameLauncher
         long lastAnimMs;
         bool fastScroll;                                        // this frame's scroll step is large (see OnAnimTick)
         bool scrollMoving;                                      // true while the scroll animation is running (cheaper image resampling)
+
+        // ---- frame loop (v2.22.3): while something animates, frames are paced by the monitor's vertical refresh (DwmFlush) from the message
+        // loop's idle time, instead of by a WM_TIMER. A WM_TIMER is a low-priority message that cannot tick faster than about every 15 ms and is
+        // held back while the previous paint is still running, so frames arrived unevenly (18 ... 55 ms apart).
+        public static bool UseVsyncLoop = true;   // SmoothScroll=0 in config.ini goes back to the timer
+        bool animOn;                              // the animation (scroll + hover) is running, driven by the idle loop or by the timer
+        bool idleHooked;
+        bool dwmOk = true;
+        int frameMs = 16;                         // refresh interval of the monitor in ms
+        float paintAvgMs;                         // smoothed cost of one frame (Invalidate + Update)
+        bool slowMode;                            // frames are slow on this PC: the selection does not ease in and out
+        volatile bool decodeHold;                 // the list is travelling fast: the art decoder waits (GDI+ has one lock for the whole process)
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct PeekMsg { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int ptX, ptY; }
+        [DllImport("user32.dll")] static extern bool PeekMessage(out PeekMsg msg, IntPtr hWnd, uint filterMin, uint filterMax, uint remove);
+        [DllImport("dwmapi.dll")] static extern int DwmFlush();
         FramePerf perf;                                         // frame profiler for the current scroll (null when idle or Perf=0)
         Font titleFont = new Font("Segoe UI Semibold", 10.5f);
         Font smallFont = new Font("Segoe UI", 9f);
@@ -4174,6 +4383,7 @@ namespace GameLauncher
             int want = (int)(TileWidthDp * (Compact ? 0.78f : 1f) * sc);
             cols = Math.Max(1, (avail + gap) / (want + gap));
             tileW = (avail - gap * (cols - 1)) / cols;
+            padX += Math.Max(0, avail - (cols * tileW + gap * (cols - 1))) / 2;   // the pixels left over by the rounding are shared by both sides
             tileH = (int)(tileW * 1.5f);
             rowH = tileH + gap;
 
@@ -4263,6 +4473,7 @@ namespace GameLauncher
             float k = Theme.TextScale;
             hintBold = new Font("Segoe UI Semibold", 8.5f * k);
             hintCache.Clear();
+            InvalidateFocusCache();
             titleFont = new Font("Segoe UI Semibold", 10.5f * k * (Compact ? 0.85f : 1f));
             smallFont = new Font("Segoe UI", 9f * k);
             bannerFont = new Font("Segoe UI", 10.5f * k);
@@ -4365,22 +4576,30 @@ namespace GameLauncher
 
         void DecodeLoop()
         {
+            int heldMs = 0;
             while (true)
             {
-                DecodeJob job;
+                DecodeJob job = null;
                 lock (decodeJobs)
                 {
                     while (decodeJobs.Count == 0) Monitor.Wait(decodeJobs);
-                    int mid = (viewFirst + viewLast) / 2, best = 0, bestD = int.MaxValue;
-                    int cc = Math.Max(1, cols);
-                    for (int k = 0; k < decodeJobs.Count; k++)
+                    // while the list is travelling fast the decoder stays off GDI+ (one lock for the whole process: a decode here makes the next
+                    // paint wait for it); it still lets one job through every 1.5 s, and as soon as the list slows down it carries on
+                    if (!decodeHold || heldMs >= 1500)
                     {
-                        int d = Math.Abs(decodeJobs[k].Index / cc - mid);
-                        if (d < bestD) { bestD = d; best = k; }
+                        heldMs = 0;
+                        int mid = (viewFirst + viewLast) / 2, best = 0, bestD = int.MaxValue;
+                        int cc = Math.Max(1, cols);
+                        for (int k = 0; k < decodeJobs.Count; k++)
+                        {
+                            int d = Math.Abs(decodeJobs[k].Index / cc - mid);
+                            if (d < bestD) { bestD = d; best = k; }
+                        }
+                        job = decodeJobs[best];
+                        decodeJobs.RemoveAt(best);
                     }
-                    job = decodeJobs[best];
-                    decodeJobs.RemoveAt(best);
                 }
+                if (job == null) { Thread.Sleep(10); heldMs += 10; continue; }
                 try { RunDecode(job); }
                 catch (Exception ex) { Log.Write("Art decoder: " + ex.Message); }
             }
@@ -4418,7 +4637,7 @@ namespace GameLauncher
                     if (t != null) { gm.Tile = t; gm.TileSrc = b; gm.TileW = job.Tw; gm.TileH = job.Th; gm.TileFav = job.Fav; gm.TileAccent = job.Acc.ToArgb(); gm.TileSc = job.Sc; }
                     gm.BmpTargetW = job.WantW;
                     gm.BmpVersion = job.Ver;
-                    if (!anim.Enabled) Invalidate();   // while the scroll animation runs, its next frame shows the new cover anyway
+                    if (!animOn) Invalidate();   // while the scroll animation runs, its next frame shows the new cover anyway
                 }));
             }
             catch
@@ -4441,11 +4660,67 @@ namespace GameLauncher
                 try
                 {
                     int hz = FramePerf.RefreshRate(Screen.FromControl(this).DeviceName);
-                    if (hz >= 30) anim.Interval = Math.Max(6, Math.Min(16, (int)Math.Round(1000.0 / hz)));
+                    if (hz >= 30)
+                    {
+                        anim.Interval = Math.Max(6, Math.Min(16, (int)Math.Round(1000.0 / hz)));
+                        frameMs = Math.Max(4, Math.Min(33, (int)Math.Round(1000.0 / hz)));
+                    }
                 }
                 catch { }
             }
-            if (!anim.Enabled) { lastAnimMs = animClock.ElapsedMilliseconds; anim.Start(); }
+            if (animOn) return;
+            animOn = true;
+            lastAnimMs = animClock.ElapsedMilliseconds;
+            if (UseVsyncLoop && IsHandleCreated)
+            {
+                if (!idleHooked) { idleHooked = true; Application.Idle += OnIdleFrame; }   // the frames run from the message loop's idle time
+            }
+            else anim.Start();
+        }
+
+        void StopAnim()
+        {
+            animOn = false;
+            anim.Stop();
+            if (idleHooked) { idleHooked = false; Application.Idle -= OnIdleFrame; }
+        }
+
+        // One frame after another until the animation has settled, each paced by the monitor's refresh. Whenever a message is waiting (a key,
+        // the mouse, a timer, a paint) the loop steps aside so it is handled first; Application.Idle brings it back right after.
+        void OnIdleFrame(object sender, EventArgs e)
+        {
+            try
+            {
+                PeekMsg m;
+                while (animOn && IsHandleCreated && !IsDisposed)
+                {
+                    if (PeekMessage(out m, IntPtr.Zero, 0, 0, 0)) return;
+                    long f0 = Stopwatch.GetTimestamp();
+                    OnAnimTick(null, EventArgs.Empty);
+                    if (!animOn) return;
+                    PaceFrame(f0);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("Frame loop failed (the timer is used instead): " + ex.Message);
+                UseVsyncLoop = false;
+                StopAnim();
+                StartAnim();
+            }
+        }
+
+        // Waits for the next vertical refresh. If that returns at once (remote session, no compositor, error) the rest of the refresh interval is slept
+        // instead, so the loop can never spin.
+        void PaceFrame(long frameStart)
+        {
+            if (dwmOk)
+            {
+                try { DwmFlush(); }
+                catch (Exception) { dwmOk = false; }
+            }
+            double elapsed = (Stopwatch.GetTimestamp() - frameStart) * 1000.0 / Stopwatch.Frequency;
+            if (elapsed < frameMs * 0.5) Thread.Sleep(Math.Max(1, (int)(frameMs - elapsed)));
         }
 
         void OnAnimTick(object sender, EventArgs e)
@@ -4475,9 +4750,11 @@ namespace GameLauncher
                 long e0 = Stopwatch.GetTimestamp();
                 EnsureImages();
                 if (perf != null) perf.Ensure(e0, Stopwatch.GetTimestamp());
+                decodeHold = Math.Abs(targetY - scrollY) > rowH * 1.5f;   // travelling more than 1.5 rows: the art decoder waits
             }
             else
             {
+                decodeHold = false;
                 if (scrollMoving)
                 {
                     scrollMoving = false;
@@ -4487,17 +4764,25 @@ namespace GameLauncher
                 if (diff != 0f) scrollY = targetY;
             }
             FramePerf pf = perf;
+            // While the list moves, or when frames are slow on this PC, the selection does not ease in and out (the tile switches at once), so
+            // the selected tile can be copied from its pre-rendered bitmap instead of being drawn live (see DrawFocusCached).
+            if (paintAvgMs > 12f) slowMode = true; else if (paintAvgMs < 6f) slowMode = false;
+            bool snap = scrollMoving || slowMode;
             for (int i = 0; i < Items.Count; i++)
             {
                 Game gm = Items[i];
                 float t = (i == FocusIndex && TileActive) ? 1f : 0f;
-                if (Math.Abs(gm.Hover - t) > 0.01f) { gm.Hover += (t - gm.Hover) * kHover; busy = true; }
+                if (snap) { if (gm.Hover != t) gm.Hover = t; }
+                else if (Math.Abs(gm.Hover - t) > 0.01f) { gm.Hover += (t - gm.Hover) * kHover; busy = true; }
                 else if (gm.Hover != t) gm.Hover = t;
             }
+            long u0 = Stopwatch.GetTimestamp();
             Invalidate();
             Update();   // paint this frame now instead of waiting behind other queued messages
+            float frameCost = (float)((Stopwatch.GetTimestamp() - u0) * 1000.0 / Stopwatch.Frequency);
+            paintAvgMs = paintAvgMs <= 0f ? frameCost : paintAvgMs * 0.8f + frameCost * 0.2f;
             if (pf != null) pf.TickEnd(tickTs);
-            if (!busy) anim.Stop();
+            if (!busy) StopAnim();
         }
 
         // One-time description of the machine and layout, written with the first scroll summary.
@@ -4519,7 +4804,7 @@ namespace GameLauncher
                 + ", remote session " + (SystemInformation.TerminalServerSession ? "yes" : "no")
                 + ", " + Environment.ProcessorCount + " logical CPUs"
                 + ", " + (Environment.Is64BitProcess ? "x64" : "x86") + " .NET " + Environment.Version
-                + ", drawing = GDI+ (software, CPU)";
+                + ", drawing = GDI+ (software, CPU), frame loop " + (UseVsyncLoop ? "vsync (DwmFlush)" : "timer (WM_TIMER)") + ", selected-tile cache on";
         }
 
         void UpdateHover(Point p)
@@ -4812,7 +5097,13 @@ namespace GameLauncher
             Game gm = Items[i];
             // scrolling fast (more than ~1/5 of a row per frame) and no cover yet: copy one shared blank tile (no name / hint text) instead of drawing a placeholder live
             if (gm.Bmp == null && fastScroll && gm.Hover <= 0.02f && !(i == FocusIndex && TileActive) && DrawBlankTile(g, i)) return false;
-            if (gm.Bmp == null || gm.Hover > 0.02f || (i == FocusIndex && TileActive)) { DrawTile(g, i, sc); return false; }
+            if (gm.Bmp == null || gm.Hover > 0.02f || (i == FocusIndex && TileActive))
+            {
+                // the selected tile at rest (or while the list moves) is copied from its pre-rendered bitmap
+                if (gm.Bmp != null && i == FocusIndex && TileActive && gm.Hover >= 0.999f && DrawFocusCached(g, i, sc)) return true;
+                DrawTile(g, i, sc);
+                return false;
+            }
             if (!TileValid(gm, sc) && !object.ReferenceEquals(gm.TileBad, gm.Bmp) && Stopwatch.GetTimestamp() < budgetEnd)
             {
                 // stale (size / accent / favourite changed) or never built: rebuild here, a few per frame at most
@@ -4827,6 +5118,123 @@ namespace GameLauncher
             int y = (int)(topOffset + row * rowH - (float)Math.Round(scrollY)) - TileMargin;
             BlitTile(g, gm.Tile, x, y, sc);
             return true;
+        }
+
+        // ---------------- the selected tile, pre-rendered. A selected tile is bigger and has a glow, a shadow and the title: the slowest thing to
+        // draw live (rounded clip + resampled cover + gradient + text), about 6 ms a frame, twice during a scroll (the tile gaining and the tile
+        // losing the selection). At rest (Hover = 1) it is drawn once into a bitmap and then only copied, exactly like the other tiles.
+
+        Bitmap focusBmp;
+        Game focusGame;
+        Bitmap focusSrc, focusBad;
+        string focusName;
+        int focusTw, focusTh, focusAccent, focusM, focusX0, focusY0, focusX1, focusY1;
+        float focusSc, focusTextK;
+        bool focusFav, focusCompact, focusOpaque;
+
+        void InvalidateFocusCache()
+        {
+            if (focusBmp != null) { focusBmp.Dispose(); focusBmp = null; }
+            focusGame = null; focusSrc = null; focusBad = null; focusName = null;
+        }
+
+        bool FocusValid(Game gm, float sc)
+        {
+            return focusBmp != null && object.ReferenceEquals(focusGame, gm) && object.ReferenceEquals(focusSrc, gm.Bmp)
+                && focusTw == tileW && focusTh == tileH && focusSc == sc && focusAccent == Theme.Accent.ToArgb()
+                && focusFav == gm.Favorite && focusCompact == Compact && focusTextK == Theme.TextScale && focusName == gm.Name;
+        }
+
+        // Renders the selected look of the tile (Hover = 1) into focusBmp, with room around it for the growth, shadow and glow. UI thread only.
+        bool BuildFocus(Game gm, float sc)
+        {
+            if (object.ReferenceEquals(focusBad, gm.Bmp)) return false;   // failed for this cover before: not retried every frame
+            InvalidateFocusCache();
+            float grow = tileW * (Compact ? 0.035f : 0.07f);
+            int m = (int)Math.Ceiling(grow * 0.75f + 16f * sc) + 2;
+            Bitmap t = null;
+            try
+            {
+                t = new Bitmap(tileW + 2 * m, tileH + 2 * m, PixelFormat.Format32bppPArgb);
+                using (Graphics bg = Graphics.FromImage(t))
+                {
+                    bg.SmoothingMode = SmoothingMode.AntiAlias;
+                    bg.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    bg.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                    bg.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                    DrawTileAt(bg, gm, m, m, sc, 1f, true);
+                }
+                // the part of the bitmap that is certainly opaque (inside the grown tile, clear of its rounded corners and outline) is copied
+                // without blending; only the ring around it (shadow, glow, corners) is blended. A cover with see-through pixels is blended whole.
+                int e = TileMargin + 2, c = (int)Math.Ceiling(12 * sc) + TileMargin + 2;
+                focusX0 = (int)Math.Ceiling(m - grow / 2f) + e;
+                focusY0 = (int)Math.Ceiling(m - grow * 0.75f) + c;
+                focusX1 = (int)Math.Floor(m - grow / 2f + tileW + grow) - e;
+                focusY1 = (int)Math.Floor(m - grow * 0.75f + tileH + grow * 1.5f) - c;
+                focusOpaque = focusX1 - focusX0 > 8 && focusY1 - focusY0 > 8 && BodyOpaque(t, focusX0, focusY0, focusX1, focusY1);
+                focusBmp = t;
+                focusM = m;
+                focusGame = gm; focusSrc = gm.Bmp; focusName = gm.Name;
+                focusTw = tileW; focusTh = tileH; focusSc = sc; focusAccent = Theme.Accent.ToArgb();
+                focusFav = gm.Favorite; focusCompact = Compact; focusTextK = Theme.TextScale;
+                return true;
+            }
+            catch
+            {
+                if (t != null) t.Dispose();
+                focusBmp = null;
+                focusBad = gm.Bmp;
+                return false;
+            }
+        }
+
+        // Draws the selected tile i from its pre-rendered copy; false = not possible (the caller draws it live, as before).
+        bool DrawFocusCached(Graphics g, int i, float sc)
+        {
+            Game gm = Items[i];
+            if (!FocusValid(gm, sc) && !BuildFocus(gm, sc)) return false;
+            int row = i / cols, col = i % cols;
+            int x = padX + col * (tileW + gap);
+            int y = (int)(topOffset + row * rowH - (float)Math.Round(scrollY));
+            BlitFocus(g, x, y);
+            return true;
+        }
+
+        // x, y = top-left corner of the tile before it grows (where DrawTile would put it).
+        void BlitFocus(Graphics g, int x, int y)
+        {
+            Bitmap t = focusBmp;
+            int dx = x - focusM, dy = y - focusM, w = t.Width, h = t.Height;
+            InterpolationMode pi = g.InterpolationMode;
+            PixelOffsetMode pp = g.PixelOffsetMode;
+            CompositingMode pc = g.CompositingMode;
+            try
+            {
+                g.InterpolationMode = InterpolationMode.NearestNeighbor;   // 1:1 copy, no resampling
+                g.PixelOffsetMode = PixelOffsetMode.Default;
+                if (focusOpaque)
+                {
+                    int x0 = focusX0, y0 = focusY0, x1 = focusX1, y1 = focusY1;
+                    g.CompositingMode = CompositingMode.SourceCopy;   // the opaque body: a plain copy
+                    g.DrawImage(t, new Rectangle(dx + x0, dy + y0, x1 - x0, y1 - y0), x0, y0, x1 - x0, y1 - y0, GraphicsUnit.Pixel);
+                    g.CompositingMode = CompositingMode.SourceOver;   // the ring around it: top, bottom, left, right, blended
+                    g.DrawImage(t, new Rectangle(dx, dy, w, y0), 0, 0, w, y0, GraphicsUnit.Pixel);
+                    g.DrawImage(t, new Rectangle(dx, dy + y1, w, h - y1), 0, y1, w, h - y1, GraphicsUnit.Pixel);
+                    g.DrawImage(t, new Rectangle(dx, dy + y0, x0, y1 - y0), 0, y0, x0, y1 - y0, GraphicsUnit.Pixel);
+                    g.DrawImage(t, new Rectangle(dx + x1, dy + y0, w - x1, y1 - y0), x1, y0, w - x1, y1 - y0, GraphicsUnit.Pixel);
+                }
+                else
+                {
+                    g.CompositingMode = CompositingMode.SourceOver;
+                    g.DrawImage(t, new Rectangle(dx, dy, w, h), 0, 0, w, h, GraphicsUnit.Pixel);
+                }
+            }
+            finally
+            {
+                g.CompositingMode = pc;
+                g.PixelOffsetMode = pp;
+                g.InterpolationMode = pi;
+            }
         }
 
         // One shared, pre-rendered placeholder (same gradient, corners and outline as a live one, but without the text). UI thread only.
@@ -4885,13 +5293,16 @@ namespace GameLauncher
 
         void DrawTile(Graphics g, int i, float sc)
         {
-            Game gm = Items[i];
             int row = i / cols, col = i % cols;
             float x = padX + col * (tileW + gap);
             float y = topOffset + row * rowH - (float)Math.Round(scrollY);   // whole pixels, same as the cached tiles
+            DrawTileAt(g, Items[i], x, y, sc, Items[i].Hover, (i == FocusIndex) && TileActive);
+        }
+
+        // Live drawing of one tile whose top-left corner (before it grows) is at x, y. Also renders the selected tile into its cache.
+        void DrawTileAt(Graphics g, Game gm, float x, float y, float sc, float h, bool focus)
+        {
             RectangleF r = new RectangleF(x, y, tileW, tileH);
-            float h = gm.Hover;
-            bool focus = (i == FocusIndex) && TileActive;
             float grow = tileW * (Compact ? 0.035f : 0.07f) * h;
             r.Inflate(grow / 2f, grow * 0.75f);
 
@@ -5042,7 +5453,7 @@ namespace GameLauncher
         // Footer buttons are as wide as their text needs (so Large text never gets cramped).
         float FootWidth(int i, float sc)
         {
-            return 50 * sc + TextRenderer.MeasureText(i == 0 ? "Exit" : "Settings", smallFont).Width + 28 * sc;
+            return 50 * sc + TextRenderer.MeasureText(i == 0 ? "Exit" : "Settings", smallFont).Width + 22 * sc;
         }
 
         int FooterHit(Point p)
@@ -5483,6 +5894,9 @@ namespace GameLauncher
             if (disposing)
             {
                 anim.Dispose();
+                animOn = false;
+                if (idleHooked) { idleHooked = false; Application.Idle -= OnIdleFrame; }
+                InvalidateFocusCache();
                 if (toastTimer != null) toastTimer.Dispose();
                 titleFont.Dispose();
                 smallFont.Dispose();
@@ -7344,7 +7758,7 @@ namespace GameLauncher
         SegControl segDisplay, segText, segDim, segAfter, segLayout, segGlyph;
         Lbl lblPadHint, lblIntroHint, lblExitHint;     // row texts that name controller buttons (follow the chosen glyph set)
         SwatchControl swAccent;
-        ToggleControl tglPad, tglSound, tglDebug, tglTest, tglIntro, tglExit, tglHideLaunch, tglSteamGuard, tglScrim, tglFade;
+        ToggleControl tglPad, tglSound, tglDebug, tglTest, tglIntro, tglExit, tglHideLaunch, tglSteamGuard, tglScrim, tglFade, tglAuto;
         InputPill key;
         SBtn btnShow, btnTest, btnPick, btnClear, btnSave, btnCancel, btnExit, btnSetup;
         public bool ExitRequested;
@@ -7497,6 +7911,9 @@ namespace GameLauncher
             tglExit.On = cfg.ExitCombo;
             Row("Exit game shortcut", Glyphs.ExitHint(gSel), tglExit, 48, 26, 40);
             lblExitHint = lbls[lbls.Count - 1];
+            tglAuto = new ToggleControl();
+            tglAuto.On = cfg.StartWithWindows;
+            Row("Start with Windows", "Opens the launcher as soon as your desktop has loaded", tglAuto, 48, 26, 40);
 
             Head("GAMES AND LAUNCHERS");
             tglHideLaunch = new ToggleControl();
@@ -7562,10 +7979,10 @@ namespace GameLauncher
             Head("DEBUG");
             tglTest = new ToggleControl();
             tglTest.On = cfg.TestLog;
-            Row("Startup self-check", "Checks files, launchers and controller at every start; writes PASS / WARN / FAIL to log.txt", tglTest, 48, 26, 40);
+            Row("Startup self-check", "Checks files, launchers and controller at start; PASS / WARN / FAIL goes to log.txt", tglTest, 48, 26, 40);
             tglDebug = new ToggleControl();
             tglDebug.On = cfg.Debug || cfg.Perf;
-            Row("Detailed log", "Also logs every pad button, small events and scroll frame timings. Turn off when you are done testing", tglDebug, 48, 26, 40);
+            Row("Detailed log", "Logs every pad button, event and scroll timing. Turn off when done", tglDebug, 48, 26, 40);
 
             grpShown = true;
             contentDesign = cy + 4;
@@ -7622,7 +8039,7 @@ namespace GameLauncher
             LoadThumb(string.IsNullOrEmpty(cfg.Background) ? null : Path.Combine(Paths.AppDir, cfg.Background));
             swAccent.WallColor = Backdrop.Dominant;
             ActiveControl = swAccent;
-            Control[] focusables = { segDisplay, segText, segLayout, segDim, segAfter, swAccent, tglPad, segGlyph, tglSound, tglExit, tglHideLaunch, tglSteamGuard, tglIntro, tglScrim, tglFade, btnPick, btnClear, btnVid, btnVidClear, btnShow, btnTest, key.Box, btnSetup, tglTest, tglDebug, btnSave, btnCancel, btnExit };
+            Control[] focusables = { segDisplay, segText, segLayout, segDim, segAfter, swAccent, tglPad, segGlyph, tglSound, tglExit, tglAuto, tglHideLaunch, tglSteamGuard, tglIntro, tglScrim, tglFade, btnPick, btnClear, btnVid, btnVidClear, btnShow, btnTest, key.Box, btnSetup, tglTest, tglDebug, btnSave, btnCancel, btnExit };
             foreach (Control fc in focusables) fc.GotFocus += delegate(object so, EventArgs ea) { Sfx.Tick(); EnsureVisible(so == key.Box ? key : so as Control); };
             foreach (SegControl sg in new SegControl[] { segDisplay, segText, segLayout, segDim, segAfter }) sg.Changed += delegate { Sfx.Tick(); };
             segGlyph.Changed += delegate { Sfx.Tick(); GlyphTexts(); };
@@ -7632,6 +8049,7 @@ namespace GameLauncher
             tglSteamGuard.Changed += delegate { Sfx.Tick(); };
             tglScrim.Changed += delegate { Sfx.Tick(); };
             tglFade.Changed += delegate { Sfx.Tick(); };
+            tglAuto.Changed += delegate { Sfx.Tick(); };
             tglIntro.Changed += delegate { Sfx.Tick(); };
             tglDebug.Changed += delegate { Sfx.Tick(); };
             tglTest.Changed += delegate { Sfx.Tick(); };
@@ -7830,6 +8248,7 @@ namespace GameLauncher
             cfg.BlockSteamInput = tglSteamGuard.On;
             cfg.DimDialogs = tglScrim.On;
             cfg.FadeMenus = tglFade.On;
+            cfg.StartWithWindows = tglAuto.On;
             RevealForm.FadeEnabled = cfg.FadeMenus;   // so this window itself already closes the way you chose
             cfg.IntroEnabled = tglIntro.On;
             cfg.Perf = tglDebug.On;
@@ -7959,7 +8378,7 @@ namespace GameLauncher
             using (Pen line = new Pen(Color.FromArgb(34, 255, 255, 255), 1f)) g.DrawLine(line, 0, host.Height, ClientSize.Width, host.Height);
             using (Font sf = new Font("Segoe UI", 8.5f))
             using (Font gkf = new Font("Segoe UI Semibold", 8f))
-                Glyphs.DrawHint(g, "Esc / B  Save and close", sf, gkf, Theme.Dim, 184 * sc, (footY + 17) * sc, sc, segGlyph != null ? segGlyph.Sel : Glyphs.Style);
+                Glyphs.DrawHint(g, "Esc / B  Save and close", sf, gkf, Theme.Hint, 184 * sc, (footY + 17) * sc, sc, segGlyph != null ? segGlyph.Sel : Glyphs.Style);
         }
 
         // Labels, section headers, the background preview and the scroll indicator (drawn inside the scrolling content).
@@ -7971,7 +8390,7 @@ namespace GameLauncher
             using (Font sf = new Font("Segoe UI", 8.5f))
             using (SolidBrush ab = new SolidBrush(Theme.Accent))
             using (SolidBrush xb = new SolidBrush(Theme.Text))
-            using (SolidBrush db = new SolidBrush(Theme.Dim))
+            using (SolidBrush db = new SolidBrush(Theme.Hint))
             using (Pen line = new Pen(Color.FromArgb(34, 255, 255, 255), 1f))
             using (StringFormat hintFmt = new StringFormat())
             {
@@ -8248,7 +8667,7 @@ namespace GameLauncher
         SetupPreview preview;
         SwatchControl swAccent;
         SegControl segText, segLayout, segDim, segDisplay, segAfter, segGlyph;
-        ToggleControl tglSound, tglIntro, tglPad, tglExit, tglAdd, tglHide, tglGuard, tglDimW, tglFadeW;
+        ToggleControl tglSound, tglIntro, tglPad, tglExit, tglAdd, tglHide, tglGuard, tglDimW, tglFadeW, tglAutoW;
         InputPill key;
         SBtn btnShow, btnTest, btnPick, btnClear, btnVid, btnVidClear, btnSkip, btnBack, btnNext;
         Label lblStatus, lblSummary, lblVid, lblExitHint, lblSetNote;
@@ -8471,6 +8890,9 @@ namespace GameLauncher
             tglExit = new ToggleControl();
             tglExit.On = cfg.ExitCombo;
             lblExitHint = Row(p, 34 + 2 * RowH, "Exit game shortcut", Glyphs.ExitHint(gSel0), tglExit, 48, 26);
+            tglAutoW = new ToggleControl();
+            tglAutoW.On = cfg.StartWithWindows;
+            Row(p, 34 + 3 * RowH, "Start with Windows", "Opens the launcher as soon as your desktop has loaded after you sign in", tglAutoW, 48, 26);
             firstFocus.Add(segDisplay);
 
             // ---- page 6: games and launchers
@@ -8541,7 +8963,7 @@ namespace GameLauncher
             };
             segDim.Changed += delegate { UpdatePreview(); };
             tglSound.Changed += delegate { Sfx.Enabled = tglSound.On; Sfx.Tick(); };   // hear it straight away; Skip restores the saved value
-            Control[] ticking = { swAccent, segText, segLayout, key.Box, btnShow, btnTest, btnPick, btnClear, segDim, tglDimW, tglFadeW, tglSound, tglIntro, btnVid, btnVidClear, tglPad, segGlyph, segDisplay, segAfter, tglExit, tglHide, tglGuard, tglAdd, btnSkip, btnBack, btnNext };
+            Control[] ticking = { swAccent, segText, segLayout, key.Box, btnShow, btnTest, btnPick, btnClear, segDim, tglDimW, tglFadeW, tglSound, tglIntro, btnVid, btnVidClear, tglPad, segGlyph, segDisplay, segAfter, tglExit, tglAutoW, tglHide, tglGuard, tglAdd, btnSkip, btnBack, btnNext };
             foreach (Control fc in ticking) fc.GotFocus += delegate { Sfx.Tick(); };
             foreach (SegControl sg in new SegControl[] { segText, segLayout, segDim, segDisplay, segAfter, segGlyph }) sg.Changed += delegate { Sfx.Tick(); };
             segGlyph.Changed += delegate
@@ -8556,6 +8978,7 @@ namespace GameLauncher
             tglIntro.Changed += delegate { Sfx.Tick(); };
             tglPad.Changed += delegate { Sfx.Tick(); };
             tglExit.Changed += delegate { Sfx.Tick(); };
+            tglAutoW.Changed += delegate { Sfx.Tick(); };
             tglAdd.Changed += delegate { Sfx.Tick(); };
             tglHide.Changed += delegate { Sfx.Tick(); };
             tglGuard.Changed += delegate { Sfx.Tick(); };
@@ -8697,7 +9120,7 @@ namespace GameLauncher
         void UpdateSummary()
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("Cover art: " + (key.Box.Text.Trim().Length > 0 ? "API key entered" : "no API key yet (add it later in Settings)"));
+            sb.AppendLine("Cover art: " + (key.Box.Text.Trim().Length > 0 ? "API key entered" : "no API key yet (add it later in Settings)") + "  \u00B7  Start with Windows " + (tglAutoW.On ? "on" : "off"));
             sb.AppendLine("Background: " + (CurrentBg().Length > 0 ? "your picture" : "accent color") + "  \u00B7  Dim " + (tglDimW.On ? "on" : "off") + "  \u00B7  Fade " + (tglFadeW.On ? "on" : "off"));
             sb.AppendLine("Sounds " + (tglSound.On ? "on" : "off") + "  \u00B7  Intro video " + (tglIntro.On ? "on" : "off") + "  \u00B7  Controller " + (tglPad.On ? "on (" + Glyphs.Names[segGlyph.Sel] + " buttons)" : "off"));
             sb.AppendLine("Launcher windows " + (tglHide.On ? "minimized after a game starts" : "left alone") + "; Steam Input double presses " + (tglGuard.On ? "blocked" : "not blocked"));
@@ -8718,6 +9141,7 @@ namespace GameLauncher
             cfg.GlyphSet = Glyphs.NameOf(segGlyph.Sel);
             cfg.Sounds = tglSound.On;
             cfg.ExitCombo = tglExit.On;
+            cfg.StartWithWindows = tglAutoW.On;
             cfg.HideLaunchers = tglHide.On;
             cfg.BlockSteamInput = tglGuard.On;
             cfg.IntroEnabled = tglIntro.On;
@@ -9692,7 +10116,7 @@ namespace GameLauncher
         readonly WinTimer rescanTimer = new WinTimer();
         readonly WinTimer saveTimer = new WinTimer();
         Font titleFont = new Font("Segoe UI Semibold", 17f);
-        Font countFont = new Font("Segoe UI", 9.5f);
+        Font countFont = new Font("Segoe UI", 11f);
         FileSystemWatcher watcher;
         string filter = "";
         bool fullscreen;
@@ -9702,7 +10126,7 @@ namespace GameLauncher
         readonly PadInput pad = new PadInput();
         readonly WinTimer clockTimer = new WinTimer();
         int lastClockMinute = -1;
-        Font clockFont = new Font("Segoe UI", 12f);
+        Font clockFont = new Font("Segoe UI", 11f);
         readonly WinTimer watchTimer = new WinTimer();
         readonly HashSet<int> watchBase = new HashSet<int>();
         readonly HashSet<int> watchTracked = new HashSet<int>();
@@ -9782,6 +10206,7 @@ namespace GameLauncher
             Glyphs.Style = Glyphs.FromName(cfg.GlyphSet);
             if (!hadConfig) cfg.Save();
             Theme.ApplyAccent(cfg.Accent);
+            AutoStart.Heal(cfg);   // Start with Windows: keeps the stored path right if this folder was moved
             lib = new LibraryData();
             lib.Load();
             ImportKeyTxt();
@@ -9928,7 +10353,7 @@ namespace GameLauncher
                 if (Program.IntroEndTick != 0) Log.Write("Launcher visible " + unchecked(Environment.TickCount - Program.IntroEndTick) + " ms after the intro step ended (no intro = start-up)");
                 Log.Write("Ready: display=" + cfg.DisplayMode + ", gamepad=" + (cfg.Gamepad ? "on" : "off") + ", dpi=" + Native.Dpi(this).ToString(CultureInfo.InvariantCulture) + (Native.Dpi(this) != DeviceDpi ? " (WinForms reported " + DeviceDpi.ToString(CultureInfo.InvariantCulture) + ")" : "")
                     + ", glyphs=" + cfg.GlyphSet + ", text=" + cfg.TextSize + ", layout=" + cfg.Layout + ", accent=" + cfg.Accent + ", after=" + cfg.AfterLaunch + ", sort=" + cfg.Sort + ", bg=" + (string.IsNullOrEmpty(cfg.Background) ? "none" : cfg.Background)
-                    + ", key=" + (string.IsNullOrEmpty(cfg.ApiKey) ? "missing" : "set") + ", detailed log=" + (cfg.Debug || cfg.Perf ? "on" : "off") + ", self-check=" + (cfg.TestLog ? "on" : "off"));
+                    + ", key=" + (string.IsNullOrEmpty(cfg.ApiKey) ? "missing" : "set") + ", start with Windows=" + (cfg.StartWithWindows ? "on" : "off") + ", detailed log=" + (cfg.Debug || cfg.Perf ? "on" : "off") + ", self-check=" + (cfg.TestLog ? "on" : "off"));
                 if (cfg.TestLog) FunctionCheck();
                 grid.Focus();
                 EnsureFront();
@@ -11084,6 +11509,7 @@ namespace GameLauncher
         void RunSetup(bool live)
         {
             string keyBefore = cfg.ApiKey;
+            bool autoBefore = cfg.StartWithWindows;
             Log.Write("Setup wizard " + (live ? "opened from Settings" : "started (first run)") + (string.IsNullOrEmpty(cfg.ApiKey) ? ", no API key yet" : ""));
             using (SetupForm f = new SetupForm(cfg, live))
             {
@@ -11093,8 +11519,9 @@ namespace GameLauncher
                 if (dr == DialogResult.OK)
                 {
                     cfg.Save();
+                    if (cfg.StartWithWindows != autoBefore) AutoStart.Apply(cfg);
                     pad.Enabled = cfg.Gamepad;
-                    ApplyAppearance(f.BgChanged);   // also applies Dim behind menus and Fade menus
+                    ApplyAppearance(f.BgChanged);   // also applies Dim behind menus and Fade menus
                     if (cfg.ApiKey != keyBefore) Sgdb.KeyRejected = false;
                     Log.Write("Setup wizard finished: accent=" + cfg.Accent + ", bg=" + (string.IsNullOrEmpty(cfg.Background) ? "none (accent colour)" : cfg.Background)
                         + ", key=" + (string.IsNullOrEmpty(cfg.ApiKey) ? "missing" : "set") + ", sounds=" + (cfg.Sounds ? "on" : "off") + ", intro=" + (cfg.IntroEnabled ? "on" : "off")
@@ -11127,6 +11554,7 @@ namespace GameLauncher
             string before = cfg.ApiKey;
             bool testBefore = cfg.TestLog;
             string iniBefore = cfg.BuildIni();   // to see whether anything changed (opening Settings and closing it again must not redraw everything)
+            bool autoBefore = cfg.StartWithWindows;
             bool setupAgain = false;
             using (SettingsForm f = new SettingsForm(cfg))
             {
@@ -11137,13 +11565,14 @@ namespace GameLauncher
                 if (dr == DialogResult.OK)
                 {
                     cfg.Save();
+                    if (cfg.StartWithWindows != autoBefore) AutoStart.Apply(cfg);
                     if (cfg.TestLog != testBefore)
                     {
                         Log.TestOn = cfg.TestLog;
                         Log.Write("Startup self-check " + (cfg.TestLog ? "on" : "off"));
                         if (cfg.TestLog) FunctionCheck();
                     }
-                    FramePerf.Enabled = cfg.Debug || cfg.Perf;   // Debug switches in Settings take effect at once
+                    FramePerf.Enabled = cfg.Debug || cfg.Perf; TileGrid.UseVsyncLoop = cfg.SmoothScroll;   // Debug switches in Settings take effect at once
                     if (Log.Verbose != (cfg.Debug || cfg.Perf)) { Log.Verbose = cfg.Debug || cfg.Perf; Log.Write("Detailed log " + (Log.Verbose ? "on" : "off")); }
                     SetFullscreen(cfg.DisplayMode == "Fullscreen");
                     pad.Enabled = cfg.Gamepad;
@@ -11341,6 +11770,12 @@ namespace GameLauncher
 
         // ---------------- window plumbing
 
+        // Width of the clock column: the widest time the clock can show, plus a little slack (it is right-aligned in it).
+        int ClockWidth(float sc)
+        {
+            return TextRenderer.MeasureText("00:00 PM", clockFont).Width + (int)(6 * sc);
+        }
+
         void LayoutControls()
         {
             if (WindowState == FormWindowState.Minimized) return;   // the client size is empty while minimized
@@ -11350,7 +11785,7 @@ namespace GameLauncher
             int mr = (int)(36 * sc);
             int gp = (int)(10 * sc);
             int y = (hh - b) / 2;
-            int x = ClientSize.Width - mr - (int)(130 * sc) - b;
+            int x = ClientSize.Width - mr - ClockWidth(sc) - (int)(24 * sc) - b;
             btnAdd.SetBounds(x, y, b, b);
             x -= b + gp;
             btnRefresh.SetBounds(x, y, b, b);
@@ -11398,7 +11833,8 @@ namespace GameLauncher
                 rf.Alignment = StringAlignment.Far;
                 rf.LineAlignment = StringAlignment.Center;
                 rf.FormatFlags = StringFormatFlags.NoWrap;
-                RectangleF cr = new RectangleF(ClientSize.Width - 36 * sc - 120 * sc, 0, 120 * sc, 76 * sc);
+                int cw = ClockWidth(sc);
+                RectangleF cr = new RectangleF(ClientSize.Width - 36 * sc - cw, 0, cw, 76 * sc);
                 using (SolidBrush cb = new SolidBrush(Theme.Muted))
                     g.DrawString(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont, cb, cr, rf);
             }
@@ -11744,7 +12180,7 @@ namespace GameLauncher
         {
             Log.Verbose = cfg.Debug || cfg.Perf;
             Log.TestOn = cfg.TestLog;
-            FramePerf.Enabled = cfg.Debug || cfg.Perf;
+            FramePerf.Enabled = cfg.Debug || cfg.Perf; TileGrid.UseVsyncLoop = cfg.SmoothScroll;
             Sfx.Enabled = cfg.Sounds;
             Scrim.Enabled = cfg.DimDialogs;
             if (RevealForm.FadeEnabled != cfg.FadeMenus) Log.Write("Fade menus: " + (cfg.FadeMenus ? "on" : "off"));
@@ -11764,8 +12200,8 @@ namespace GameLauncher
             Theme.ApplyAccent(cfg.Accent);   // after the picture is loaded, so "Wallpaper" can use its colour
             titleFont.Dispose(); countFont.Dispose(); clockFont.Dispose();
             titleFont = new Font("Segoe UI Semibold", 17f * Theme.TextScale);
-            countFont = new Font("Segoe UI", 9.5f * Theme.TextScale);
-            clockFont = new Font("Segoe UI", 12f * Theme.TextScale);
+            countFont = new Font("Segoe UI", 11f * Theme.TextScale);
+            clockFont = new Font("Segoe UI", 11f * Theme.TextScale);
             grid.Compact = cfg.Layout == "Compact";
             grid.ApplyTextScale();
             grid.ReflowView();
