@@ -44,7 +44,8 @@ https://github.com/user-attachments/assets/0196f3b6-031a-4949-93b8-014907025b19
 - **On-screen keyboard:** opens automatically when you need to type with a controller or touch (search, API key, rename, game ID).
 - **Favorites and sorting:** sort A-Z, Recently played, or Favorites only. Favorites show a star on their tile. The launcher opens on the game you were on last.
 - **Flexible launch behavior:** keep the launcher open, minimize it and have it return when the game exits, or close it. It brings itself back to the front when the game closes.
-- **Smooth UI:** pre-rendered tiles for fluid scrolling (plain GDI+, nothing extra to install), Immersive and Compact layouts, adjustable text size, custom background with dimming, accent colours (including one taken from your background), and optional interface sounds.
+- **Start with Windows (optional):** one switch opens the launcher when you sign in. It only uses your own account's startup entry (no administrator rights, no scheduled task) and is off by default. It also removes Windows' built-in startup delay for your account, see [Start with Windows](#start-with-windows).
+- **Smooth UI:** pre-rendered tiles (including the selected one) and frames paced by your monitor's refresh rate for fluid scrolling (plain GDI+, nothing extra to install), Immersive and Compact layouts, adjustable text size, custom background with dimming, accent colours (including one taken from your background), and optional interface sounds.
 - **Optional polish:** soft fades for menus, windows, the intro and game launch, and a light dimming of the launcher behind open menus. Both are off by default.
 - **Intro video:** a short built-in intro, or your own (mp4, m4v, mov, wmv, avi, mkv). It can be switched off.
 - **Windowed or fullscreen:** toggle with `F11` or in Settings.
@@ -142,7 +143,7 @@ D-pad moves, A types, X deletes, Y adds a space, LB / RB move the cursor, Back (
 | **Theme** | Accent colour, text size, layout (Immersive / Compact), background picture and dimming, dim behind menus, fade menus |
 | **Sound and intro** | Interface sounds, play intro video on/off, custom video, reset to default |
 | **Controller** | Game controller on/off, button glyphs (Minimal / Xbox / PlayStation / Nintendo) |
-| **Behavior** | Display mode, after launching (Keep open / Minimize / Close), exit game shortcut |
+| **Behavior** | Display mode, after launching (Keep open / Minimize / Close), exit game shortcut, start with Windows |
 | **Games and launchers** | Hide launcher windows, block Steam Input double presses |
 | **Artwork** | SteamGridDB API key |
 | **Setup** | Run the setup wizard again |
@@ -156,11 +157,23 @@ In Settings, `Esc` or B **saves** and closes; **Discard** throws changes away. O
 
 **Block Steam Input double presses** ignores the keyboard keys and mouse clicks that Steam Input sends for a held pad button while Steam is running, so one press no longer arrives twice. Steam itself is not changed.
 
+### Start with Windows
+
+Turn on **Start with Windows** in Settings > Behavior (or on page 5 of the setup wizard) to open the launcher when you sign in. It is off by default.
+
+- It adds one value to your own `HKCU` Run key. No administrator rights, no scheduled task, nothing system-wide. Turning it off removes the value.
+- It also sets Windows' own `StartupDelayInMSec` to 0 for your account, so the launcher opens as soon as the desktop has loaded instead of about 10 seconds later. **This applies to your other startup apps too** and takes effect at the next sign-in. Turning the switch off removes the 0 again, but only if it is 0, so a delay you set yourself is never touched.
+- If you switched the entry off in Task Manager > Startup apps, turning the switch on here turns it on again.
+- If you move or rename the folder, the stored path is corrected at the next start.
+- Windows starts these items after the desktop has loaded, so the launcher cannot appear before the taskbar. Its fullscreen window covers the taskbar as soon as it is up.
+
 ### Extra `config.ini` options
 
 | Key | Meaning |
 |---|---|
 | `ReturnDelay=2` | Seconds to wait after the game closes before the launcher returns (1-15) |
+| `StartWithWindows=1` | Open the launcher when you sign in to Windows (off by default) |
+| `SmoothScroll=0` | Use the older timer-based frame loop instead of monitor-synced frames (default 1) |
 | `FadeMenus=1` | Soft fades for menus, windows, the intro and game launch (off by default) |
 | `DimDialogs=1` | Darken the launcher behind open menus (off by default) |
 | `Glyphs=Xbox` | How controller buttons are shown: `Minimal`, `Xbox`, `PlayStation` or `Nintendo` |
@@ -197,6 +210,8 @@ Everything lives next to the exe:
 - **Intro video doesn't play:** if it can't start within 8 seconds the launcher starts normally; `log.txt` says why.
 - **Launcher doesn't return after a game closes:** check `log.txt` for what it tracked, and try increasing `ReturnDelay`.
 - **Something doesn't work and you're not sure why:** switch on **Startup self-check** in Settings > Debug and restart. `log.txt` then lists what passed and what didn't.
+- **Start with Windows does nothing:** check Task Manager > Startup apps. If the entry is switched off there, turn Start with Windows off and on again in Settings. If you moved the folder, start the launcher once from its new location so the path is corrected.
+- **Scrolling stutters on your PC:** set `SmoothScroll=0` in `config.ini` to use the older frame loop, and switch on **Detailed log** in Settings > Debug. The "Perf setup" line in `log.txt` shows which frame loop is used.
 - **SmartScreen warning:** Windows may warn about an unsigned exe. Click **More info** > **Run anyway** if you trust the source.
 
 ## Community and support
