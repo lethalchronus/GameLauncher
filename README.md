@@ -1,5 +1,5 @@
 <div align="center">
-
+  
 <img width="1920" height="501" alt="{4D41EE24-BF0C-414E-B8FE-C5E560F0CC42}" src="https://github.com/user-attachments/assets/68d0c41f-cfdb-443e-8193-b9e93c5a6f06" />
 
 **A small, portable game launcher for Windows.**
@@ -25,7 +25,7 @@ One exe, one folder, nothing to install. Add your games from Steam, Epic, Xbox, 
 ![Settings](screenshots/settings.png)
 -->
 
-https://github.com/user-attachments/assets/0196f3b6-031a-4949-93b8-014907025b19
+https://github.com/user-attachments/assets/5ebc332d-c4d5-41c3-b9ff-0ba73188cbba
 
 </div>
 
