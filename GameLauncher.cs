@@ -6,7 +6,7 @@
 //  >>> AI / ASSISTANT: READ THIS FIRST <<<
 //  This file carries its own version number and its own working rules, so you do not need to be told them.
 //
-//  VERSION 2.36.0 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
+//  VERSION 2.41.1 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
 //
 //  BEFORE YOU EDIT
 //   1. Tell the user which VERSION you are working from. If the user mentions a different or newer version number than the
@@ -27,6 +27,41 @@
 // ======================================================================================================================
 //
 //  CHANGELOG (newest first; version numbers only, no dates)
+//   2.41.1 Automatic update check reuses a fresh answer (patch; no new config key; NOT compiled or run where it was written: please build and try it). Found in a log: opening Settings and then switching
+//          "Check automatically" on asked GitHub twice within a minute (Settings had just read the release list). The automatic check now uses that answer when it is less than 10 minutes old (the same cache
+//          Settings uses) instead of a second request; otherwise it behaves exactly as in 2.41.0.
+//   2.41.0 Optional automatic update check (minor; three new config keys: AutoUpdateCheck=, LastUpdateCheck=, UpdateSeen=; NOT compiled or run where it was written: please build and try it).
+//          Before, a new release was only noticed when Settings was opened, so someone who set the launcher up once never heard about updates. Now Settings > UPDATES has a switch "Check automatically"
+//          (OFF by default, so nothing changes for anyone who does not turn it on, and the README promise that only cover art uses the network is kept for them). When it is on, the launcher asks GitHub
+//          for the release list ONCE A DAY, in a low-priority background thread, after the intro fade has finished and never in a way that can delay start-up or a launch. If a newer release exists a small amber dot
+//          appears on the footer Settings button; nothing pops up and nothing is downloaded. Opening Settings then works as before (the card "Update to vX?" and the Update button). The dot respects
+//          "Don't remind me about this version", and it goes away by itself once that version is installed or the switch is turned off. A failed check (no connection) is silent, is not counted as done and is
+//          tried again at the next start. LastUpdateCheck (UTC ticks) and UpdateSeen (newest tag found) are saved like SkipUpdateVersion: they are not a look / behaviour change and do not redraw the launcher.
+//          Turning the switch on checks at once (when Settings is saved). Update, rollback, checksum and download code are not touched.
+//   2.40.1 Clearer toggles, safer launcher-window minimizing (patch; no new config key; NOT compiled or run where it was written: please build and try it).
+//          (1) TOGGLES (ToggleControl, drawing only). The focus ring of a switch that is ON was drawn in the accent colour on an accent-coloured track, so it could not be seen, and half of its width was cut off by the
+//          control edge. Now the focused switch is drawn slightly inset so the whole ring fits, the ring is the text colour on an ON switch (accent on an OFF one) and a little thicker, an OFF switch has a raised grey
+//          track (Theme.Surface2) with a clearer outline instead of a track that was almost the card colour, and the knob keeps the same size and place whether focused or not. Behaviour, keys, pad and mouse are unchanged.
+//          (2) HIDE LAUNCHER WINDOWS (Native.MinimizeWindowsOf). It minimized with ShowWindow, which waits for the other program to answer; a launcher that is busy or hung while it starts (Steam, Epic) could freeze this
+//          launcher's window for as long. It now uses ShowWindowAsync (the request is only posted). If Windows refuses it (the launcher window runs as administrator and this one does not) the window is skipped for good and
+//          the Detailed log says so, instead of logging "minimized" three times for a window that never moved. Which programs are watched, the timing and the limits are unchanged.
+//   2.40.0 Big libraries in the game lists (minor; look and mouse only, no new config key; NOT compiled or run where it was written: please build and try it). The list that opens after you pick a launcher (SteamPickForm) gets an A-Z rail on its right edge when it needs scrolling: click or drag a letter to jump there, the current letter is lit. The footer hints of that list and of the cover picker (ArtPickerForm) now use the same controller / key pictures as the other cards (Glyphs.DrawHint), following the chosen glyph set; if a line is too wide it falls back to a shorter one.
+//   2.39.0 Add games card tidy-up (minor; look and menu order only, no new config key; NOT compiled or run where it was written: please build and try it). "A program (.exe)" moved down to just above "More ways to add". Each launcher row now has its own small rounded letter tile (S, E, X, G, U, EA) in a soft tint instead of the same gamepad icon; these are plain letters, not the real logos. Not-detected launchers have a faded tile. Hints: "Everything new" is now "Scan all", "Manual" is now "Pick a file". "All launchers" is selected when the card opens.
+//   2.38.0 "A program (.exe)" first in Add games (minor; menu order only, no new config key; NOT compiled or run where it was written: please build and try it). In the + menu "Add games from", "A program (.exe)..." is now the first entry (tagged "Manual" on the right), with its own divider underneath, above "All launchers". It moved out of "More ways to add", which keeps "A folder of games" and "A link or game ID".
+//   2.37.1 Build warnings (patch; no behaviour change). Two methods of the new update card were called Move and Activate, which hid Control.Move and Form.Activate (CS0108); they are now MoveSel and ActivateSel.
+//   2.37.0 Exit-game fix, update card, Launching card fades with the launcher (minor; one new config key: SkipUpdateVersion=; NOT compiled or run where it was written: please build and try it).
+//          (1) EXIT THE GAME. Yes, exit used to ask only the tracked processes to close (CloseMainWindow, i.e. just the "main window") and, after 5 s, ended only those. A game that ignored the request,
+//          a game process that had not been tracked, and above all a game's own launcher / helper (not tracked, or started again by the game while it closed) stayed running, and the launcher
+//          kept waiting for it and never came back by itself. Now: every tracked process AND everything it started is asked to close (WM_CLOSE to every visible window of those processes,
+//          ProcTree), what is still running after 5 s is ended, for 4 more seconds a program the closing game starts again (same program name, or started by it) is ended too, and the launcher
+//          forgets processes that are gone at once (so the return takes the usual ReturnDelay). Steam, Epic, GOG, Ubisoft, EA, Battle.net, Windows helpers and setup programs are never ended as a side
+//          effect, and a window that appears after you said Yes is no longer taken for the game. A game running as administrator can still only be closed by an administrator launcher (the toast says so).
+//          Reviewed and left as they were: the Done for now? card (restart / shut down / exit), the confirm box and the Launching card logic.
+//          (2) UPDATE CARD. When Settings opens and the check finds a newer release, a card asks "Update to vX?" with Not Now and Update and a box "Don't remind me about this version". It starts on Not Now
+//          (a stray Enter / A cannot start an update), Update goes straight to the download (no second Yes / No), Esc / B = Not Now. The box is remembered per version (SkipUpdateVersion= in config.ini, saved at once,
+//          even if Settings is discarded); a newer version brings the card back. Settings > UPDATES still shows New Update either way. If Settings is busy with another window the card waits until it is active again.
+//          It is a RevealForm like the other cards, so Fade menus fades it in and out as usual. (3) LAUNCHING CARD. The card and its dim layer used to start fading before the game was started, while the launcher
+//          faded later. With After launching = Minimize or Close they now all start to fade at the same moment (same length, same curve). Keep open and a failed launch behave as before.
 //   2.36.0 One look for every window (minor; no new config key; NOT compiled or run where it was written: please build and try it). Six dialogs still used a Windows title bar (with title text such as "Add games"
 //          and a close button) while the menus and cards have none: the message / confirm box (ConfirmForm), the rename / ID box (PromptForm), the on-screen keyboard, Settings, the setup wizard and the artwork / logo
 //          picker. They are now borderless cards like the menus: rounded corners and a thin outline (RevealForm.CardChrome), no title text and no title-bar X (every one still closes with Esc / B or its own
@@ -516,15 +551,15 @@ using WinTimer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("GameLauncher")]
 [assembly: AssemblyProduct("GameLauncher")]
-[assembly: AssemblyVersion("2.36.0.0")]
-[assembly: AssemblyFileVersion("2.36.0.0")]
+[assembly: AssemblyVersion("2.41.1.0")]
+[assembly: AssemblyFileVersion("2.41.1.0")]
 
 namespace GameLauncher
 {
     // The version of this build. Bump it (and the header comment + CHANGELOG at the top of the file) with every change.
     static class AppInfo
     {
-        public const string Version = "2.36.0";
+        public const string Version = "2.41.1";
         public const int ExitHoldMs = 1500;       // how long Back + Start / Ctrl + Alt + Q must be held to ask "exit the game?"
         public const string Channel = "Stable";   // label shown after the version; only the user decides when it changes
         public const string SupportUrl = "https://ko-fi.com/payaso13th";   // opened by Settings > ABOUT > Buy me a coffee (never shown as text)
@@ -573,6 +608,16 @@ namespace GameLauncher
             if (!m.Success) return null;
             try { return new Version(Part(m, 1), Part(m, 2), Part(m, 3), Part(m, 4)); }
             catch (Exception) { return null; }
+        }
+
+        // v2.41.0: true when the tag (e.g. "v2.42.0") is a newer version than this build. False for an empty or unreadable tag.
+        public static bool IsNewer(string tag)
+        {
+            Version v = ParseVersion(tag);
+            if (v == null) return false;
+            Version cur = ParseVersion(AppInfo.Version);
+            if (cur == null) cur = new Version(0, 0, 0, 0);
+            return v > cur;
         }
 
         static int Part(Match m, int i)
@@ -1611,6 +1656,7 @@ namespace GameLauncher
         [DllImport("user32.dll")] static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
         [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr hWnd);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int cmd);
+        [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hWnd, int cmd);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hWnd);
 
         [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
@@ -1661,9 +1707,17 @@ namespace GameLauncher
                         seen[pid] = name;
                     }
                     if (name == null || !names.Contains(name)) return true;
-                    ShowWindow(h, 7);   // SW_SHOWMINNOACTIVE
-                    done[h] = count + 1;
-                    hit.Add(name);
+                    // v2.40.1: posted, not waited for (a busy or hung launcher window must not freeze this launcher). 7 = SW_SHOWMINNOACTIVE.
+                    if (ShowWindowAsync(h, 7))
+                    {
+                        done[h] = count + 1;
+                        hit.Add(name);
+                    }
+                    else
+                    {
+                        done[h] = 3;   // refused (usually: that launcher runs as administrator and this one does not), so do not try again
+                        Log.Debug("Hide launcher windows: Windows refused to minimize a " + name + " window (is it running as administrator?)");
+                    }
                 }
                 catch (Exception) { }
                 return true;
@@ -2391,6 +2445,10 @@ namespace GameLauncher
         public bool HideLaunchers = true;         // HideLaunchers=0: do not minimize the Steam / Epic / ... window after a launcher game starts
         public bool BlockSteamInput = true;       // BlockSteamInput=0: do not ignore the keys / clicks Steam Input adds to a pad button
         public string GlyphSet = "Xbox";          // Glyphs=: how controller buttons are shown: Minimal | Xbox | PlayStation | Nintendo
+        public bool AutoUpdateCheck = false;      // AutoUpdateCheck=1: look for a new release once a day at start-up and show a dot on Settings (off by default; Settings > UPDATES)
+        public long LastUpdateCheck = 0;          // LastUpdateCheck=: UTC ticks of the last automatic check that reached GitHub (saved without counting as a Settings change)
+        public string UpdateSeen = "";            // UpdateSeen=: the newest release tag the last automatic check found ("" = none), so the dot shows again after a restart without asking GitHub
+        public string SkipUpdate = "";            // SkipUpdateVersion=: the release tag (e.g. v2.38.0) the person asked not to be reminded about; "" = remind
 
         static int ToInt(string v, int def)
         {
@@ -2424,6 +2482,10 @@ namespace GameLauncher
                         case "hidecursor": s.HideCursor = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "smoothscroll": s.SmoothScroll = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "glyphs": s.GlyphSet = Glyphs.NameOf(Glyphs.FromName(v)); break;
+                        case "skipupdateversion": s.SkipUpdate = v; break;
+                        case "autoupdatecheck": s.AutoUpdateCheck = (v == "1" || v.ToLowerInvariant() == "true"); break;
+                        case "lastupdatecheck": { long lu; if (long.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out lu) && lu > 0) s.LastUpdateCheck = lu; } break;
+                        case "updateseen": s.UpdateSeen = v; break;
                         case "dimdialogs": s.DimDialogs = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "fademenus": s.FadeMenus = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "startwithwindows": s.StartWithWindows = (v == "1" || v.ToLowerInvariant() == "true"); break;
@@ -2459,7 +2521,13 @@ namespace GameLauncher
         }
 
         // The settings as the text Save writes; also used to tell whether the Settings window changed anything.
-        public string BuildIni()
+        public string BuildIni() { return Build(true); }
+
+        // Same text without the update-reminder choice: that one is saved at once (even if Settings is discarded) and is not a look / behaviour change,
+        // so it must not count as "Settings changed" (which redraws the whole launcher).
+        public string Fingerprint() { return Build(false); }
+
+        string Build(bool withSkip)
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("[Settings]");
@@ -2494,6 +2562,10 @@ namespace GameLauncher
             sb.AppendLine("IntroEnabled=" + (IntroEnabled ? "1" : "0"));
             sb.AppendLine("BgDim=" + BgDim.ToString(CultureInfo.InvariantCulture));
             sb.AppendLine("ReturnDelay=" + ReturnDelay.ToString(CultureInfo.InvariantCulture));
+            sb.AppendLine("AutoUpdateCheck=" + (AutoUpdateCheck ? "1" : "0"));
+            if (withSkip) sb.AppendLine("SkipUpdateVersion=" + (SkipUpdate ?? "").Replace("\r", "").Replace("\n", ""));
+            if (withSkip) sb.AppendLine("LastUpdateCheck=" + LastUpdateCheck.ToString(CultureInfo.InvariantCulture));
+            if (withSkip) sb.AppendLine("UpdateSeen=" + (UpdateSeen ?? "").Replace("\r", "").Replace("\n", ""));
             sb.AppendLine();
             sb.AppendLine("[Window]");
             sb.AppendLine("X=" + WinX.ToString(CultureInfo.InvariantCulture));
@@ -5290,6 +5362,7 @@ namespace GameLauncher
         int lastBump;                       // Environment.TickCount of the last end-of-list thud
         public int FooterIndex = -1;        // -1 = tiles are active, 0 = Exit, 1 = Minimize, 2 = Settings
         public bool NavAway;                // true while the header buttons have the selection
+        public bool UpdateDot;              // v2.41.0: a newer release is known (automatic check): small dot on the footer Settings button
         int footHover = -1;
         readonly Font footIcon = new Font(Theme.IconFont, 11f);
         readonly Font starFont = new Font(Theme.IconFont, 10f);
@@ -6616,6 +6689,12 @@ namespace GameLauncher
                     sf.Alignment = StringAlignment.Near;
                     g.DrawString(text[i], smallFont, tb, new RectangleF(r.X + 50 * sc, r.Y, r.Width - 54 * sc, r.Height), sf);
                 }
+                if (i == 2 && UpdateDot)   // v2.41.0: "an update is waiting": amber dot at the top right of the Settings icon, ringed in the button colour so it stands out
+                {
+                    float dd = 9f * sc, dx = r.X + 14 * sc + 28 * sc - dd * 0.6f, dy = r.Y + r.Height * 0.5f - 14 * sc;
+                    using (SolidBrush ring = new SolidBrush(Color.FromArgb(250, (sel || hot) ? Theme.BtnHover : Theme.Btn))) g.FillEllipse(ring, dx - 2f * sc, dy - 2f * sc, dd + 4f * sc, dd + 4f * sc);
+                    using (SolidBrush dot = new SolidBrush(Theme.Warn)) g.FillEllipse(dot, dx, dy, dd, dd);
+                }
             }
         }
 
@@ -7173,6 +7252,8 @@ namespace GameLauncher
         public string Hint;   // small grey text at the right end of the row (optional)
         public bool Dim;      // draw the text greyed (optional); the row can still be chosen
         public MethodInvoker Action;
+        public string Badge;      // v2.39.0: 1-2 letters in a small rounded tile, drawn instead of the glyph (optional)
+        public Color BadgeColor;  // tint of that tile
     }
 
     // The game options menu: one self-drawn popup window (no ToolStrip layout involved), centred on the screen.
@@ -7401,8 +7482,23 @@ namespace GameLauncher
                     {
                         cf.Alignment = StringAlignment.Center;
                         cf.LineAlignment = StringAlignment.Center;
-                        using (SolidBrush ib = new SolidBrush(on ? Theme.Accent : Theme.Muted))
-                            g.DrawString(entries[i].Glyph, iconFont, ib, new RectangleF(r.X + 10 * k, r.Y, 32 * k, r.Height), cf);
+                        if (!string.IsNullOrEmpty(entries[i].Badge))
+                        {
+                            // v2.39.0: one uniform tile per launcher (same size, soft tint, letter in the tint), greyed back when not detected
+                            bool faded = entries[i].Dim && !on;
+                            float ts = 26 * k;
+                            RectangleF tile = new RectangleF(r.X + 10 * k + (32 * k - ts) / 2f, r.Y + (r.Height - ts) / 2f, ts, ts);
+                            Color bc = entries[i].BadgeColor;
+                            using (GraphicsPath tp = Theme.Round(tile, 7 * k))
+                            using (SolidBrush tf = new SolidBrush(Color.FromArgb(faded ? 28 : 56, bc)))
+                                g.FillPath(tf, tp);
+                            using (Font bf = new Font(itemFont.FontFamily, itemFont.Size * (entries[i].Badge.Length > 1 ? 0.62f : 0.74f), FontStyle.Bold))
+                            using (SolidBrush bb = new SolidBrush(Color.FromArgb(faded ? 120 : 255, bc)))
+                                g.DrawString(entries[i].Badge, bf, bb, tile, cf);
+                        }
+                        else
+                            using (SolidBrush ib = new SolidBrush(on ? Theme.Accent : Theme.Muted))
+                                g.DrawString(entries[i].Glyph, iconFont, ib, new RectangleF(r.X + 10 * k, r.Y, 32 * k, r.Height), cf);
                     }
                     RectangleF textBox = new RectangleF(r.X + 52 * k, r.Y, r.Width - 52 * k - 14 * k, r.Height);
                     g.DrawString(entries[i].Text, itemFont, (entries[i].Dim && !on) ? mb : tb, textBox, sf);
@@ -7437,7 +7533,8 @@ namespace GameLauncher
         List<SteamGame> view;                  // what is listed now: games minus the filtered-out (and, optionally, the already-added) ones
         readonly string[] normNames, normSources;
         readonly float k;
-        readonly Font itemFont, titleFont, iconFont, smallFont;
+        readonly Font itemFont, titleFont, iconFont, smallFont, keyFont, railFont;
+        readonly List<char> letters = new List<char>();   // v2.39.0: first letters present in the listed games (the A-Z rail)
         readonly DateTime opened = DateTime.UtcNow;
         DateTime oskClosed = DateTime.MinValue;
         float padV, headerH, toolsH, rowH, footH, listTop;
@@ -7461,6 +7558,8 @@ namespace GameLauncher
             titleFont = new Font("Segoe UI Semibold", Math.Min(15.5f, 12f * Theme.TextScale));
             smallFont = new Font("Segoe UI", Math.Min(12f, 9.5f * Theme.TextScale));
             iconFont = new Font(Theme.IconFont, 12f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
+            keyFont = new Font("Segoe UI Semibold", 8f);
+            railFont = new Font("Segoe UI Semibold", 7.5f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
 
             normNames = new string[games.Count];
             normSources = new string[games.Count];
@@ -7553,6 +7652,45 @@ namespace GameLauncher
                     if (!view[i].Added) { sel = i; break; }
             top = 0;
             EnsureVisible();
+            letters.Clear();
+            foreach (SteamGame lg in view)
+            {
+                char lc = Initial(lg.Name);
+                if (!letters.Contains(lc)) letters.Add(lc);
+            }
+        }
+
+        // v2.39.0: a column of first letters on the right of a long list: click or drag to jump, the current letter is lit.
+        bool RailOn()
+        {
+            return tools && view.Count > visibleRows && letters.Count >= 4 && (visibleRows * rowH) / letters.Count >= 12 * k;
+        }
+
+        RectangleF RailRect() { return new RectangleF(ClientSize.Width - 38 * k, listTop, 24 * k, visibleRows * rowH); }
+
+        void RailJump(Point p)
+        {
+            if (letters.Count == 0) return;
+            RectangleF rr = RailRect();
+            int j = (int)((p.Y - rr.Y) / (rr.Height / letters.Count));
+            j = Math.Max(0, Math.Min(letters.Count - 1, j));
+            char c = letters[j];
+            for (int i = 0; i < view.Count; i++)
+                if (Initial(view[i].Name) == c)
+                {
+                    if (sel == i) return;
+                    sel = i;
+                    top = Math.Max(0, Math.Min(i, Math.Max(0, view.Count - visibleRows)));
+                    Sfx.Tick();
+                    Invalidate();
+                    return;
+                }
+        }
+
+        void FootHint(Graphics g, string full, string shortS, Color c, float cy, int W)
+        {
+            string t = Glyphs.MeasureHint(g, full, smallFont, keyFont, k, Glyphs.Style) <= W - 40 * k ? full : shortS;
+            Glyphs.DrawHint(g, t, smallFont, keyFont, c, 20 * k, cy, k, Glyphs.Style);
         }
 
         void SetFilter(string s)
@@ -7745,6 +7883,7 @@ namespace GameLauncher
         int RowAt(Point p)
         {
             if (p.Y < listTop || p.Y >= listTop + visibleRows * rowH) return -1;
+            if (RailOn() && p.X >= ClientSize.Width - 38 * k) return -1;
             int i = top + (int)((p.Y - listTop) / rowH);
             return (i >= 0 && i < view.Count) ? i : -1;
         }
@@ -7760,7 +7899,9 @@ namespace GameLauncher
             base.OnMouseMove(e);
             int h = RowAt(e.Location);
             if (h >= 0 && h != sel) { sel = h; Invalidate(); }
-            bool onBtn = okRect.Contains(e.X, e.Y) || cancelRect.Contains(e.X, e.Y) || (tools && addedCount > 0 && chipRect.Contains(e.X, e.Y))
+            bool onRail = RailOn() && RailRect().Contains(e.X, e.Y);
+            if (onRail && e.Button == MouseButtons.Left) RailJump(e.Location);
+            bool onBtn = onRail || okRect.Contains(e.X, e.Y) || cancelRect.Contains(e.X, e.Y) || (tools && addedCount > 0 && chipRect.Contains(e.X, e.Y))
                 || (tools && filter.Length > 0 && clearRect.Contains(e.X, e.Y));
             Cursor = (h >= 0 || onBtn) ? Cursors.Hand : Cursors.Default;
         }
@@ -7771,6 +7912,7 @@ namespace GameLauncher
             if (e.Button != MouseButtons.Left) return;
             int h = RowAt(e.Location);
             if (h >= 0) { sel = h; Toggle(h); return; }
+            if (RailOn() && RailRect().Contains(e.X, e.Y)) { RailJump(e.Location); return; }
             if (tools)
             {
                 if (filter.Length > 0 && clearRect.Contains(e.X, e.Y)) { SetFilter(""); return; }
@@ -7861,12 +8003,14 @@ namespace GameLauncher
                 g.DrawLine(line, 14 * k, listTop - 2 * k, W - 14 * k, listTop - 2 * k);
 
                 bool bar = view.Count > visibleRows;
+                bool rail = RailOn();
+                float railW = rail ? 26 * k : 0;
                 for (int n = 0; n < visibleRows; n++)
                 {
                     int i = top + n;
                     if (i >= view.Count) break;
                     SteamGame sg = view[i];
-                    RectangleF r = new RectangleF(6 * k, listTop + n * rowH, W - 12 * k - (bar ? 8 * k : 0), rowH);
+                    RectangleF r = new RectangleF(6 * k, listTop + n * rowH, W - 12 * k - (bar ? 8 * k : 0) - railW, rowH);
                     if (i == sel)
                     {
                         RectangleF hr = new RectangleF(r.X, r.Y + 1 * k, r.Width, r.Height - 2 * k);
@@ -7899,13 +8043,33 @@ namespace GameLauncher
                     using (GraphicsPath tp = Theme.Round(new RectangleF(W - 12 * k, ty, 4 * k, thumbH), 2 * k)) g.FillPath(db, tp);
                 }
 
+                if (rail)
+                {
+                    RectangleF rr = RailRect();
+                    float step = rr.Height / letters.Count;
+                    char curL = (sel >= 0 && sel < view.Count) ? Initial(view[sel].Name) : ' ';
+                    using (SolidBrush ob = new SolidBrush(Theme.OnAccent))
+                        for (int j = 0; j < letters.Count; j++)
+                        {
+                            RectangleF lr = new RectangleF(rr.X, rr.Y + j * step, rr.Width, step);
+                            bool cur = letters[j] == curL;
+                            if (cur)
+                            {
+                                float dd = Math.Min(step, 20 * k);
+                                g.FillEllipse(ab, lr.X + (lr.Width - dd) / 2f, lr.Y + (step - dd) / 2f, dd, dd);
+                            }
+                            g.DrawString(letters[j].ToString(), railFont, cur ? ob : db, lr, cf);
+                        }
+                }
+
                 float fy = listTop + visibleRows * rowH;
                 g.DrawLine(line, 14 * k, fy + 4 * k, W - 14 * k, fy + 4 * k);
-                g.DrawString("A / Space: tick  \u00B7  X: all or none  \u00B7  Start / Enter: add  \u00B7  B / Esc: " + (tools && filter.Length > 0 ? "clear search" : "cancel"), smallFont, mb,
-                    new RectangleF(20 * k, fy + 10 * k, W - 40 * k, 26 * k), sf);
+                string backWord = tools && filter.Length > 0 ? "Clear search" : "Cancel";   // v2.39.0: the same button pictures as every other card
+                FootHint(g, "A / Space  Tick     X  All or none     Start / Enter  Add     B / Esc  " + backWord,
+                    "A  Tick     X  All     Start  Add     B  " + (tools && filter.Length > 0 ? "Clear" : "Cancel"), Theme.Muted, fy + 23 * k, W);
                 if (tools)
-                    g.DrawString("Type or Y: search  \u00B7  Tab or \u2190: hide added  \u00B7  LT / RT: by letter", smallFont, db,
-                        new RectangleF(20 * k, fy + 34 * k, W - 40 * k, 26 * k), sf);
+                    FootHint(g, addedCount > 0 ? "Y  Search     Tab  Hide added     LT / RT  By letter" : "Y  Search     LT / RT  By letter",
+                        addedCount > 0 ? "Y  Search     Tab  Hide     LT / RT  Letter" : "Y  Search     LT / RT  Letter", Theme.Dim, fy + 47 * k, W);
 
                 bool canAdd = ticked > 0;
                 using (GraphicsPath cp = Theme.Round(cancelRect, 10 * k))
@@ -7920,7 +8084,7 @@ namespace GameLauncher
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { itemFont.Dispose(); titleFont.Dispose(); iconFont.Dispose(); smallFont.Dispose(); }
+            if (disposing) { itemFont.Dispose(); titleFont.Dispose(); iconFont.Dispose(); smallFont.Dispose(); keyFont.Dispose(); railFont.Dispose(); }
             base.Dispose(disposing);
         }
     }
@@ -8139,6 +8303,146 @@ namespace GameLauncher
         public static IntPtr Foreground() { return GetForegroundWindow(); }
     }
 
+    // v2.37.0: process tree helpers for "exit the game": which processes belong to a game (the ones the launcher tracked plus everything they started),
+    // and a polite WM_CLOSE to every visible window of a set of processes (not only the one Windows calls the main window).
+    static class ProcTree
+    {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct ProcEntry
+        {
+            public uint Size;
+            public uint Usage;
+            public uint Pid;
+            public IntPtr Heap;
+            public uint ModuleId;
+            public uint Threads;
+            public uint ParentPid;
+            public int PriClass;
+            public uint Flags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Exe;
+        }
+
+        delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
+        [DllImport("kernel32.dll", EntryPoint = "Process32FirstW", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool Process32First(IntPtr snap, ref ProcEntry e);
+        [DllImport("kernel32.dll", EntryPoint = "Process32NextW", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool Process32Next(IntPtr snap, ref ProcEntry e);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr lParam);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hWnd);
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+        // Every running process: id -> parent id, id -> exe name without ".exe". False if Windows would not give the list.
+        public static bool Snapshot(Dictionary<int, int> parent, Dictionary<int, string> name)
+        {
+            IntPtr h = IntPtr.Zero;
+            try
+            {
+                h = CreateToolhelp32Snapshot(0x00000002, 0);   // TH32CS_SNAPPROCESS
+                if (h == IntPtr.Zero || h == new IntPtr(-1)) return false;
+                ProcEntry e = new ProcEntry();
+                e.Size = (uint)Marshal.SizeOf(typeof(ProcEntry));
+                if (!Process32First(h, ref e)) return false;
+                do
+                {
+                    int id = (int)e.Pid;
+                    string n = e.Exe ?? "";
+                    if (n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n = n.Substring(0, n.Length - 4);
+                    parent[id] = (int)e.ParentPid;
+                    name[id] = n;
+                }
+                while (Process32Next(h, ref e));
+                return true;
+            }
+            catch (Exception) { return false; }
+            finally { if (h != IntPtr.Zero && h != new IntPtr(-1)) CloseHandle(h); }
+        }
+
+        // A child that is older than its "parent" only has a re-used parent id: not a child.
+        static bool StartedAfter(int child, int parent)
+        {
+            try
+            {
+                using (Process c = Process.GetProcessById(child))
+                using (Process p = Process.GetProcessById(parent))
+                    return c.StartTime >= p.StartTime.AddSeconds(-1);
+            }
+            catch (Exception) { return true; }
+        }
+
+        // The roots plus everything they started (children, grandchildren ...), except this program and anything skipName says to leave alone.
+        // The roots themselves are always kept. names (optional) receives the exe name of every returned process.
+        public static List<int> Expand(IEnumerable<int> roots, Predicate<string> skipName, int selfPid, Dictionary<int, string> names)
+        {
+            List<int> res = new List<int>();
+            HashSet<int> seen = new HashSet<int>();
+            Queue<int> q = new Queue<int>();
+            foreach (int r in roots)
+                if (r != selfPid && seen.Add(r)) { res.Add(r); q.Enqueue(r); }
+            Dictionary<int, int> parent = new Dictionary<int, int>();
+            Dictionary<int, string> nm = new Dictionary<int, string>();
+            if (Snapshot(parent, nm))
+            {
+                Dictionary<int, List<int>> kids = new Dictionary<int, List<int>>();
+                foreach (KeyValuePair<int, int> kv in parent)
+                {
+                    if (kv.Key == kv.Value) continue;
+                    List<int> l;
+                    if (!kids.TryGetValue(kv.Value, out l)) { l = new List<int>(); kids[kv.Value] = l; }
+                    l.Add(kv.Key);
+                }
+                while (q.Count > 0)
+                {
+                    int p = q.Dequeue();
+                    List<int> l;
+                    if (!kids.TryGetValue(p, out l)) continue;
+                    foreach (int c in l)
+                    {
+                        if (c == selfPid || seen.Contains(c)) continue;
+                        string n;
+                        nm.TryGetValue(c, out n);
+                        if (skipName != null && skipName(n)) continue;
+                        if (!StartedAfter(c, p)) continue;
+                        seen.Add(c);
+                        res.Add(c);
+                        q.Enqueue(c);
+                    }
+                }
+            }
+            if (names != null)
+            {
+                foreach (int id in res)
+                {
+                    string n;
+                    if (nm.TryGetValue(id, out n)) names[id] = n;
+                }
+            }
+            return res;
+        }
+
+        // WM_CLOSE to every visible top-level window of these processes: the same as clicking the window's close button.
+        public static void AskToClose(ICollection<int> pids)
+        {
+            if (pids == null || pids.Count == 0) return;
+            HashSet<int> set = new HashSet<int>(pids);
+            EnumProc cb = delegate(IntPtr h, IntPtr lp)
+            {
+                try
+                {
+                    uint pid;
+                    GetWindowThreadProcessId(h, out pid);
+                    if (set.Contains((int)pid) && IsWindowVisible(h)) PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero);   // WM_CLOSE
+                }
+                catch (Exception) { }
+                return true;
+            };
+            try { EnumWindows(cb, IntPtr.Zero); }
+            catch (Exception) { }
+            GC.KeepAlive(cb);
+        }
+    }
+
     // "Do you want to exit the game?" Yes / No, shown on top of a running game. Starts on No. Esc / B = No.
     class ExitGameForm : RevealForm, IPadDialog
     {
@@ -8318,6 +8622,238 @@ namespace GameLauncher
         {
             if (disposing) { if (fgTimer != null) { fgTimer.Stop(); fgTimer.Dispose(); } nameFont.Dispose(); headFont.Dispose(); bodyFont.Dispose(); btnFont.Dispose(); }
             base.Dispose(disposing);
+        }
+    }
+
+    // v2.37.0: "A new version is available" card, shown over Settings when a newer release exists (see SettingsForm.TryShowUpdateCard).
+    // Two choices, Not Now and Update, and a box "Don't remind me about this version". It starts on Not Now, so a stray Enter / A can never start an update.
+    // Esc / B = Not Now (a ticked box still counts). Built like the other cards: RevealForm (so it fades in and out with Fade menus), same chrome and colours.
+    class UpdateCardForm : RevealForm, IPadDialog
+    {
+        readonly string tag;
+        readonly string current;
+        readonly float k;
+        readonly Font nameFont, headFont, bodyFont, btnFont, boxFont;
+        readonly DateTime opened = DateTime.UtcNow;
+        RectangleF laterRect, updateRect, boxRect;
+        int sel;               // 0 = Not Now, 1 = Update, 2 = the checkbox
+        int lastBtn;           // the button to come back to when leaving the checkbox
+        int pressed = -1;      // what the mouse went down on (acts on release, so the whole click stays on this card)
+        bool closing;
+        bool stop;
+        public bool UpdateChosen;      // Update was chosen
+        public bool StopReminders;     // the box was ticked when the card closed
+
+        public UpdateCardForm(string tag, string current, float k, Rectangle screen)
+        {
+            this.tag = tag ?? "";
+            this.current = current ?? "";
+            this.k = k;
+            float ts = Math.Min(1.2f, Math.Max(1f, Theme.TextScale));
+            nameFont = new Font("Segoe UI Semibold", 10f * ts);
+            headFont = new Font("Segoe UI Semibold", 16f * ts);
+            bodyFont = new Font("Segoe UI", 11f * ts);
+            btnFont = new Font("Segoe UI Semibold", 11.5f * ts);
+            boxFont = new Font("Segoe UI", 10.5f * ts);
+
+            AutoScaleMode = AutoScaleMode.None;
+            Text = "";
+            FormBorderStyle = FormBorderStyle.None; CardChrome = true;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            BackColor = Theme.Surface;
+            ForeColor = Theme.Text;
+            DoubleBuffered = true;
+
+            float w = Math.Min(540 * k, Math.Max(320 * k, screen.Width * 0.94f));
+            float h = 316 * k;
+            ClientSize = new Size((int)Math.Ceiling(w), (int)Math.Ceiling(h));
+            float by = h - 26 * k - 46 * k;
+            updateRect = new RectangleF(w - 28 * k - 150 * k, by, 150 * k, 46 * k);
+            laterRect = new RectangleF(updateRect.X - 12 * k - 150 * k, by, 150 * k, 46 * k);
+            boxRect = new RectangleF(28 * k, by - 18 * k - 30 * k, w - 56 * k, 30 * k);
+        }
+
+        void Decide(bool update)
+        {
+            if (closing) return;
+            closing = true;
+            UpdateChosen = update;
+            StopReminders = stop && !update;
+            if (update) Sfx.Select(); else Sfx.Back();
+            DialogResult = update ? DialogResult.Yes : DialogResult.No;
+        }
+
+        void Toggle() { stop = !stop; Sfx.Tick(); Invalidate(); }
+
+        void MoveSel(int to) { if (to == sel) return; sel = to; if (sel < 2) lastBtn = sel; Sfx.Tick(); Invalidate(); }
+
+        bool Settled() { return (DateTime.UtcNow - opened).TotalMilliseconds > 600; }   // ignore the tail of the press that opened Settings or the one before it
+
+        void ActivateSel()
+        {
+            if (sel == 2) { Toggle(); return; }
+            if (Settled()) Decide(sel == 1);
+        }
+
+        void Horizontal()
+        {
+            if (sel == 2) MoveSel(lastBtn);
+            else MoveSel(1 - sel);
+        }
+
+        public void PadPress(PadBtn b)
+        {
+            switch (b)
+            {
+                case PadBtn.B: Decide(false); break;
+                case PadBtn.Left: case PadBtn.Right: Horizontal(); break;
+                case PadBtn.Up: if (sel < 2) MoveSel(2); break;
+                case PadBtn.Down: if (sel == 2) MoveSel(lastBtn); break;
+                case PadBtn.X: Toggle(); break;
+                case PadBtn.A: ActivateSel(); break;
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Escape: Decide(false); return true;
+                case Keys.Left: case Keys.Right: Horizontal(); return true;
+                case Keys.Up: if (sel < 2) MoveSel(2); return true;
+                case Keys.Down: if (sel == 2) MoveSel(lastBtn); return true;
+                case Keys.Tab: MoveSel((sel + 1) % 3); return true;
+                case Keys.Enter: case Keys.Space: ActivateSel(); return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        int Hit(float x, float y)
+        {
+            if (laterRect.Contains(x, y)) return 0;
+            if (updateRect.Contains(x, y)) return 1;
+            if (boxRect.Contains(x, y)) return 2;
+            return -1;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            int h = Hit(e.X, e.Y);
+            if (h >= 0 && h != sel) { sel = h; if (h < 2) lastBtn = h; Invalidate(); }
+            Cursor = h >= 0 ? Cursors.Hand : Cursors.Default;
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            pressed = Hit(e.X, e.Y);
+            if (pressed >= 0) { sel = pressed; if (pressed < 2) lastBtn = pressed; Invalidate(); }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            int p = pressed;
+            pressed = -1;
+            if (e.Button != MouseButtons.Left || p < 0) return;
+            if (Hit(e.X, e.Y) != p) return;
+            if (p == 2) Toggle();
+            else Decide(p == 1);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);   // RevealForm draws the card's outline
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            int W = ClientSize.Width;
+
+            using (StringFormat sf = new StringFormat())
+            using (StringFormat cf = new StringFormat())
+            using (StringFormat wf = new StringFormat())
+            using (SolidBrush tb = new SolidBrush(Theme.Text))
+            using (SolidBrush mb = new SolidBrush(Theme.Muted))
+            using (SolidBrush ab = new SolidBrush(Theme.Accent))
+            {
+                sf.LineAlignment = StringAlignment.Center;
+                sf.Trimming = StringTrimming.EllipsisCharacter;
+                sf.FormatFlags = StringFormatFlags.NoWrap;
+                cf.Alignment = StringAlignment.Center;
+                cf.LineAlignment = StringAlignment.Center;
+                cf.Trimming = StringTrimming.EllipsisCharacter;
+                cf.FormatFlags = StringFormatFlags.NoWrap;
+                wf.LineAlignment = StringAlignment.Near;
+                wf.Trimming = StringTrimming.EllipsisWord;
+
+                g.FillEllipse(ab, 28 * k, 31 * k, 9 * k, 9 * k);
+                g.DrawString("A new version of GameLauncher is available", nameFont, mb, new RectangleF(46 * k, 22 * k, W - 74 * k, 26 * k), sf);
+                g.DrawString("Update to " + tag + "?", headFont, tb, new RectangleF(28 * k, 58 * k, W - 56 * k, 40 * k), sf);
+
+                using (GraphicsPath rp = Theme.Round(new RectangleF(28 * k, 112 * k, 3.5f * k, 72 * k), 2 * k)) g.FillPath(ab, rp);
+                g.DrawString("You're on " + current + ". GameLauncher restarts by itself after the update, and your games, settings and artwork stay as they are.",
+                    bodyFont, mb, new RectangleF(44 * k, 110 * k, W - 72 * k, 78 * k), wf);
+
+                // the checkbox row
+                float bs = 20 * k;
+                RectangleF box = new RectangleF(boxRect.X + 2 * k, boxRect.Y + (boxRect.Height - bs) / 2f, bs, bs);
+                if (sel == 2)
+                    using (GraphicsPath fp = Theme.Round(RectangleF.Inflate(boxRect, 4 * k, 2 * k), 10 * k))
+                    using (Pen fpen = new Pen(Theme.Accent, 2f)) g.DrawPath(fpen, fp);
+                using (GraphicsPath bp = Theme.Round(box, 5 * k))
+                {
+                    if (stop)
+                    {
+                        using (SolidBrush fb = new SolidBrush(Theme.Accent)) g.FillPath(fb, bp);
+                        using (Pen cp = new Pen(Theme.OnAccent, 2.2f * k))
+                        {
+                            cp.StartCap = LineCap.Round; cp.EndCap = LineCap.Round; cp.LineJoin = LineJoin.Round;
+                            g.DrawLines(cp, new PointF[] { new PointF(box.X + 5 * k, box.Y + 10.5f * k), new PointF(box.X + 8.6f * k, box.Y + 14 * k), new PointF(box.X + 15.2f * k, box.Y + 6.2f * k) });
+                        }
+                    }
+                    else using (Pen op = new Pen(Theme.Wash(110), 1.6f * k)) g.DrawPath(op, bp);
+                }
+                g.DrawString("Don't remind me about this version", boxFont, tb, new RectangleF(box.Right + 12 * k, boxRect.Y, boxRect.Right - box.Right - 12 * k, boxRect.Height), sf);
+
+                DrawBtn(g, laterRect, "Not Now", sel == 0, cf);
+                DrawBtn(g, updateRect, "Update", sel == 1, cf);
+            }
+        }
+
+        void DrawBtn(Graphics g, RectangleF r, string text, bool selected, StringFormat cf)
+        {
+            Color fill = selected ? Theme.Accent : Theme.Surface2;
+            using (GraphicsPath p = Theme.Round(r, 12 * k))
+            using (SolidBrush fb = new SolidBrush(fill)) g.FillPath(fb, p);
+            using (SolidBrush txt = new SolidBrush(selected ? Theme.OnAccent : Theme.Text))
+                g.DrawString(text, btnFont, txt, r, cf);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) { nameFont.Dispose(); headFont.Dispose(); bodyFont.Dispose(); btnFont.Dispose(); boxFont.Dispose(); }
+            base.Dispose(disposing);
+        }
+
+        // Shows the card over owner (with the dim layer, like the other dialogs). update = Update was chosen; stopReminders = "Not Now" with the box ticked.
+        public static void Ask(IWin32Window owner, string tag, string current, out bool update, out bool stopReminders)
+        {
+            update = false;
+            stopReminders = false;
+            Control oc = owner as Control;
+            float k = Native.Dpi(oc) / 96f;
+            Rectangle scr = oc != null ? Screen.FromControl(oc).Bounds : Screen.PrimaryScreen.Bounds;
+            using (UpdateCardForm f = new UpdateCardForm(tag, current, k, scr))
+            {
+                using (Scrim.Over(owner)) { f.ShowDialog(owner); }
+                update = f.UpdateChosen;
+                stopReminders = f.StopReminders;
+            }
         }
     }
 
@@ -9583,15 +10119,18 @@ namespace GameLauncher
             Graphics g = e.Graphics;
             g.Clear(Theme.Surface);
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            // v2.40.1: clearer switch. Focus ring inset so it is not cut off, text colour on an ON (accent) track so it shows, raised grey track when OFF.
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-            using (GraphicsPath p = Theme.Round(r, Height / 2f))
+            if (Focused) r.Inflate(-1.5f, -1.5f);
+            using (GraphicsPath p = Theme.Round(r, r.Height / 2f))
             {
-                using (SolidBrush b = new SolidBrush(On ? Theme.Accent : Theme.Bg)) g.FillPath(b, p);
-                using (Pen pen = new Pen(Focused ? Theme.Accent : Theme.Wash(40), Focused ? 2.4f : 1f)) g.DrawPath(pen, p);
+                using (SolidBrush b = new SolidBrush(On ? Theme.Accent : Theme.Surface2)) g.FillPath(b, p);
+                Color edge = Focused ? (On ? Theme.Text : Theme.Accent) : (On ? Theme.Accent : Theme.Wash(70));
+                using (Pen pen = new Pen(edge, Focused ? 2.6f : 1f)) g.DrawPath(pen, p);
             }
-            float d = Height - 8f;
-            float x = On ? Width - d - 4f : 4f;
-            using (SolidBrush kb = new SolidBrush(On ? Theme.OnAccent : Theme.Muted)) g.FillEllipse(kb, x, 4f, d, d);
+            float d = Math.Max(6f, Height - 10f);
+            float x = On ? Width - d - 5f : 5f;
+            using (SolidBrush kb = new SolidBrush(On ? Theme.OnAccent : Theme.Muted)) g.FillEllipse(kb, x, (Height - d) / 2f, d, d);
         }
     }
 
@@ -9716,13 +10255,16 @@ namespace GameLauncher
         SegControl segDisplay, segText, segDim, segAfter, segLayout, segGlyph, segMode;
         Lbl lblPadHint, lblIntroHint, lblExitHint;     // row texts that name controller buttons (follow the chosen glyph set)
         SwatchControl swAccent;
-        ToggleControl tglPad, tglSound, tglDebug, tglTest, tglIntro, tglExit, tglHideLaunch, tglSteamGuard, tglScrim, tglFade, tglAuto;
+        ToggleControl tglPad, tglSound, tglDebug, tglTest, tglIntro, tglExit, tglHideLaunch, tglSteamGuard, tglScrim, tglFade, tglAuto, tglAutoUpd;
         InputPill key;
         SBtn btnShow, btnTest, btnPick, btnClear, btnSave, btnCancel, btnExit, btnSetup;
         SBtn btnUpdate, btnRollback;      // v2.29.0: Settings > UPDATES
         SBtn btnCoffee;                   // v2.31.0: Settings > ABOUT > Buy me a coffee
         Lbl updLbl, rbLbl;
         bool updBusy, updRetry;
+        bool updCardArmed = true;        // v2.37.0: the update card is offered once per time Settings is opened (after the first successful check)
+        bool updCardPending;             // a card is waiting for this window to be the active one
+        Updater.Rel updCardRel;
         public bool ExitRequested;
         public bool RunSetupRequested;
         Label lblStatus;
@@ -9949,6 +10491,9 @@ namespace GameLauncher
             Row("Detailed log", "Records every button and event in log.txt. Turn off when done", tglDebug, 48, 26, 40);
 
             Head("UPDATES");
+            tglAutoUpd = new ToggleControl();   // v2.41.0
+            tglAutoUpd.On = cfg.AutoUpdateCheck;
+            Row("Check automatically", "Once a day at start-up via GitHub; a dot shows on Settings. Off: only when you open Settings", tglAutoUpd, 48, 26, 40);
             btnUpdate = MakeBtn("Update\u2026", true);
             Row("Updates", "Checking GitHub\u2026", btnUpdate, 100, 30, 44);
             updLbl = lbls[lbls.Count - 1];
@@ -10021,7 +10566,7 @@ namespace GameLauncher
             LoadThumb(string.IsNullOrEmpty(cfg.Background) ? null : Path.Combine(Paths.AppDir, cfg.Background));
             swAccent.WallColor = Backdrop.Dominant;
             ActiveControl = swAccent;
-            Control[] focusables = { segDisplay, segMode, segText, segLayout, segDim, segAfter, swAccent, tglPad, segGlyph, tglSound, tglExit, tglAuto, tglHideLaunch, tglSteamGuard, tglIntro, tglScrim, tglFade, btnPick, btnClear, btnVid, btnVidClear, btnShow, btnTest, key.Box, btnSetup, btnUpdate, btnRollback, tglTest, tglDebug, btnCoffee, btnSave, btnCancel, btnExit };
+            Control[] focusables = { segDisplay, segMode, segText, segLayout, segDim, segAfter, swAccent, tglPad, segGlyph, tglSound, tglExit, tglAuto, tglHideLaunch, tglSteamGuard, tglIntro, tglScrim, tglFade, btnPick, btnClear, btnVid, btnVidClear, btnShow, btnTest, key.Box, btnSetup, tglAutoUpd, btnUpdate, btnRollback, tglTest, tglDebug, btnCoffee, btnSave, btnCancel, btnExit };
             foreach (Control fc in focusables) fc.GotFocus += delegate(object so, EventArgs ea) { Sfx.Tick(); EnsureVisible(so == key.Box ? key : so as Control); };
             foreach (SegControl sg in new SegControl[] { segDisplay, segText, segMode, segLayout, segDim, segAfter }) sg.Changed += delegate { Sfx.Tick(); };
             segGlyph.Changed += delegate { Sfx.Tick(); GlyphTexts(); };
@@ -10032,6 +10577,7 @@ namespace GameLauncher
             tglScrim.Changed += delegate { Sfx.Tick(); };
             tglFade.Changed += delegate { Sfx.Tick(); };
             tglAuto.Changed += delegate { Sfx.Tick(); };
+            tglAutoUpd.Changed += delegate { Sfx.Tick(); };
             tglIntro.Changed += delegate { Sfx.Tick(); };
             tglDebug.Changed += delegate { Sfx.Tick(); };
             tglTest.Changed += delegate { Sfx.Tick(); };
@@ -10165,6 +10711,69 @@ namespace GameLauncher
             }
             btnUpdate.Invalidate();
             content.Invalidate();
+            // v2.37.0: a newer release: tell the person once, unless they asked not to be reminded about exactly this version
+            if (r.Error == null && updCardArmed)
+            {
+                updCardArmed = false;
+                if (r.Latest != null && !string.Equals(r.Latest.Tag, cfg.SkipUpdate, StringComparison.OrdinalIgnoreCase))
+                {
+                    updCardRel = r.Latest;
+                    updCardPending = true;
+                    ScheduleUpdateCard(450);   // after Settings has finished fading in
+                }
+                else if (r.Latest != null) Log.Write("Update card: " + r.Latest.Tag + " is available (reminders for it are off)");
+            }
+        }
+
+        void ScheduleUpdateCard(int ms)
+        {
+            WinTimer t = new WinTimer();
+            t.Interval = ms;
+            t.Tick += delegate
+            {
+                t.Stop();
+                t.Dispose();
+                TryShowUpdateCard();
+            };
+            t.Start();
+        }
+
+        // Settings must be the active window (not busy with another dialog, a file picker or the on-screen keyboard); otherwise the card waits and is
+        // offered when Settings is active again (OnActivated).
+        void TryShowUpdateCard()
+        {
+            if (!updCardPending || IsDisposed || !IsHandleCreated || updBusy) return;
+            if (!Visible || Form.ActiveForm != this) return;
+            Updater.Rel rel = updCardRel;
+            updCardPending = false;
+            updCardRel = null;
+            if (rel == null) return;
+            bool update, stopReminders;
+            Log.Write("Update card: " + rel.Tag + " is available (you have v" + AppInfo.Version + ")");
+            UpdateCardForm.Ask(this, rel.Tag, "v" + AppInfo.Version, out update, out stopReminders);
+            if (IsDisposed) return;
+            if (update)
+            {
+                Log.Write("Update card: Update chosen");
+                try { btnUpdate.Focus(); }   // brings the UPDATES row into view so the download progress can be seen
+                catch (Exception) { }
+                InstallRelease(rel, false, true);
+            }
+            else
+            {
+                Log.Write("Update card: Not Now" + (stopReminders ? ", no more reminders for " + rel.Tag : ""));
+                if (stopReminders)
+                {
+                    cfg.SkipUpdate = rel.Tag;
+                    cfg.Save();   // at once, so it holds even if Settings is discarded
+                }
+            }
+        }
+
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            if (updCardPending && !IsDisposed) ScheduleUpdateCard(300);
         }
 
         void OnUpdateClick()
@@ -10177,13 +10786,16 @@ namespace GameLauncher
         }
 
         // Yes / No first. Then: download (with a percentage in the row), swap the exe, restart. Nothing but the exe is touched.
-        void InstallRelease(Updater.Rel rel, bool rollback)
+        void InstallRelease(Updater.Rel rel, bool rollback) { InstallRelease(rel, rollback, false); }
+
+        // confirmed = the person already said Update on the update card: no second Yes / No.
+        void InstallRelease(Updater.Rel rel, bool rollback, bool confirmed)
         {
             if (updBusy || rel == null) return;
             string head = rollback ? "Roll back to " + rel.Tag + "?" : "Update to " + rel.Tag + "?";
             string body = (rollback ? "This replaces your current v" + AppInfo.Version + " with the older " + rel.Tag + ". " : "This replaces v" + AppInfo.Version + " with " + rel.Tag + ". ")
                 + "GameLauncher restarts afterwards. Your games, settings and artwork stay as they are.";
-            if (!ConfirmForm.Ask(this, rollback ? "Roll back" : "Update", head, body, "Yes", "No")) return;
+            if (!confirmed && !ConfirmForm.Ask(this, rollback ? "Roll back" : "Update", head, body, "Yes", "No")) return;
             Lbl target = rollback ? rbLbl : updLbl;
             updBusy = true;
             btnUpdate.Enabled = false;
@@ -10376,6 +10988,7 @@ namespace GameLauncher
             cfg.DimDialogs = tglScrim.On;
             cfg.FadeMenus = tglFade.On;
             cfg.StartWithWindows = tglAuto.On;
+            cfg.AutoUpdateCheck = tglAutoUpd.On;
             RevealForm.FadeEnabled = cfg.FadeMenus;   // so this window itself already closes the way you chose
             cfg.IntroEnabled = tglIntro.On;
             cfg.Perf = tglDebug.On;
@@ -11758,7 +12371,8 @@ namespace GameLauncher
                     }
                 }
                 g.ResetClip();
-                g.DrawString("A / Enter  Select      B / Esc  Cancel      Wheel  Scroll", sf, db, 28 * cs, (H - FootH + 20) * cs);
+                using (Font gkf = new Font("Segoe UI Semibold", 8f))   // v2.39.0: button pictures, like the other cards
+                    Glyphs.DrawHint(g, "A / Enter  Select     B / Esc  Cancel     Wheel  Scroll", sf, gkf, Theme.Dim, 28 * cs, (H - FootH + 20) * cs + sf.GetHeight(g) / 2f, cs, Glyphs.Style);
             }
         }
 
@@ -12545,6 +13159,8 @@ namespace GameLauncher
                 if (!writable)
                     MessageBox.Show(this, "This folder is read-only, so the launcher can't save settings or artwork here.\r\nMove the GameLauncher folder somewhere writable (for example D:\\Games\\GameLauncher).", "GameLauncher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 if (addAfterSetup) { addAfterSetup = false; AfterCover(AddGameMenu); }
+                RefreshUpdateDot();                      // v2.41.0: from what the last automatic check found (no network)
+                if (cfg.AutoUpdateCheck) AfterCover(AutoUpdateCheck);
             };
             ApplyAppearance(true);
             LayoutControls();
@@ -13144,8 +13760,9 @@ namespace GameLauncher
             Game g = pendingLaunch;
             launching = false;
             pendingLaunch = null;
-            HideLaunchCard();
-            if (g == null) return;
+            if (g == null) { HideLaunchCard(); return; }
+            // v2.37.0: the Launching card (and its dim layer) now stays up until the launcher itself starts to fade (Minimize / Close), so the three fade out
+            // together with the same length and curve; with Keep open, or if the launch fails, it goes away right here as before.
             lastLaunchUtc = DateTime.UtcNow;
             try
             {
@@ -13162,6 +13779,7 @@ namespace GameLauncher
             catch (Exception ex)
             {
                 lastLaunchUtc = DateTime.MinValue;
+                HideLaunchCard();
                 System.ComponentModel.Win32Exception w32 = ex as System.ComponentModel.Win32Exception;
                 Log.Test("Launch error: " + ex.GetType().Name + (w32 != null ? " (Windows error " + w32.NativeErrorCode.ToString(CultureInfo.InvariantCulture) + ")" : "") + ": " + ex.Message);
                 string target = ShortcutTarget(g.FullPath);
@@ -13171,16 +13789,21 @@ namespace GameLauncher
                 grid.ShowToast(missing ? "Can't launch " + g.Name + ": the shortcut's target is missing" : "Couldn't launch " + g.Name);
                 return;
             }
-            g.LastPlayed = DateTime.UtcNow.Ticks;
-            lib.Set(g.FileName, "last", g.LastPlayed);
-            cfg.LastGame = g.FileName;
-            RequestSave();
-            Log.Write("Launched: " + g.FileName);
-            BeginHideLaunchers(g);
+            try
+            {
+                g.LastPlayed = DateTime.UtcNow.Ticks;
+                lib.Set(g.FileName, "last", g.LastPlayed);
+                cfg.LastGame = g.FileName;
+                RequestSave();
+                Log.Write("Launched: " + g.FileName);
+                BeginHideLaunchers(g);
+            }
+            catch (Exception ex) { Log.Write("After launch: " + ex.Message); }   // v2.37.0: never leave the Launching card up because of a bookkeeping error
             if (cfg.AfterLaunch == "Minimize")
             {
                 BeginWatch(g.Name, (g.SteamAppId > 0 || g.SteamLink) ? 300 : 120);
                 restoreMax = WindowState == FormWindowState.Maximized;
+                HideLaunchCard();   // its fade-out starts now, together with the launcher's
                 StepAside(delegate
                 {
                     if (IsDisposed) return;
@@ -13192,8 +13815,14 @@ namespace GameLauncher
             {
                 BeginWatch(g.Name, (g.SteamAppId > 0 || g.SteamLink) ? 300 : 120);
                 watchQuiet = true;   // only so the exit card knows which processes are the game
+                HideLaunchCard();
             }
-            else if (cfg.AfterLaunch == "Close") StepAside(delegate { if (!IsDisposed) Close(); });
+            else if (cfg.AfterLaunch == "Close")
+            {
+                HideLaunchCard();   // its fade-out starts now, together with the launcher's
+                StepAside(delegate { if (!IsDisposed) Close(); });
+            }
+            else HideLaunchCard();
         }
 
         // v2.29.0: work that must not run in the middle of the intro-to-launcher fade waits until the cover is gone.
@@ -13309,10 +13938,12 @@ namespace GameLauncher
             List<MenuEntry> list = new List<MenuEntry>();
             string[] kinds = { "Steam", "Epic", "Xbox", "GOG", "Ubisoft", "EA" };
             string[] labels = { "Steam", "Epic Games", "Xbox / Game Pass", "GOG Galaxy", "Ubisoft Connect", "EA app" };
+            string[] badges = { "S", "E", "X", "G", "U", "EA" };   // v2.39.0: one soft tile per launcher (no real logos)
+            Color[] tints = { Color.FromArgb(90, 150, 210), Color.FromArgb(160, 165, 180), Color.FromArgb(90, 185, 110), Color.FromArgb(170, 120, 215), Color.FromArgb(70, 185, 200), Color.FromArgb(235, 120, 100) };
             MenuEntry allEntry = new MenuEntry();
             allEntry.Glyph = "\uE710";
             allEntry.Text = "All launchers";
-            allEntry.Hint = "Everything new";
+            allEntry.Hint = "Scan all";
             allEntry.Action = delegate { AddFromAllLaunchers(); };
             list.Add(allEntry);
             list.Add(null);
@@ -13325,6 +13956,8 @@ namespace GameLauncher
                 try { here = LauncherScan.IsInstalled(kind); } catch (Exception) { }   // a failed check must never hide the entry
                 MenuEntry en = new MenuEntry();
                 en.Glyph = "\uE7FC";
+                en.Badge = badges[i];
+                en.BadgeColor = tints[i];
                 en.Text = labels[i];
                 en.Hint = here ? null : "Not detected";
                 en.Dim = !here;   // still clickable: the launcher may live somewhere unusual
@@ -13337,6 +13970,12 @@ namespace GameLauncher
                 list.AddRange(missing);
             }
             list.Add(null);
+            MenuEntry exeEntry = new MenuEntry();   // v2.39.0: last group, just above "More ways to add"
+            exeEntry.Glyph = "\uE8E5";
+            exeEntry.Text = "A program (.exe)\u2026";
+            exeEntry.Hint = "Pick a file";
+            exeEntry.Action = delegate { AddGameFromExe(); };
+            list.Add(exeEntry);
             AddEntry(list, "\uE712", "More ways to add\u2026", delegate { AddOtherMenu(); });
             MethodInvoker chosen = null;
             using (GameMenuForm f = new GameMenuForm("Add games from", false, list, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
@@ -13354,7 +13993,6 @@ namespace GameLauncher
             Log.Write("Add game: other chooser opened");
             List<MenuEntry> list = new List<MenuEntry>();
             AddEntry(list, "\uE8B7", "A folder of games\u2026", delegate { AddGamesFromFolder(); });
-            AddEntry(list, "\uE8E5", "A program (.exe)\u2026", delegate { AddGameFromExe(); });
             AddEntry(list, "\uE71B", "A link or game ID\u2026", delegate { AddGameFromLink(); });
             MethodInvoker chosen = null;
             using (GameMenuForm f = new GameMenuForm("More ways to add", false, list, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
@@ -13907,13 +14545,75 @@ namespace GameLauncher
             }
         }
 
+        // ---------------- v2.41.0: automatic update check (off by default; Settings > UPDATES > Check automatically)
+        // The dot on the footer Settings button: only while the switch is on, a newer release is known and it is not the one the person asked not to hear about.
+        void RefreshUpdateDot()
+        {
+            try
+            {
+                bool show = cfg.AutoUpdateCheck && Updater.IsNewer(cfg.UpdateSeen) && !string.Equals(cfg.UpdateSeen, cfg.SkipUpdate, StringComparison.OrdinalIgnoreCase);
+                if (grid.UpdateDot == show) return;
+                grid.UpdateDot = show;
+                grid.Invalidate();
+            }
+            catch (Exception ex) { Log.Write("Update dot: " + ex.Message); }
+        }
+
+        // At most once a day, in a low-priority background thread. A failed check changes nothing and is tried again at the next start.
+        void AutoUpdateCheck()
+        {
+            try
+            {
+                if (!cfg.AutoUpdateCheck || IsDisposed || updAutoBusy) return;
+                long now = DateTime.UtcNow.Ticks;
+                if (cfg.LastUpdateCheck > 0 && cfg.LastUpdateCheck <= now && now - cfg.LastUpdateCheck < TimeSpan.TicksPerDay)
+                {
+                    Log.Debug("Auto update check: skipped, the last one was less than a day ago");
+                    return;
+                }
+                Updater.Result cached = Updater.Last;   // v2.41.1: Settings read the list a moment ago: no second request
+                if (cached != null && cached.Error == null && unchecked(Environment.TickCount - cached.Tick) < 600000) { AutoUpdateDone(cached); return; }
+                updAutoBusy = true;
+                Thread t = new Thread(delegate()
+                {
+                    Updater.Result r = null;
+                    try { r = Updater.Check(); }
+                    catch (Exception) { }
+                    Post(delegate { AutoUpdateDone(r); });
+                });
+                t.IsBackground = true;
+                t.Priority = ThreadPriority.BelowNormal;
+                t.Name = "Auto update check";
+                t.Start();
+            }
+            catch (Exception ex) { updAutoBusy = false; Log.Write("Auto update check failed to start: " + ex.Message); }
+        }
+
+        bool updAutoBusy;
+
+        void AutoUpdateDone(Updater.Result r)
+        {
+            updAutoBusy = false;
+            try
+            {
+                if (IsDisposed || r == null || r.Error != null) return;   // no connection etc.: silent, not counted, tried again at the next start
+                cfg.LastUpdateCheck = DateTime.UtcNow.Ticks;
+                cfg.UpdateSeen = r.Latest != null ? r.Latest.Tag : "";
+                RequestSave();
+                RefreshUpdateDot();
+                Log.Write("Auto update check: " + (r.Latest != null ? r.Latest.Tag + " is available" : "up to date"));
+            }
+            catch (Exception ex) { Log.Write("Auto update check: " + ex.Message); }
+        }
+
         void OpenSettings()
         {
             if (launching) return;
             string before = cfg.ApiKey;
             bool testBefore = cfg.TestLog;
-            string iniBefore = cfg.BuildIni();   // to see whether anything changed (opening Settings and closing it again must not redraw everything)
+            string iniBefore = cfg.Fingerprint();   // to see whether anything changed (opening Settings and closing it again must not redraw everything)
             bool autoBefore = cfg.StartWithWindows;
+            bool autoUpdBefore = cfg.AutoUpdateCheck;
             bool setupAgain = false;
             using (SettingsForm f = new SettingsForm(cfg))
             {
@@ -13935,7 +14635,7 @@ namespace GameLauncher
                     if (Log.Verbose != (cfg.Debug || cfg.Perf)) { Log.Verbose = cfg.Debug || cfg.Perf; Log.Write("Detailed log " + (Log.Verbose ? "on" : "off")); }
                     SetFullscreen(cfg.DisplayMode == "Fullscreen");
                     pad.Enabled = cfg.Gamepad;
-                    if (f.BgChanged || cfg.BuildIni() != iniBefore) ApplyAppearance(f.BgChanged);
+                    if (f.BgChanged || cfg.Fingerprint() != iniBefore) ApplyAppearance(f.BgChanged);
                     else Log.Debug("Settings closed without changes: the launcher was not redrawn");
                     if (cfg.ApiKey != before) Sgdb.KeyRejected = false;
                     foreach (Game g in all)
@@ -13944,6 +14644,8 @@ namespace GameLauncher
                             QueueCover(g);
                     }
                     UpdateBanner();
+                    RefreshUpdateDot();   // v2.41.0: switch turned off, version skipped or already installed
+                    if (cfg.AutoUpdateCheck && !autoUpdBefore) AutoUpdateCheck();   // just turned on: look now (still at most once a day)
                     setupAgain = f.RunSetupRequested;
                 }
             }
@@ -14493,6 +15195,7 @@ namespace GameLauncher
                         {
                             if (Log.TestOn && watchNoWin.Add(id)) Log.Test("Watch: new process '" + n + "' (" + id.ToString(CultureInfo.InvariantCulture) + ") has no window yet");
                         }
+                        else if (watchExitAsked) continue;   // v2.37.0: the game is being closed: a window that appears now is not the game (and must not keep the launcher waiting)
                         else
                         {
                             watchTracked.Add(id);
@@ -14601,56 +15304,140 @@ namespace GameLauncher
             return false;
         }
 
-        // Asks the game to close like a normal window; whatever is still running after 5 s is ended. Only the processes tracked for this game.
+        // Process names that are never ended as a side effect of closing a game (the platform launchers, Windows helpers, setup programs).
+        // The processes the launcher itself tracked for the game are not judged by this: they are the game.
+        static bool IsProtectedName(string n)
+        {
+            if (string.IsNullOrEmpty(n)) return true;
+            if (n.Equals("gamelauncher", StringComparison.OrdinalIgnoreCase)) return false;   // a game's own launcher may carry this common name (this program is excluded by its process id)
+            return WatchIgnore.Contains(n) || LauncherProcs.Contains(n) || IsSetupHelper(n);
+        }
+
+        // v2.37.0: closes the game the way the card promised, and leaves nothing of it behind. Before, only the processes that had been tracked were asked to close
+        // (just their "main window") and ended after 5 s, so a game's own launcher or helper that was not tracked, or that the game started again while it
+        // closed, stayed running; the launcher then kept waiting for it and never came back by itself.
+        // Now: (1) the tracked processes AND everything they started are asked to close (WM_CLOSE to every visible window), (2) after 5 s what is still
+        // running is ended, (3) for 4 more seconds anything the closing game starts again (same program, or started by it) is ended too, and (4) the
+        // launcher stops waiting for processes that are gone, so it comes back at once. Steam, Epic and the other launchers are never touched.
         void ExitGameNow()
         {
-            List<int> ids = new List<int>(watchTracked);
+            List<int> roots = new List<int>(watchTracked);
+            HashSet<int> baseCopy = new HashSet<int>(watchBase);   // copied here: the watch timer changes the original on this thread
             watchExitAsked = true;
-            Log.Write("Exit game: closing " + (watchName ?? "the game") + " (" + ids.Count.ToString(CultureInfo.InvariantCulture) + " process(es))");
-            foreach (int id in ids)
+            Log.Write("Exit game: closing " + (watchName ?? "the game") + " (" + roots.Count.ToString(CultureInfo.InvariantCulture) + " tracked process(es))");
+            ThreadPool.QueueUserWorkItem(delegate { ExitGameWorker(roots, baseCopy); });
+        }
+
+        static bool IsAlive(int id)
+        {
+            try { using (Process p = Process.GetProcessById(id)) return !p.HasExited; }
+            catch (ArgumentException) { return false; }
+            catch (Exception) { return true; }
+        }
+
+        static void TryKill(int id, List<int> refused)
+        {
+            try
             {
-                try { using (Process p = Process.GetProcessById(id)) { if (!p.HasExited) p.CloseMainWindow(); } }
-                catch (Exception ex) { Log.Test("Exit game: couldn't ask process " + id.ToString(CultureInfo.InvariantCulture) + " to close (" + ex.Message + ")"); }
+                using (Process p = Process.GetProcessById(id))
+                {
+                    if (p.HasExited) return;
+                    Log.Write("Exit game: ending " + p.ProcessName + " (" + id.ToString(CultureInfo.InvariantCulture) + ")");
+                    p.Kill();
+                }
             }
-            ThreadPool.QueueUserWorkItem(delegate
+            catch (ArgumentException) { }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception ex)
             {
-                bool denied = false;
-                try
+                Log.Write("Exit game: couldn't end process " + id.ToString(CultureInfo.InvariantCulture) + ": " + ex.Message);
+                refused.Add(id);
+            }
+            catch (Exception ex) { Log.Write("Exit game: couldn't end process " + id.ToString(CultureInfo.InvariantCulture) + ": " + ex.Message); }
+        }
+
+        // Worker thread.
+        void ExitGameWorker(List<int> roots, HashSet<int> baseCopy)
+        {
+            List<int> refused = new List<int>();
+            HashSet<int> known = new HashSet<int>();
+            List<int> all = new List<int>();
+            bool tellDenied = false;
+            try
+            {
+                int me = selfPid;
+                Dictionary<int, string> names = new Dictionary<int, string>();
+                all = ProcTree.Expand(roots, IsProtectedName, me, names);
+                foreach (int id in all) known.Add(id);
+                HashSet<string> gameNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (int id in roots)
                 {
-                    DateTime end = DateTime.UtcNow.AddSeconds(5);
-                    while (DateTime.UtcNow < end && AnyAlive(ids)) Thread.Sleep(250);
-                    foreach (int id in ids)
+                    string n;
+                    if (names.TryGetValue(id, out n) && !IsProtectedName(n)) gameNames.Add(n);
+                }
+                Log.Write("Exit game: asking " + all.Count.ToString(CultureInfo.InvariantCulture) + " process(es) to close");
+
+                // (1) politely, then wait up to 5 s
+                ProcTree.AskToClose(all);
+                DateTime end = DateTime.UtcNow.AddSeconds(5);
+                while (DateTime.UtcNow < end && AnyAlive(all)) Thread.Sleep(250);
+
+                // (2) whatever is still running, plus anything new the game started meanwhile
+                List<int> again = ProcTree.Expand(all, IsProtectedName, me, null);
+                foreach (int id in again) known.Add(id);
+                foreach (int id in again)
+                {
+                    if (!IsAlive(id)) continue;
+                    Log.Write("Exit game: still running after 5 s");
+                    TryKill(id, refused);
+                }
+                for (int i = 0; i < 12 && AnyAlive(again); i++) Thread.Sleep(250);
+                PostExitSettled(false);   // the launcher can stop waiting for the ones that are gone right now
+
+                // (3) a game (or its launcher) that starts itself again while it closes
+                for (int i = 0; i < 8; i++)
+                {
+                    Thread.Sleep(500);
+                    Dictionary<int, int> par = new Dictionary<int, int>();
+                    Dictionary<int, string> nm = new Dictionary<int, string>();
+                    if (!ProcTree.Snapshot(par, nm)) break;
+                    foreach (KeyValuePair<int, string> kv in nm)
                     {
-                        try
-                        {
-                            using (Process p = Process.GetProcessById(id))
-                            {
-                                if (p.HasExited) continue;
-                                Log.Write("Exit game: still running after 5 s, ending " + p.ProcessName + " (" + id.ToString(CultureInfo.InvariantCulture) + ")");
-                                p.Kill();
-                            }
-                        }
-                        catch (ArgumentException) { }
-                        catch (System.ComponentModel.Win32Exception ex) { denied = true; Log.Write("Exit game: couldn't end process " + id.ToString(CultureInfo.InvariantCulture) + ": " + ex.Message); }
-                        catch (Exception ex) { Log.Write("Exit game: couldn't end process " + id.ToString(CultureInfo.InvariantCulture) + ": " + ex.Message); }
+                        int id = kv.Key;
+                        if (id == me || known.Contains(id) || baseCopy.Contains(id) || IsProtectedName(kv.Value)) continue;
+                        int pp;
+                        par.TryGetValue(id, out pp);
+                        if (!(known.Contains(pp) || gameNames.Contains(kv.Value))) continue;
+                        known.Add(id);
+                        Log.Write("Exit game: " + kv.Value + " (" + id.ToString(CultureInfo.InvariantCulture) + ") started again while closing");
+                        TryKill(id, refused);
                     }
                 }
-                catch (Exception ex) { Log.Write("Exit game failed: " + ex.Message); }
-                if (denied)
+                foreach (int id in refused)
+                    if (IsAlive(id)) { tellDenied = true; break; }
+            }
+            catch (Exception ex) { Log.Write("Exit game failed: " + ex.Message); }
+            PostExitSettled(tellDenied);
+        }
+
+        // Worker thread -> UI thread: forget processes that are gone (so the watch can see "the game is closed" and bring the launcher back),
+        // and say so if something could not be closed.
+        void PostExitSettled(bool tellDenied)
+        {
+            try
+            {
+                BeginInvoke(new MethodInvoker(delegate
                 {
-                    try
-                    {
-                        BeginInvoke(new MethodInvoker(delegate
-                        {
-                            if (IsDisposed) return;
-                            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
-                            Native.ForceForeground(Handle);
-                            grid.ShowToast("Couldn't close the game: it may be running as administrator");
-                        }));
-                    }
-                    catch (Exception) { }
-                }
-            });
+                    if (IsDisposed) return;
+                    watchTracked.RemoveWhere(delegate(int id) { return !IsAlive(id); });
+                    if (watchTracked.Count == 0 && watchTimer.Enabled && watchTimer.Interval > 500) watchTimer.Interval = 500;
+                    if (!tellDenied) return;
+                    if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                    Native.ForceForeground(Handle);
+                    grid.ShowToast("Couldn't close the game: it may be running as administrator");
+                }));
+            }
+            catch (Exception) { }   // the launcher is already closing
         }
 
         void RestoreLauncher()
