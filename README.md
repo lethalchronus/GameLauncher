@@ -31,6 +31,8 @@ https://github.com/user-attachments/assets/0196f3b6-031a-4949-93b8-014907025b19
 
 ---
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/39c99695-520c-4a1f-b04b-d9c8a2c6f84f" />
+
 ## About this project
 
 GameLauncher started as a personal app that I made for my own PC. I wanted my games to feel like a console library, with controller support, without installing another big launcher or having more things running in the background.
