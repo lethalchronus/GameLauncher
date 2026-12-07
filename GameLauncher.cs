@@ -6,7 +6,7 @@
 //  >>> AI / ASSISTANT: READ THIS FIRST <<<
 //  This file carries its own version number and its own working rules, so you do not need to be told them.
 //
-//  VERSION 2.41.1 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
+//  VERSION 2.42.0 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
 //
 //  BEFORE YOU EDIT
 //   1. Tell the user which VERSION you are working from. If the user mentions a different or newer version number than the
@@ -27,6 +27,14 @@
 // ======================================================================================================================
 //
 //  CHANGELOG (newest first; version numbers only, no dates)
+//   2.42.0 Update check on by default, setup wizard switch, bigger battery (minor; no new config key; NOT compiled or run where it was written: please build and try it).
+//          (1) "Check automatically" (AutoUpdateCheck) is now ON when config.ini has no AutoUpdateCheck= line, i.e. for a new install and for a config.ini written before v2.41.0.
+//          A config.ini that already says AutoUpdateCheck=0 or =1 is respected as it is. Settings > UPDATES shows the switch as saved.
+//          (2) The same switch is now on setup wizard page 6 ("Games, launchers and updates"; page 5 had no room left). The Ready line of page 7 shows it, Finish saves it,
+//          and when the wizard is run again from Settings and the switch goes from off to on, the check runs at once (still at most once a day).
+//          (3) The header battery is bigger (34 x 17 px at 100 % instead of 24 x 12), has a clearer outline and a larger bolt. While the charger is connected the fill is
+//          the accent colour and the bolt is drawn in black or white, whichever reads better on it, with a thin outline so it stays visible at any level.
+//          The room reserved for it in the header grew to match; a PC without a battery is still drawn exactly as before.
 //   2.41.1 Automatic update check reuses a fresh answer (patch; no new config key; NOT compiled or run where it was written: please build and try it). Found in a log: opening Settings and then switching
 //          "Check automatically" on asked GitHub twice within a minute (Settings had just read the release list). The automatic check now uses that answer when it is less than 10 minutes old (the same cache
 //          Settings uses) instead of a second request; otherwise it behaves exactly as in 2.41.0.
@@ -551,15 +559,15 @@ using WinTimer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("GameLauncher")]
 [assembly: AssemblyProduct("GameLauncher")]
-[assembly: AssemblyVersion("2.41.1.0")]
-[assembly: AssemblyFileVersion("2.41.1.0")]
+[assembly: AssemblyVersion("2.42.0.0")]
+[assembly: AssemblyFileVersion("2.42.0.0")]
 
 namespace GameLauncher
 {
     // The version of this build. Bump it (and the header comment + CHANGELOG at the top of the file) with every change.
     static class AppInfo
     {
-        public const string Version = "2.41.1";
+        public const string Version = "2.42.0";
         public const int ExitHoldMs = 1500;       // how long Back + Start / Ctrl + Alt + Q must be held to ask "exit the game?"
         public const string Channel = "Stable";   // label shown after the version; only the user decides when it changes
         public const string SupportUrl = "https://ko-fi.com/payaso13th";   // opened by Settings > ABOUT > Buy me a coffee (never shown as text)
@@ -2445,7 +2453,7 @@ namespace GameLauncher
         public bool HideLaunchers = true;         // HideLaunchers=0: do not minimize the Steam / Epic / ... window after a launcher game starts
         public bool BlockSteamInput = true;       // BlockSteamInput=0: do not ignore the keys / clicks Steam Input adds to a pad button
         public string GlyphSet = "Xbox";          // Glyphs=: how controller buttons are shown: Minimal | Xbox | PlayStation | Nintendo
-        public bool AutoUpdateCheck = false;      // AutoUpdateCheck=1: look for a new release once a day at start-up and show a dot on Settings (off by default; Settings > UPDATES)
+        public bool AutoUpdateCheck = true;       // AutoUpdateCheck=0: do not look for a new release once a day at start-up (on by default since v2.42.0; Settings > UPDATES, setup wizard page 6)
         public long LastUpdateCheck = 0;          // LastUpdateCheck=: UTC ticks of the last automatic check that reached GitHub (saved without counting as a Settings change)
         public string UpdateSeen = "";            // UpdateSeen=: the newest release tag the last automatic check found ("" = none), so the dot shows again after a restart without asking GitHub
         public string SkipUpdate = "";            // SkipUpdateVersion=: the release tag (e.g. v2.38.0) the person asked not to be reminded about; "" = remind
@@ -11403,14 +11411,14 @@ namespace GameLauncher
         readonly bool rerun;
         readonly List<Panel> pages = new List<Panel>();
         readonly List<Control> firstFocus = new List<Control>();
-        readonly string[] titles = { "Welcome", "Cover art", "Background and menus", "Sound, intro and controller", "Behavior", "Games and launchers", "All set" };
+        readonly string[] titles = { "Welcome", "Cover art", "Background and menus", "Sound, intro and controller", "Behavior", "Games, launchers and updates", "All set" };
         readonly string[] subs = {
             "Let's make the launcher yours. It takes a minute.",
             "Game covers come from SteamGridDB.",
             "What sits behind your games, and how menus and windows appear.",
             "Interface sounds, the start-up video, your controller and how its buttons look.",
             "What happens when you start a game.",
-            "Keep launcher windows out of the way and avoid doubled button presses.",
+            "Keep launcher windows out of the way, avoid doubled button presses and hear about new versions.",
             "Here is what you picked."
         };
         int page = -1;
@@ -11420,7 +11428,7 @@ namespace GameLauncher
         SetupPreview preview;
         SwatchControl swAccent;
         SegControl segText, segLayout, segDim, segDisplay, segAfter, segGlyph;
-        ToggleControl tglSound, tglIntro, tglPad, tglExit, tglAdd, tglHide, tglGuard, tglDimW, tglFadeW, tglAutoW;
+        ToggleControl tglSound, tglIntro, tglPad, tglExit, tglAdd, tglHide, tglGuard, tglDimW, tglFadeW, tglAutoW, tglUpdW;
         InputPill key;
         SBtn btnShow, btnTest, btnPick, btnClear, btnVid, btnVidClear, btnSkip, btnBack, btnNext;
         Label lblStatus, lblSummary, lblVid, lblExitHint, lblSetNote;
@@ -11650,7 +11658,7 @@ namespace GameLauncher
 
             // ---- page 6: games and launchers
             p = NewPage();
-            Txt(p, "Two optional helpers for games that start through Steam and other launchers. Change them later in Settings.", 0, 0, PW, 28, fSub, Theme.Muted);
+            Txt(p, "Optional helpers for game launchers, plus the update check. Change them anytime in Settings.", 0, 0, PW, 28, fSub, Theme.Muted);
             tglHide = new ToggleControl();
             tglHide.On = cfg.HideLaunchers;
             Label hideHint = Row(p, 34, "Hide launcher windows",
@@ -11663,6 +11671,9 @@ namespace GameLauncher
                 "Steam Input can also turn controller buttons into keyboard keys, so one press arrives twice (a game launches twice, a menu opens and closes). With this on, those extra keys are ignored while Steam is running and you press a pad button. Steam itself is not changed.",
                 tglGuard, 48, 26);
             guardHint.Height = S(64);
+            tglUpdW = new ToggleControl();   // v2.42.0
+            tglUpdW.On = cfg.AutoUpdateCheck;
+            Row(p, 200, "Check for updates", "Once a day at start-up via GitHub; a dot shows on Settings. Off: only when you open Settings", tglUpdW, 48, 26);
             firstFocus.Add(tglHide);
 
             // ---- page 7: done
@@ -11716,7 +11727,7 @@ namespace GameLauncher
             };
             segDim.Changed += delegate { UpdatePreview(); };
             tglSound.Changed += delegate { Sfx.Enabled = tglSound.On; Sfx.Tick(); };   // hear it straight away; Skip restores the saved value
-            Control[] ticking = { swAccent, segText, segLayout, key.Box, btnShow, btnTest, btnPick, btnClear, segDim, tglDimW, tglFadeW, tglSound, tglIntro, btnVid, btnVidClear, tglPad, segGlyph, segDisplay, segAfter, tglExit, tglAutoW, tglHide, tglGuard, tglAdd, btnSkip, btnBack, btnNext };
+            Control[] ticking = { swAccent, segText, segLayout, key.Box, btnShow, btnTest, btnPick, btnClear, segDim, tglDimW, tglFadeW, tglSound, tglIntro, btnVid, btnVidClear, tglPad, segGlyph, segDisplay, segAfter, tglExit, tglAutoW, tglHide, tglGuard, tglUpdW, tglAdd, btnSkip, btnBack, btnNext };
             foreach (Control fc in ticking) fc.GotFocus += delegate { Sfx.Tick(); };
             foreach (SegControl sg in new SegControl[] { segText, segLayout, segDim, segDisplay, segAfter, segGlyph }) sg.Changed += delegate { Sfx.Tick(); };
             segGlyph.Changed += delegate
@@ -11732,6 +11743,7 @@ namespace GameLauncher
             tglPad.Changed += delegate { Sfx.Tick(); };
             tglExit.Changed += delegate { Sfx.Tick(); };
             tglAutoW.Changed += delegate { Sfx.Tick(); };
+            tglUpdW.Changed += delegate { Sfx.Tick(); };
             tglAdd.Changed += delegate { Sfx.Tick(); };
             tglHide.Changed += delegate { Sfx.Tick(); };
             tglGuard.Changed += delegate { Sfx.Tick(); };
@@ -11876,7 +11888,7 @@ namespace GameLauncher
             sb.AppendLine("Cover art: " + (key.Box.Text.Trim().Length > 0 ? "API key entered" : "no API key yet (add it later in Settings)") + "  \u00B7  Start with Windows " + (tglAutoW.On ? "on" : "off"));
             sb.AppendLine("Background: " + (CurrentBg().Length > 0 ? "your picture" : "accent color") + "  \u00B7  Dim " + (tglDimW.On ? "on" : "off") + "  \u00B7  Fade " + (tglFadeW.On ? "on" : "off"));
             sb.AppendLine("Sounds " + (tglSound.On ? "on" : "off") + "  \u00B7  Intro video " + (tglIntro.On ? "on" : "off") + "  \u00B7  Controller " + (tglPad.On ? "on (" + Glyphs.Names[segGlyph.Sel] + " buttons)" : "off"));
-            sb.AppendLine("Launcher windows " + (tglHide.On ? "minimized after a game starts" : "left alone") + "; Steam Input double presses " + (tglGuard.On ? "blocked" : "not blocked"));
+            sb.AppendLine("Launcher windows " + (tglHide.On ? "minimized after a game starts" : "left alone") + "; Steam Input double presses " + (tglGuard.On ? "blocked" : "not blocked") + "  \u00B7  Update check " + (tglUpdW.On ? "on" : "off"));
             lblSummary.Text = sb.ToString().TrimEnd();
         }
 
@@ -11897,6 +11909,7 @@ namespace GameLauncher
             cfg.StartWithWindows = tglAutoW.On;
             cfg.HideLaunchers = tglHide.On;
             cfg.BlockSteamInput = tglGuard.On;
+            cfg.AutoUpdateCheck = tglUpdW.On;
             cfg.IntroEnabled = tglIntro.On;
             cfg.ApiKey = key.Box.Text.Trim();
             AddGamesAfter = tglAdd.On;
@@ -14507,6 +14520,7 @@ namespace GameLauncher
         {
             string keyBefore = cfg.ApiKey;
             bool autoBefore = cfg.StartWithWindows;
+            bool updBefore = cfg.AutoUpdateCheck;
             Log.Write("Setup wizard " + (live ? "opened from Settings" : "started (first run)") + (string.IsNullOrEmpty(cfg.ApiKey) ? ", no API key yet" : ""));
             using (SetupForm f = new SetupForm(cfg, live))
             {
@@ -14532,6 +14546,8 @@ namespace GameLauncher
                                 QueueCover(g);
                         }
                         UpdateBanner();
+                        RefreshUpdateDot();   // v2.42.0: the wizard now also holds the update-check switch
+                        if (cfg.AutoUpdateCheck && !updBefore) AutoUpdateCheck();
                         if (f.AddGamesAfter) BeginInvoke(new MethodInvoker(AddGameMenu));
                     }
                     else addAfterSetup = f.AddGamesAfter;
@@ -14945,43 +14961,51 @@ namespace GameLauncher
         int BatteryReserve(float sc)
         {
             if (battPct == -2) RefreshBattery();
-            return battPct >= 0 ? (int)(40 * sc) : 0;
+            return battPct >= 0 ? (int)(54 * sc) : 0;
         }
 
-        // The battery: a thin rounded outline, a small terminal on the right and a fill that follows the level. Amber at 20 % or less,
-        // red at 10 % or less, accent colour with a bolt while plugged in. "right" is where the terminal ends.
+        // The battery: a rounded outline, a terminal on the right and a fill that follows the level. Amber at 20 % or less, red at 10 % or less,
+        // accent colour with a clear bolt while plugged in. "right" is where the terminal ends. (v2.42.0: bigger, brighter outline, larger bolt)
         void DrawBattery(Graphics g, float sc, float hh, float right)
         {
-            float bw = 24 * sc, bh = 12 * sc, nub = 2 * sc;
+            float bw = 34 * sc, bh = 17 * sc, nub = 3 * sc;
             float x0 = right - nub - 1 * sc - bw;
             float y0 = (hh - bh) / 2f;
             SmoothingMode oldSm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Color fillCol = battPlugged ? Theme.Accent : (battPct <= 10 ? Theme.Bad : (battPct <= 20 ? Theme.Warn : Theme.Muted));
-            using (GraphicsPath body = Theme.Round(new RectangleF(x0 + 0.75f * sc, y0 + 0.75f * sc, bw - 1.5f * sc, bh - 1.5f * sc), 3.5f * sc))
-            using (Pen op = new Pen(Theme.Dim, 1.5f * sc))
+            Color lineCol = battPlugged ? Theme.Accent : Theme.Muted;
+            using (GraphicsPath body = Theme.Round(new RectangleF(x0 + 1f * sc, y0 + 1f * sc, bw - 2f * sc, bh - 2f * sc), 4.5f * sc))
+            using (Pen op = new Pen(lineCol, 2f * sc))
                 g.DrawPath(op, body);
-            using (GraphicsPath tip = Theme.Round(new RectangleF(x0 + bw + 1 * sc, y0 + bh / 2f - 2.5f * sc, nub, 5 * sc), 1f * sc))
-            using (SolidBrush nb = new SolidBrush(Theme.Dim))
+            using (GraphicsPath tip = Theme.Round(new RectangleF(x0 + bw + 1 * sc, y0 + bh / 2f - 3.5f * sc, nub, 7 * sc), 1.2f * sc))
+            using (SolidBrush nb = new SolidBrush(lineCol))
                 g.FillPath(nb, tip);
-            float iw = bw - 6 * sc, ih = bh - 6 * sc;
-            float fw = battPct <= 0 ? 0f : Math.Max(2.5f * sc, iw * Math.Min(100, battPct) / 100f);
+            float pad = 3.5f * sc;
+            float iw = bw - 2 * pad, ih = bh - 2 * pad;
+            float fw = battPct <= 0 ? 0f : Math.Max(3f * sc, iw * Math.Min(100, battPct) / 100f);
             if (fw > 0f)
             {
-                float rad = Math.Min(1.2f * sc, Math.Min(fw, ih) / 2f);
-                using (GraphicsPath fp = Theme.Round(new RectangleF(x0 + 3 * sc, y0 + 3 * sc, fw, ih), rad))
+                float rad = Math.Min(2f * sc, Math.Min(fw, ih) / 2f);
+                using (GraphicsPath fp = Theme.Round(new RectangleF(x0 + pad, y0 + pad, fw, ih), rad))
                 using (SolidBrush fb = new SolidBrush(fillCol))
                     g.FillPath(fb, fp);
             }
             if (battPlugged)
             {
-                float cx = x0 + bw / 2f, cy = y0 + bh / 2f, k = sc * 0.9f;
+                float cx = x0 + bw / 2f, cy = y0 + bh / 2f, k = sc * 1.35f;
                 PointF[] bolt = new PointF[]
                 {
-                    new PointF(cx + 1.2f * k, cy - 4f * k), new PointF(cx - 2.8f * k, cy + 0.6f * k), new PointF(cx - 0.2f * k, cy + 0.6f * k),
-                    new PointF(cx - 1.2f * k, cy + 4f * k), new PointF(cx + 2.8f * k, cy - 0.8f * k), new PointF(cx + 0.2f * k, cy - 0.8f * k)
+                    new PointF(cx + 1.4f * k, cy - 5.2f * k), new PointF(cx - 3.2f * k, cy + 0.8f * k), new PointF(cx - 0.3f * k, cy + 0.8f * k),
+                    new PointF(cx - 1.4f * k, cy + 5.2f * k), new PointF(cx + 3.2f * k, cy - 1.0f * k), new PointF(cx + 0.3f * k, cy - 1.0f * k)
                 };
-                using (SolidBrush bb = new SolidBrush(Theme.Text)) g.FillPolygon(bb, bolt);
+                // black or white, whichever reads better on the accent fill, with a thin outline of the other so the bolt shows at any level
+                Color ac = Theme.Accent;
+                bool darkBolt = (ac.R * 299 + ac.G * 587 + ac.B * 114) / 1000 > 150;
+                Color boltCol = darkBolt ? Color.FromArgb(20, 20, 22) : Color.White;
+                Color edgeCol = darkBolt ? Color.FromArgb(235, 255, 255, 255) : Color.FromArgb(235, 0, 0, 0);
+                using (SolidBrush bb = new SolidBrush(boltCol)) g.FillPolygon(bb, bolt);
+                using (Pen bp = new Pen(edgeCol, 0.8f * sc)) { bp.LineJoin = LineJoin.Round; g.DrawPolygon(bp, bolt); }
             }
             g.SmoothingMode = oldSm;
         }
@@ -15052,7 +15076,7 @@ namespace GameLauncher
                 if (battPct >= 0)   // v2.32.0: just left of the clock text
                 {
                     int tw = TextRenderer.MeasureText(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont).Width;
-                    DrawBattery(g, sc, hh, cr.Right - tw - 8 * sc);
+                    DrawBattery(g, sc, hh, cr.Right - tw - 10 * sc);
                 }
             }
         }
