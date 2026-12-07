@@ -11670,10 +11670,10 @@ namespace GameLauncher
             Label guardHint = Row(p, 128, "Block Steam Input double presses",
                 "Steam Input can also turn controller buttons into keyboard keys, so one press arrives twice (a game launches twice, a menu opens and closes). With this on, those extra keys are ignored while Steam is running and you press a pad button. Steam itself is not changed.",
                 tglGuard, 48, 26);
-            guardHint.Height = S(64);
+            guardHint.Height = S(50);   // v2.42.0: three lines fit; the update row below is no longer covered by this box
             tglUpdW = new ToggleControl();   // v2.42.0
             tglUpdW.On = cfg.AutoUpdateCheck;
-            Row(p, 200, "Check for updates", "Once a day at start-up via GitHub; a dot shows on Settings. Off: only when you open Settings", tglUpdW, 48, 26);
+            Row(p, 206, "Check for updates", "Once a day at start-up via GitHub; a dot shows on Settings. Off: only when you open Settings", tglUpdW, 48, 26);
             firstFocus.Add(tglHide);
 
             // ---- page 7: done
