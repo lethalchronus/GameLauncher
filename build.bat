@@ -1,6 +1,6 @@
+@echo off
 rem Build script for GameLauncher.cs. The version number is at the top of GameLauncher.cs (and in log.txt after a start).
 rem NOTE FOR ANY AI ASSISTANT: read the header at the top of GameLauncher.cs first; it holds the version, the changelog and the editing rules.
-@echo off
 setlocal
 cd /d "%~dp0"
 
@@ -9,6 +9,12 @@ if not exist "%FW%\csc.exe" set FW=%WINDIR%\Microsoft.NET\Framework\v4.0.30319
 set CSC=%FW%\csc.exe
 if not exist "%CSC%" (
     echo Could not find csc.exe from .NET Framework 4.x.
+    pause
+    exit /b 1
+)
+
+if not exist app.manifest (
+    echo app.manifest is missing. It must be in the same folder as build.bat.
     pause
     exit /b 1
 )
@@ -28,7 +34,8 @@ if "%INTRO%"=="" echo Note: the WPF media player was not found, building without
 
 rem A launcher that is still running from THIS folder locks GameLauncher.exe and the build cannot overwrite it.
 rem Close that copy (only the one in this folder; launchers in other folders are left alone).
-powershell -NoProfile -Command "Get-Process GameLauncher -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq '%~dp0GameLauncher.exe' } | Stop-Process -Force" >nul 2>&1
+set "GLEXE=%~dp0GameLauncher.exe"
+powershell -NoProfile -Command "Get-Process GameLauncher -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:GLEXE } | Stop-Process -Force" >nul 2>&1
 
 echo Building GameLauncher.exe ...
 call :compile
