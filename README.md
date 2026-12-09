@@ -29,7 +29,8 @@ One exe, one folder, nothing to install. Add your games from Steam, Epic, Xbox, 
 
 ---
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/39c99695-520c-4a1f-b04b-d9c8a2c6f84f" />
+<img width="1800" height="5673" alt="GameLauncher-showcase" src="https://github.com/user-attachments/assets/5ce385c9-8b66-4559-ad09-59a885af119e" />
+
 
 ## About this project
 
