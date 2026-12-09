@@ -6,7 +6,7 @@
 //  >>> AI / ASSISTANT: READ THIS FIRST <<<
 //  This file carries its own version number and its own working rules, so you do not need to be told them.
 //
-//  VERSION 2.69.2 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
+//  VERSION 2.76.1 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
 //
 //  BEFORE YOU EDIT
 //   1. Tell the user which VERSION you are working from. If the user mentions a different or newer version number than the
@@ -29,6 +29,69 @@
 // ======================================================================================================================
 //
 //  CHANGELOG (newest first; version numbers only, no dates)
+//   2.76.1 [Taskbar Exit Polish] Cancelling the taskbar Exit card puts everything back as it was, and the card no longer moves you around the launcher (patch; no new config key; compile-checked with Mono's mcs against the .NET 4 libraries, NOT run on Windows: please build it and try the cases below).
+//          Log of v2.76.0 (14:13): the card opened on every taskbar close and Exit worked; three of the four close requests ended with Exit card: None (cancelled). Nothing failed. Reading the code for what a cancel leaves behind, three things could get in the way of normal use:
+//          (1) Navigation: bringing the launcher forward for the card counted as "coming back from another program" (OnActivated, v2.70.0) and jumped to the Home tab and the running game's card. The jump is now skipped while the taskbar card is on screen (suppressHomeJump), so the tab, the selection and the scroll stay where they were.
+//          (2) Focus: after a cancel the launcher stayed in front of the game, or stayed restored after it had been minimized. Now: if the launcher was minimized it goes back to the taskbar (the game, if one was in front, gets the focus back through the same Handoff the launcher uses after a launch); if a game was in front (taskbar thumbnail X) the game is brought forward again (SecureGameFocus, or Handoff with After launching = Minimize); if the launcher itself was in front nothing moves. Only a game the launcher is tracking is ever brought forward.
+//          (3) A second click of the same close (a double click on the thumbnail X, or a request queued while the card closes) no longer opens the card again straight after it was closed (600 ms).
+//          The log now says which message arrived (WM_SYSCOMMAND or WM_CLOSE) and what the request ended in: Close request from outside: cancelled, back to the game / back to the taskbar / the launcher stays in front, or exiting. Not touched: Exit, Restart and Shut down on the card, the running-games question, the footer Exit, the pad, Settings, the saved keys.
+//   2.76.0 [Taskbar Exit] Closing the launcher from the taskbar (right-click > Close window, the thumbnail's X, Alt+F4, the window's own X) now opens the Exit card instead of closing it (minor; no new config key; compile-checked with Mono's mcs against the .NET 4 libraries, NOT run on Windows: please build it and try the taskbar close, with the launcher in front and minimized).
+//          Request: stop the launcher being closed from the taskbar by showing our Exit card when someone tries.
+//          (1) WndProc (MainForm): a close that comes from outside (WM_SYSCOMMAND SC_CLOSE or WM_CLOSE) is held back and the Exit card (Exit / Restart / Shut down, ShowPowerCard) opens in its place, through ExitFromTaskbar. A minimized launcher is restored and brought to the front first. While a launch, a game card, the exit flow or another launcher window is open the request is ignored (that window is brought to the front when it is one of ours); while the Exit card is already open it just gets the focus again.
+//          (2) The launcher's own ways out are marked as approved (CloseApp: the Exit card's Exit, Ctrl+Q, Exit in Settings), and the ones that were already approved (After launching = Close, the exit flow after Close all and exit) are let through as before. Choosing Exit on the card still goes through the running-games question of v2.47.0.
+//          (3) Not held: Windows shutting down or signing out, and the launcher closing itself. Not touched: the footer Exit, the pad, Settings, the saved keys. Task Manager's End task also lands on the card; Windows ends the process after its own timeout if the card is left open.
+//   2.75.0 [Even Home] Home is measured from what you see, not from the text boxes: bigger time and date, shorter words, and one even rhythm top to bottom (minor; no new config key; compile-checked with Mono's mcs against the .NET 4 libraries, NOT run on Windows: please build it, try it, and send back any screenshot that still looks off).
+//          Request (screenshot of v2.74.0): the words are still long ("Home . 5 open", "Pinned . 5", "Also open . 2"); make the time and date bigger, the Launch capsule exactly fitted, and the padding, the position of the time, the title and the room above and below all even.
+//          Cause of the uneven look: the room reserved above the time and under the caption was counted from the text boxes of the fonts, which have empty space above the letters (about 0.38 em above a capital) and below the baseline, so the block looked lower and looser at the top than at the bottom (about 140 px of air above the time, about 75 px under the caption in the screenshot).
+//          (1) Words: the Home tab says Home, and when games are open a small green number sits beside it (the same green as the Running pill; the tab drops the number first when the tabs do not fit). The group labels say Pinned and Open, no counts (the total is in the 1 / 5 at the top left). The caption reads Played 6 min ago, Paused 3 min ago or Running now (hours and days: 2 h ago, 3 d ago; Never played) so it is always one line and the Launch capsule never jumps. The capsule and the pad hint say Launch, Resume or Switch (was Switch to game).
+//          (2) Time and date (EnsureShowcaseFonts, DrawHomeClock): the time is 52 pt (was 42), the date 18 pt (was 15), the AM / PM 17 pt (was 14). The time's left edge is nudged by its side bearing so the digit lines up with the label, the title and the first card.
+//          (3) One rhythm (ClockBlockH, LabelBlockH, ClockGap, ShowcaseCaptionH, DrawShowcase, DrawHomeGroups): everything is placed by the visible letters: capital top and baseline, not the text box. Steps: time baseline to date 18, date to label 32, label to cards 16, cards to title 24, title to the line under it as before. Layout and drawing use the same numbers, so they cannot disagree.
+//          (4) Even air above and below (ComputeLayout, DrawHomeEmpty): the block is centred between the header bar (64) and the top of the pad hint bar (the screen edge minus 60), the two edges you see, so the air over the time equals the air under the caption.
+//          (5) The Launch / Resume / Switch capsule (DrawShowcasePill): its height follows the text (line height + 18 px, never under 40), the button picture has the same gap to the top, bottom and left edge, the text sits on the optical middle, the right end is rounded to match, and it is centred on the visible height of title + line under it (it was centred on the text boxes, about 3 px high).
+//          (6) Not touched: tracking, pause / resume, the exit shortcut, pins, card size and number, ring and glow, artwork, Settings, the saved keys.
+//   2.74.0 [Calmer Home] Plainer words and gentler looks on Home: Paused instead of Suspended, bigger sentence-case group labels, clearer pills, the other cards dimmed more (minor; no new config key; compile-checked with Mono's mcs against the .NET 4 libraries, NOT run on Windows: please build it, try it, and send back any build error).
+//          Request (screenshot of v2.73.0): the words are not good for a quick look; make the spacing and sizes right and nothing hard on the eyes.
+//          (1) One plain word for a frozen game, "Paused", everywhere a person reads it: the pill (was Suspended), the caption under the title ("Paused 3 min ago", was "Left 3 min ago"), the game menu ("Pause game", was Suspend game), the toasts, the progress card ("Pausing"),
+//          the question cards ("Pause X first", "Pause X and resume...") and the Home tab, which now reads "Home · 5 open" (was "Home (5 open)"). Running stays Running. The log, the saved files and the README's technical parts keep the word Suspend (it is what Windows calls it).
+//          (2) Group labels (DrawHomeGroups, DrawGroupLabel, EnsureShowcaseFonts, LabelBlockH): sentence case ("Pinned · 5", "Also open · 2") instead of small spaced capitals, 11.5 pt instead of 9.5 pt, brighter when not selected, and a soft shadow so they read on any wallpaper; the room above the cards follows the new height.
+//          (3) Pills (DrawRunBadge): Paused has two drawn pause bars (the font glyph looked like two empty boxes) and Running a green dot (it was the accent blue, the same as the selection ring); the pill is a little more solid (alpha 205 -> 225) and a little bigger on Home (1.1 -> 1.15).
+//          (4) Easier on the eyes (DrawShowcaseDim): the cards that are not selected are dimmed to about 44 % (was 33 %), so a very bright cover next to the selected one no longer pulls the eye away. The caption under the title is a little brighter (alpha 200 -> 225).
+//          (5) Spacing (ClockGap): one step between the date and the group labels is 32 px (was 28), so the clock reads as its own block and the label stays with its cards.
+//          (6) Not touched: tracking, suspend / resume, the exit shortcut, pins, card size, the ring and glow, artwork, Settings, the saved keys.
+//   2.73.0 [Clear Numbers] Home's numbers and words now agree with each other and with what is on the cards (minor; no new config key; compile-checked with Mono's mcs against the .NET 4 libraries, NOT run on Windows: please build it, try it, and send back any build error).
+//          Problem (screenshot + log of v2.72.0): Home showed four numbers that did not add up (the tab said "Home (5)", the top left said "3 / 7", the labels said "PINNED 5" and "RUNNING 2") and the second label said RUNNING over two cards whose pills said Suspended.
+//          The pad hint said "A Select" while the button on the card said "Resume". The v2.72.0 log shows no failure (self-check 17 passed, every launch / suspend / close PASS).
+//          (1) One word for one thing: a game that is running or suspended is "open". The Home tab reads "Home (5 open)" (CategoryTabs.LabelOf; the plain "Home" is still used when the tabs do not fit, as before) and the second group is labelled "ALSO OPEN" (DrawHomeGroups)
+//          instead of RUNNING. Now the numbers add up on sight: "n open" = the cards that carry a Running / Suspended pill; PINNED + ALSO OPEN = the cards on Home = the total in "3 / 7".
+//          (2) The hint bar says what the button on the card says (TileGrid.ShowcaseActionLabel, DrawHints): on Home the A hint reads Resume, Switch to game or Launch for the selected card. Everywhere else it still reads Select.
+//          (3) Not touched: tracking, suspend / resume, the exit shortcut, pins, layout, sizes, colours, artwork, Settings, the saved keys (Playing / General stay as they are in config.ini and library.json).
+//          Seen in the v2.72.0 log, NOT changed: with five games parked, the hold from HoloCure logged seven UI stalls of 250 - 470 ms in a row (13:40:46 to 13:40:49). The cause cannot be told from the log alone; if it bothers you, switch on Settings > More > Troubleshooting > Detailed log and send the log again.
+//   2.72.0 [Home Shelf] Home is polished into one shelf: it keeps its look with any number of games, pinned and running games are told apart, and the time and date get a proper place (minor; no new config key; NOT compiled and NOT run: this session had no C# compiler, so please build it, try it, and send back any build error).
+//          Problem (two screenshots, v2.71.0): with five pinned games Home looked unfinished (the time and date floated, nothing tied them to the cards); with a sixth card (a running game that is not pinned) Home dropped the whole design: no time, no caption, small grid cards edge to edge,
+//          and a pinned Brotato next to a running Brotato copy could not be told apart. The v2.71.0 log shows no failure (self-check passed, launch / suspend / resume PASS).
+//          (1) One shelf for any number of games (ComputeLayout): the cards always have the size of five cards, so no card changes size when a game starts, is pinned or closes. Up to five games stand centred as before. More than five: the row glides sideways behind a fixed
+//          five-card window (homeShift / homeShiftTarget, eased in Frame, moved by ScrollIntoView -> HomeShiftInto by as little as it takes to bring the selected card whole into the window), the next card peeks out at the screen edge and the edge fades; the time, date, labels,
+//          caption and button stay where they are. The plain grid is only used when the view is too small for useful cards, as before.
+//          (2) Pinned and running are told apart (DrawHomeGroups): a small label over each group, "PINNED  .  5" and "RUNNING  .  3" (the group that holds the selection is lit, the label stays at the left edge while its group is partly scrolled out), and a thin line in the gap between
+//          the two groups. Running here means running or suspended and not pinned; a pinned game that is running stays in PINNED with its pill.
+//          (3) The time and the date (DrawHomeClock): bigger, the AM / PM set small beside the time on the same baseline (no change for a 24-hour format), a soft shadow and a soft shade behind them on a dark theme so they read on any wallpaper, the date tied to the time by its baseline
+//          and the whole block sitting right above the labels and cards (one spacing step). The block is bottom-anchored to the cards, so layout and drawing cannot disagree (ClockBlockH, LabelBlockH, ShowcaseHeaderH).
+//          (4) Balanced vertically (ComputeLayout): the block is centred between the header bar and the footer band (v2.71.0 centred it on the whole window, which sat it about 40 px too high).
+//          (5) Titles are not cut off (DrawShowcaseText): a long title shrinks (down to 74 %) before it is ended with an ellipsis, and a shrunk title keeps its middle line.
+//          (6) Log: when a game is already gone by the time it is to be frozen (it closed or crashed), the line says so (GameFreeze.AllGone) instead of blaming administrator rights. The v2.71.0 log had one such WARN: Beast of Reincarnation started its crash reporter 2 s before.
+//          (7) Not touched: tracking of running games, suspend / resume, the exit shortcut, pins, the ring / glow / dimming, artwork, Settings.
+//   2.71.0 [Home Start] Home becomes the start screen: a big time and date, and up to 5 pinned games (minor; one new config key, OpenOnHome=; NOT compiled and NOT run: this session had no C# compiler, so please build it, try it, and send back any build error).
+//          Request: turn the Home tab into a clean, modern startup with a simple big time and date at a glance and up to 5 pinned titles, using the current UI elements with balanced sizing and spacing; nothing may break, portability and compatibility first.
+//          (1) Home is always there (RefreshCategories): it is the first tab whether or not a game is running, so the tab line is always shown (Home, All and the launchers that have games), and the launcher opens on it (OpenOnHome=1, the default; OpenOnHome=0 opens on the tab used last, as before). The saved key is still Playing internally and Category= still keeps the last real tab, so nothing already saved is affected.
+//          (2) Pins (MainForm.TogglePin, Game.Pin): the game menu has Pin to Home / Unpin from Home, up to 5 games (AppInfo.HomePins). The choice is kept in library.json ("pin", the order of pinning). Home lists the pinned games in that order, then any running or suspended game that is not pinned; a pinned game keeps its place when it starts, is suspended or resumed, and shows the usual Running / Suspended pill. A search typed on Home looks through every game (the list returns when the search is cleared).
+//          (3) Look (TileGrid: ComputeLayout, ShowcaseHeaderH, DrawHomeClock, DrawHomeEmpty): the time (Segoe UI Light, no seconds) with the date under it stands above the games, on the same left edge as the first card (centred when the row is narrow). The cards are sized as if there were always 5 of them, so a card never changes size when you pin or unpin; fewer cards stay centred. The existing stage, ring, glow, dimming, caption and pill are kept: under the selected card the title and "Played 3 days ago" / "Left 12 min ago", and the pill says Launch, Switch to game or Resume. With nothing pinned or running Home shows the clock and a short hint on how to pin. While Home shows the big clock, the small clock at the top right is left out (the battery stays); the clock redraws once a minute.
+//          (4) Changed on purpose: with a single launcher LB / RB now switch between Home and All (they used to page the list, because there was no tab line); PageUp / PageDown still page. The old headline "Pick up where you left off" is gone (a running game says Running / Suspended on its card).
+//          (5) Not touched: tracking of running games, suspend / resume, the exit shortcut, the jump back to Home after a game, artwork, Settings.
+//   2.70.0 [Home Tab] The Playing tab is now "Home" and General is "Others"; the launcher opens on Home whenever you come back to it while a game is running or suspended; the tab strip fits next to the LB / RB badges on small screens and big text; the on-screen keyboard no longer pops up again after OK (minor; no new config key; NOT compiled and NOT run: this session had no C# compiler, so please build it, try it, and send back any build error).
+//          (1) Labels only (CategoryTabs.LabelOf): "Playing" shows as "Home" and "General" as "Others". The saved keys do not change (config.ini, library.json and the log keep Playing / General), so nothing already saved is affected.
+//          (2) Home on return (MainForm.OnActivated, GoHomeIfPlaying): when the launcher gets the focus back from another program (a game, Steam, the desktop; not from its own menus, cards, Settings or keyboard) and at least one game is running or suspended, it opens the Home tab with the game you were just in selected, through the same jump the exit shortcut already used (dropped as soon as you press anything). Nothing running = nothing changes.
+//          (3) Tab strip (CategoryTabs.DoLayout / DrawBadge): the LB / RB badges are measured from their text (they grow with Text size) and the tabs keep a gap after them; when the tabs do not fit, the padding between tabs shrinks first, then the "(n)" count on Home is dropped, and only then does the strip slide, always keeping the active tab whole, so no tab is cut in half under a badge.
+//          (4) Keyboard (OskForm.CanAutoOpen): after OK / Cancel the focus went back to the search box (or the API key box) while the keyboard form was still closing, the "last closed" time was only written afterwards, so a touch focus opened the keyboard again. It is now written the moment the form closes, no keyboard opens while one is open, and the queued open checks again when it runs.
 //   2.69.2 [Safer Build] build.bat works from a folder with an apostrophe in its name and says when app.manifest is missing (patch; no code change).
 //   2.69.1 [Cleaner Caption] The Playing showcase no longer repeats Running / Suspended under the games (patch; no new config key).
 //   2.69.0 [Type Letter] The exit shortcut letter can be typed into its box (Settings > Play and the setup wizard) (minor; no new config key).
@@ -1039,15 +1102,16 @@ using WinTimer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("GameLauncher")]
 [assembly: AssemblyProduct("GameLauncher")]
-[assembly: AssemblyVersion("2.69.2.0")]
-[assembly: AssemblyFileVersion("2.69.2.0")]
+[assembly: AssemblyVersion("2.76.1.0")]
+[assembly: AssemblyFileVersion("2.76.1.0")]
 
 namespace GameLauncher
 {
     // The version of this build. Bump it (and the header comment + CHANGELOG at the top of the file) with every change.
     static class AppInfo
     {
-        public const string Version = "2.69.2";
+        public const string Version = "2.76.1";
+        public const int HomePins = 5;            // v2.71.0: how many games can be pinned to Home
         public const int GuideHoldMs = 1500;      // v2.60.0: how long L3 + R3 (both stick buttons) must be held on the launcher to open the controls guide
         public const int ExitHoldMs = 1500;       // how long Back (Select) / Ctrl + Alt + Q must be held to ask "exit the game?"
         public const string Channel = "Stable";   // label shown after the version; only the user decides when it changes
@@ -3959,6 +4023,7 @@ namespace GameLauncher
         public bool IntroEnabled = true;          // IntroEnabled=0: no intro video at start
         public string LastGame = "";              // shortcut file name of the game that was selected last (the launcher opens on it)
         public bool HideCursor = true;            // HideCursor=0: keep the mouse pointer visible while using the pad / keyboard
+        public bool OpenOnHome = true;            // OpenOnHome=0 (v2.71.0): open on the tab used last instead of Home (config.ini only)
         public bool SmoothScroll = true;          // SmoothScroll=0: the frame loop sleeps for one refresh instead of waiting for the monitor's refresh (only if that wait misbehaves)
         public bool DimDialogs = true;            // DimDialogs=0: do not darken the launcher behind menus and dialogs (on by default since v2.45.0; Settings > THEME > Dim behind menus)
         public bool FadeMenus = true;             // FadeMenus=0: menus and windows appear and go away at once (on by default since v2.45.0; Settings > THEME > Fade menus)
@@ -4003,6 +4068,7 @@ namespace GameLauncher
                         case "category": if (CategoryTabs.Valid(v) && v != CategoryTabs.PlayingKey) s.Category = v; break;
                         case "lastgame": s.LastGame = v; break;
                         case "hidecursor": s.HideCursor = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "openonhome": s.OpenOnHome = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "smoothscroll": s.SmoothScroll = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "glyphs": s.GlyphSet = Glyphs.NameOf(Glyphs.FromName(v)); break;
                         case "skipupdateversion": s.SkipUpdate = v; break;
@@ -4065,6 +4131,7 @@ namespace GameLauncher
             sb.AppendLine("Category=" + Category);
             sb.AppendLine("LastGame=" + LastGame);
             sb.AppendLine("HideCursor=" + (HideCursor ? "1" : "0"));
+            sb.AppendLine("OpenOnHome=" + (OpenOnHome ? "1" : "0"));
             sb.AppendLine("SmoothScroll=" + (SmoothScroll ? "1" : "0"));
             sb.AppendLine("Glyphs=" + GlyphSet);
             sb.AppendLine("DimDialogs=" + (DimDialogs ? "1" : "0"));
@@ -4258,6 +4325,7 @@ namespace GameLauncher
         public string NameHint;   // better title for the artwork search when the shortcut name is generic (from the exe)
         public string NameKey;    // the name in lower case without spaces and punctuation (the search ignores them)
         public bool Favorite;
+        public long Pin;           // v2.71.0 (UI thread): 0 = not pinned to Home, otherwise the order of pinning (library.json "pin")
         public DateTime RunSince;  // v2.62.0 (UI thread): when RunState last changed (the Playing tab says "Suspended 12 min ago")
         public long PlaySeq;       // v2.65.0 (UI thread): the order in which games joined the Playing tab; a game keeps its place while it switches between Running and Suspended
         public int RunState;      // v2.43.0 (UI thread): 0 = not running, 1 = running in the background, 2 = suspended (the tile badge)
@@ -6828,7 +6896,7 @@ namespace GameLauncher
     class CategoryTabs : Control
     {
         public static readonly string[] Order = { "Steam", "Epic", "GOG", "Ubisoft", "Xbox", "EA", "General" };
-        public const string PlayingKey = "Playing";   // v2.61.0: not a launcher: the games that are running or suspended right now (only present while there are some)
+        public const string PlayingKey = "Playing";   // v2.61.0: not a launcher (v2.71.0: this is Home, always present): the pinned games and the games that are running or suspended right now
         public static bool Valid(string k) { return k == "All" || k == PlayingKey || Array.IndexOf(Order, k) >= 0; }
 
         public event Action<string> Picked;
@@ -6841,6 +6909,7 @@ namespace GameLauncher
         Rectangle[] rects = new Rectangle[0];
         int offset;
         int inset;          // room kept free at both ends for the LB / RB badges (0 when no controller is connected)
+        int badgeW, badgeH; // v2.70.0: the badge size, measured from its text so it grows with Text size
         bool padHints;
         Font badgeFont;
         int flashSide;              // -1 = LB badge lit, 1 = RB badge lit, 0 = none (a short flash when the button is pressed)
@@ -6858,9 +6927,38 @@ namespace GameLauncher
         // v2.61.0: how many games the "Playing" tab holds (shown in its label); changing it re-measures the strip.
         int playingCount;
         public int PlayingCount { get { return playingCount; } set { if (playingCount != value) { playingCount = value; DoLayout(); Invalidate(); } } }
+        bool showCount = true;   // v2.70.0: the "(n open)" after Home is dropped when the tabs would not fit
+        // v2.70.0: what the tab says. The keys (Playing, General) stay as they are in config.ini and the code; only the words changed.
         string LabelOf(string k)
         {
-            return (k == PlayingKey && playingCount > 0) ? k + " (" + playingCount.ToString(CultureInfo.InvariantCulture) + ")" : k;
+            if (k == PlayingKey) return "Home";   // v2.75.0: the number of open games is a small green badge beside it (CountBadgeW)   // v2.73.0: "open" = running or suspended, so the number can be told from the pinned count and from the card count
+            if (k == "General") return "Others";
+            return k;
+        }
+        // v2.75.0: the green number beside Home. Its width (the gap before it included) is added to the tab; 0 when there is nothing to show or the tabs do not fit with it.
+        int badgeDia(float sc)
+        {
+            Size t = TextRenderer.MeasureText("0", badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            return Math.Max((int)(18 * sc), t.Height + (int)(2 * sc));
+        }
+        int badgeBodyW(float sc)
+        {
+            Size t = TextRenderer.MeasureText(playingCount.ToString(CultureInfo.InvariantCulture), badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            return Math.Max(badgeDia(sc), t.Width + (int)(10 * sc));
+        }
+        int CountBadgeW(string k, float sc)
+        {
+            if (k != PlayingKey || !showCount || playingCount <= 0 || badgeFont == null) return 0;
+            return (int)(7 * sc) + badgeBodyW(sc);
+        }
+        void DrawCountBadge(Graphics g, Point left, float sc)
+        {
+            int d = badgeDia(sc), w = badgeBodyW(sc);
+            Rectangle r = new Rectangle(left.X, left.Y - d / 2, w, d);
+            using (GraphicsPath p = Theme.Round(r, d / 2f))
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(84, 205, 122)))   // the green of the Running pill
+                g.FillPath(b, p);
+            TextRenderer.DrawText(g, playingCount.ToString(CultureInfo.InvariantCulture), badgeFont, r, Color.FromArgb(8, 28, 16), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
         }
         // v2.61.0: makes a tab the current one without raising Picked (the launcher switched it itself).
         public void Select(string k)
@@ -6937,22 +7035,51 @@ namespace GameLauncher
                 if (badgeFont != null) badgeFont.Dispose();
                 badgeFont = new Font("Segoe UI Semibold", fs * 0.8f);
             }
-            inset = padHints ? (int)(36 * sc) : 0;
-            int pad = (int)(14 * sc);
-            int x = inset;
-            rects = new Rectangle[keys.Count];
-            for (int i = 0; i < keys.Count; i++)
+            // v2.70.0: the badges are as big as their text needs (Text size, button style), and the tabs keep a gap after them
+            badgeW = (int)(30 * sc);
+            badgeH = (int)(20 * sc);
+            if (padHints)
             {
-                Size ts = TextRenderer.MeasureText(LabelOf(keys[i]), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-                int w = ts.Width + pad * 2;
+                Size t1 = TextRenderer.MeasureText(Glyphs.Display("LB", Glyphs.Style), badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                Size t2 = TextRenderer.MeasureText(Glyphs.Display("RB", Glyphs.Style), badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                badgeW = Math.Max(badgeW, Math.Max(t1.Width, t2.Width) + (int)(14 * sc));
+                badgeH = Math.Min((int)(Height * 0.7f), Math.Max(badgeH, Math.Max(t1.Height, t2.Height) + (int)(4 * sc)));
+            }
+            inset = padHints ? badgeW + (int)(8 * sc) : 0;
+            int avail = Math.Max(0, Width - inset * 2);
+            int pad = (int)(14 * sc);
+            int minPad = Math.Max(2, (int)(5 * sc));
+            Size big = new Size(int.MaxValue, int.MaxValue);
+            TextFormatFlags mf = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+            int n = keys.Count;
+            int[] tw = new int[n];
+            // first try with the count on Home, then without it
+            for (int pass = 0; pass < 2; pass++)
+            {
+                showCount = pass == 0;
+                int sum = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    tw[i] = TextRenderer.MeasureText(LabelOf(keys[i]), font, big, mf).Width + CountBadgeW(keys[i], sc);
+                    sum += tw[i];
+                }
+                pad = (int)(14 * sc);
+                if (n > 0 && sum + pad * 2 * n > avail) pad = Math.Max(minPad, Math.Min(pad, (avail - sum) / (2 * n)));
+                if (n == 0 || sum + pad * 2 * n <= avail || pass == 1) break;
+            }
+            int x = inset;
+            rects = new Rectangle[n];
+            for (int i = 0; i < n; i++)
+            {
+                int w = tw[i] + pad * 2;
                 rects[i] = new Rectangle(x, 0, w, Height);
                 x += w;
             }
-            // when the whole line does not fit, slide it so the active tab stays visible
+            // when the whole line still does not fit, slide it so the active tab stays whole and visible
             offset = 0;
             int ci = keys.IndexOf(current);
             int viewR = Width - inset;
-            if (x > viewR && ci >= 0) offset = Math.Max(0, rects[ci].Right - viewR);
+            if (x > viewR && ci >= 0) offset = Math.Max(0, Math.Min(rects[ci].Right - viewR, rects[ci].X - inset));
         }
 
         protected override void OnResize(EventArgs e)
@@ -7024,8 +7151,16 @@ namespace GameLauncher
                         using (Pen pen = new Pen(Theme.Accent, 2f)) g.DrawPath(pen, p);
                     }
                 }
-                Color c = sel ? (nav ? Theme.Text : Theme.Accent) : (i == hover ? Theme.Text : (keys[i] == PlayingKey ? Theme.Accent : Theme.Muted));   // v2.61.0: an idle "Playing" tab stays in the accent colour, so running games are noticed
-                TextRenderer.DrawText(g, LabelOf(keys[i]), font, r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                Color c = sel ? (nav ? Theme.Text : Theme.Accent) : (i == hover ? Theme.Text : (keys[i] == PlayingKey && playingCount > 0 ? Theme.Accent : Theme.Muted));   // v2.61.0: a "Playing" tab with running games stays in the accent colour, so they are noticed (v2.71.0: an idle Home is a normal tab)
+                int badgeExtra = CountBadgeW(keys[i], sc);
+                if (badgeExtra > 0)   // v2.75.0: "Home" and, beside it, a small green number: how many games are open
+                {
+                    Size lbl = TextRenderer.MeasureText(LabelOf(keys[i]), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                    int x0 = r.X + (r.Width - lbl.Width - badgeExtra) / 2;
+                    TextRenderer.DrawText(g, LabelOf(keys[i]), font, new Rectangle(x0, r.Y, lbl.Width, r.Height), c, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                    DrawCountBadge(g, new Point(x0 + lbl.Width + (int)(7 * sc), r.Y + r.Height / 2), sc);
+                }
+                else TextRenderer.DrawText(g, LabelOf(keys[i]), font, r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
                 if (sel && !nav)
                 {
                     // v2.28.0: the active tab is underlined on the bottom edge of the header bar (this control is as tall as the bar)
@@ -7038,7 +7173,7 @@ namespace GameLauncher
             if (inset > 0)
             {
                 g.ResetClip();
-                int bw = (int)(30 * sc);
+                int bw = badgeW;
                 int lastRight = rects.Length > 0 ? rects[rects.Length - 1].Right - offset : Width - inset;
                 int rx = Math.Min(Width - bw, lastRight + (int)(6 * sc));
                 DrawBadge(g, "LB", 0, sc, flashSide < 0);
@@ -7050,7 +7185,7 @@ namespace GameLauncher
         void DrawBadge(Graphics g, string t, int x, float sc, bool lit)
         {
             if (badgeFont == null) return;
-            int w = (int)(30 * sc), h = (int)(20 * sc);
+            int w = badgeW, h = badgeH;   // v2.70.0: measured in DoLayout
             Rectangle r = new Rectangle(x, (Height - h) / 2, w, h);
             using (GraphicsPath p = Theme.Round(new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1f, r.Height - 1f), h / 2f))
             {
@@ -7270,6 +7405,17 @@ namespace GameLauncher
         public bool ShowcaseOn { get { return showcaseOn; } }   // v2.63.0: the clock timer redraws the caption once a minute ("Suspended 12 min ago" moves on)
         Font scHeadFont, scTitleFont, scStateFont, scPillFont, badgeFont;   // v2.63.0: the showcase's own fonts, made once (before, new fonts were made on every frame)
         float scFontK, badgePt;
+        Font scClockFont, scDateFont;       // v2.71.0: the big time and the date on Home (made with the other showcase fonts)
+        float scClockK;
+        Font scAmFont, scLabelFont;         // v2.72.0: the small AM / PM beside the time, and the group labels (Pinned / Also open)
+        // v2.72.0: Home as one shelf. homeLeft / homeViewW = the window the shelf is read through (the time, date, labels and caption keep to it, the cards glide behind it);
+        // homeShift = how far the row has glided to the left (only with more than five cards), homeShiftTarget = where it is going, homeMaxShift = the end of the row.
+        int homeLeft, homeViewW;
+        bool homeOverflow;
+        float homeShift, homeShiftTarget, homeMaxShift;
+        public string HomeLine1, HomeLine2; // v2.71.0: what an empty Home says (set by the launcher: nothing pinned yet, or no games at all)
+        // v2.71.0: true while Home shows its big time and date (the games in the showcase layout, or an empty Home); the header then leaves out its small clock.
+        public bool HomeOn { get { if (!Showcase || Width <= 0 || Height <= 0) return false; ComputeLayout(); return showcaseOn || Items.Count == 0; } }
         public bool Compact;                // Compact layout: smaller tiles, tighter gaps, rows scroll normally instead of centring
 
         float FadeH { get { return (Compact ? 36f : 44f) * Sc; } }    // soft fade at the list edges
@@ -7384,29 +7530,53 @@ namespace GameLauncher
             tileW = (avail - gap * (cols - 1)) / cols;
             padX += Math.Max(0, avail - (cols * tileW + gap * (cols - 1))) / 2;   // the pixels left over by the rounding are shared by both sides
             showcaseOn = false;
-            if (Showcase && Items.Count > 0 && Items.Count < cols)
+            homeOverflow = false;
+            if (Showcase && Items.Count > 0)   // v2.72.0: Home keeps this layout with any number of games (v2.71.0 fell back to the plain grid above five and lost the time and the caption)
             {
-                // v2.63.0 "Quick Resume": the Playing tab with only a few games. The games stand together in the middle of the screen at about half the height of the view,
-                // with a wider gap (the selected one grows), and room under them for the title, the state and the Resume button. The size follows the view, so it holds at
-                // any screen size, DPI and text size; a view too small for it keeps the normal grid.
+                // v2.63.0 "Quick Resume": the games stand together in the middle of the screen at about half the height of the view, with a wider gap, and room under them for
+                // the title, the state and the button. The size follows the view, so it holds at any screen size, DPI and text size; a view too small for it keeps the normal grid.
                 int n = Items.Count;
                 int margin = (int)((Compact ? 24 : 36) * sc);
                 int sgap = (int)((Compact ? 18 : 26) * sc);
                 float capH = ShowcaseCaptionH(sc);
                 float hdrH = ShowcaseHeaderH(sc);
                 int maxRow = Math.Min(avail, (int)(ClientSize.Width * 0.84f));   // v2.64.0: the row never runs edge to edge, there is always air on both sides
-                int tw = Math.Min((int)(want * 1.9f), (maxRow - sgap * (n - 1)) / n);
-                tw = Math.Min(tw, (int)(Height * 0.54f / 1.5f));   // v2.66.0: the games are the point of the screen: up to 54 % of the height (was 48 %)
-                tw = Math.Min(tw, (int)((Height - capH - hdrH - 128 * sc) / 1.5f));
-                if (tw > 0 && tw >= (int)(tileW * 0.85f))
+                int slots = AppInfo.HomePins;   // v2.72.0: the cards always have the size of five, so a card never changes size when a game is pinned, unpinned, started or closed
+                int tw = Math.Min((int)(want * 1.9f), (maxRow - sgap * (slots - 1)) / slots);
+                tw = Math.Min(tw, (int)(Height * 0.54f / 1.5f));   // v2.66.0: the games are the point of the screen: up to 54 % of the height
+                tw = Math.Min(tw, (int)((Height - capH - hdrH - (Backdrop.HeaderPx + 72 + 32) * sc) / 1.5f));   // v2.72.0: what is left between the header bar and the footer band, with a little air
+                if (tw > 0 && tw >= (int)(want * 0.45f))   // v2.71.0: a view too small for cards of at least 45 % of a normal tile keeps the normal grid
                 {
                     cols = n;
                     tileW = tw;
                     gap = sgap;
-                    padX = margin + Math.Max(0, avail - (n * tw + sgap * (n - 1))) / 2;
+                    int rowFull = n * tw + (n - 1) * sgap;
+                    int viewW = slots * tw + (slots - 1) * sgap;   // the five-card window
+                    if (rowFull <= viewW)   // up to five games: one centred block
+                    {
+                        padX = margin + Math.Max(0, avail - rowFull) / 2;
+                        homeLeft = padX;
+                        homeViewW = rowFull;
+                        homeMaxShift = 0f;
+                        homeShift = 0f;
+                        homeShiftTarget = 0f;
+                    }
+                    else   // more than five: the row glides sideways behind the window
+                    {
+                        homeOverflow = true;
+                        homeLeft = margin + Math.Max(0, avail - viewW) / 2;
+                        homeViewW = viewW;
+                        homeMaxShift = rowFull - viewW;
+                        if (homeShift > homeMaxShift) homeShift = homeMaxShift;
+                        if (homeShift < 0f) homeShift = 0f;
+                        if (homeShiftTarget > homeMaxShift) homeShiftTarget = homeMaxShift;
+                        if (homeShiftTarget < 0f) homeShiftTarget = 0f;
+                        padX = homeLeft - (int)Math.Round(homeShift);
+                    }
                     showcaseOn = true;
                 }
             }
+            if (!showcaseOn) { homeShift = 0f; homeShiftTarget = 0f; homeMaxShift = 0f; }
             tileH = (int)(tileW * 1.5f);
             rowH = tileH + gap;
 
@@ -7423,15 +7593,35 @@ namespace GameLauncher
             }
             int minTop = (int)((string.IsNullOrEmpty(Banner) ? 34 : 76) * sc);
             fitsView = block + minTop * 2 <= Height;
-            if (fitsView) topOffset = Math.Max(minTop, (Height - (showcaseOn ? (int)(72 * sc) : 0) - block) / 2) + hdr;   // v2.65.0: the footer band is not free space: the showcase is centred in what is left
+            int hp = showcaseOn ? (int)(Backdrop.HeaderPx * sc) : 0;   // v2.72.0: Home is centred between the header bar and the footer band (the grid also lies under the header)
+            if (fitsView) topOffset = Math.Max(minTop, hp + (Height - hp - (showcaseOn ? (int)(60 * sc) : 0) - block) / 2) + hdr;   // v2.75.0: 60 = the top of the pad hint bar (screen edge - 20 - 40): the edge you see, so the air above and below is equal (was 72)   // v2.65.0: the footer band is not free space: the showcase is centred in what is left
             else topOffset = minTop + hdr;   // a long list starts at the top, like a short one (the selected row is centred only once you scroll)
         }
 
         // v2.63.0: the room the Quick Resume caption needs under the games: title, state line and the Resume button (grows with the text size).
         // v2.64.0: title + state line under the row, with an even gap (it is the same number the caption is drawn from, so layout and drawing cannot disagree).
-        float ShowcaseCaptionH(float sc) { return sc * (36f + 60f * Theme.TextScale); }
-        // v2.64.0: the headline above the row (small, quiet, left-aligned with the first game).
-        float ShowcaseHeaderH(float sc) { return sc * (16f + 24f * Theme.TextScale); }
+        // v2.75.0: from the bottom of the cards to the baseline of the line under the title (plus a little for descenders): 24 px to the capital top of the title, then the title
+        // and the line under it. Measured on the visible letters (Segoe UI: capital 0.70 em, ascent 1.079 em, line 1.33 em), the same numbers DrawShowcase draws from.
+        float ShowcaseCaptionH(float sc) { return sc * (32f + 45.2f * Theme.TextScale); }
+        // v2.71.0: the room above the row for the big time and the date. The clock keeps to Normal size even with Large text, and shrinks a little on a short view,
+        // so the cards always keep their share. ClockK is the one number both the layout and the fonts are made from, so they cannot disagree.
+        float ClockK(float sc)
+        {
+            float k = Math.Min(Theme.TextScale, 1.4f);
+            float v = Height / (sc * 760f);
+            if (v > 1f) v = 1f;
+            if (v < 0.72f) v = 0.72f;
+            v = (float)Math.Round(v * 25f) / 25f;   // steps, so dragging the window edge does not make the fonts again at every pixel
+            return k * v;
+        }
+        // v2.72.0: the room above the row, from the top: the time and the date (ClockBlockH: the time's baseline, one step, the date), one gap, the group labels and their step to the cards.
+        // The numbers are the font metrics of Segoe UI (ascent 1.079 em, line 1.33 em) at the sizes EnsureShowcaseFonts makes, so the estimate and the drawing agree.
+        // v2.75.0: all three are measured on the visible letters. ClockBlockH: the top of the digits down to the date's baseline (digits 0.70 em of 52 pt, 18 px, date capitals 0.70 em of 18 pt).
+        // LabelBlockH: the capital top of the group label down to the cards (0.70 em of 11.5 pt, then 16 px). ClockGap: the date's baseline up to the label's capital top.
+        float ClockBlockH(float sc) { return sc * (18f + 65.33f * ClockK(sc)); }
+        float LabelBlockH(float sc) { return sc * (16f + 10.73f * Math.Min(Theme.TextScale, 1.4f)); }
+        float ClockGap(float sc) { return 32f * sc; }
+        float ShowcaseHeaderH(float sc) { return ClockBlockH(sc) + ClockGap(sc) + LabelBlockH(sc); }
 
         int MaxScroll()
         {
@@ -7477,7 +7667,7 @@ namespace GameLauncher
             float m = MaxScroll();
             if (targetY > m) targetY = m;
             if (scrollY > m) scrollY = m;
-            if (FocusIndex >= 0 && FocusIndex < Items.Count) { ScrollIntoView(FocusIndex); scrollY = targetY; }
+            if (FocusIndex >= 0 && FocusIndex < Items.Count) { ScrollIntoView(FocusIndex); scrollY = targetY; homeShift = homeShiftTarget; }
             scrollV = 0f;
             EnsureImages();
             Invalidate();
@@ -7896,6 +8086,12 @@ namespace GameLauncher
                     EnsureImages();   // the list has stopped: every visible tile asks for its cover
                 }
             }
+            if (showcaseOn && homeOverflow && Math.Abs(homeShiftTarget - homeShift) > 0.5f)   // v2.72.0: Home's row glides sideways (same feel as the vertical scroll: it eases out, time based)
+            {
+                homeShift = homeShiftTarget + (homeShift - homeShiftTarget) * (float)Math.Exp(-ScrollOmega * 0.55f * dt);
+                busy = true;
+            }
+            else if (homeShift != homeShiftTarget) homeShift = homeShiftTarget;
             if (EaseSelection(dt, scrollMoving)) busy = true;
             Invalidate();
             Update();   // paint this frame now instead of waiting behind other queued messages
@@ -8022,7 +8218,8 @@ namespace GameLauncher
             int count = Items.Count;
             if (count == 0)
             {
-                DrawEmpty(g, sc);
+                if (Showcase) DrawHomeEmpty(g, sc);   // v2.71.0: an empty Home still shows the clock
+                else DrawEmpty(g, sc);
                 DrawStatus(g, sc);
                 return;
             }
@@ -8641,9 +8838,9 @@ namespace GameLauncher
             TimeSpan t = DateTime.Now - since;
             if (t.TotalMinutes < 1) return "just now";
             if (t.TotalMinutes < 60) return ((int)t.TotalMinutes).ToString(CultureInfo.InvariantCulture) + " min ago";
-            if (t.TotalHours < 24) return ((int)t.TotalHours).ToString(CultureInfo.InvariantCulture) + " h " + t.Minutes.ToString("00", CultureInfo.InvariantCulture) + " min ago";
+            if (t.TotalHours < 24) return ((int)t.TotalHours).ToString(CultureInfo.InvariantCulture) + " h ago";   // v2.75.0: shorter (was 2 h 05 min ago)
             int d = (int)t.TotalDays;
-            return d.ToString(CultureInfo.InvariantCulture) + (d == 1 ? " day ago" : " days ago");
+            return d.ToString(CultureInfo.InvariantCulture) + " d ago";   // v2.75.0: (was 3 days ago)
         }
 
         // ---------------- v2.63.0 "Quick Resume": the front of the Playing tab (a few games, centred; see ComputeLayout).
@@ -8670,7 +8867,22 @@ namespace GameLauncher
         void EnsureShowcaseFonts()
         {
             float k = Theme.TextScale;
-            if (scTitleFont != null && scFontK == k) return;
+            float ck = ClockK(Sc);
+            if (scTitleFont != null && scFontK == k && scClockK == ck) return;
+            if (scClockFont != null) scClockFont.Dispose();
+            if (scDateFont != null) scDateFont.Dispose();
+            if (scAmFont != null) scAmFont.Dispose();
+            if (scLabelFont != null) scLabelFont.Dispose();
+            scClockFont = new Font("Segoe UI Light", 52f * ck);   // v2.75.0: 52 pt (v2.74.0: 42)
+            if (!string.Equals(scClockFont.Name, "Segoe UI Light", StringComparison.OrdinalIgnoreCase))   // a PC without that face: the regular one
+            {
+                scClockFont.Dispose();
+                scClockFont = new Font("Segoe UI", 52f * ck);
+            }
+            scDateFont = new Font("Segoe UI", 18f * ck);   // v2.75.0: 18 pt (was 15)
+            scAmFont = new Font("Segoe UI Semibold", 17f * ck);   // v2.75.0: 17 pt (was 14)
+            scLabelFont = new Font("Segoe UI Semibold", 11.5f * Math.Min(k, 1.4f));   // v2.74.0: 11.5 pt (v2.72.0: 9.5)
+            scClockK = ck;
             if (scHeadFont != null) scHeadFont.Dispose();
             if (scTitleFont != null) scTitleFont.Dispose();
             if (scStateFont != null) scStateFont.Dispose();
@@ -8704,6 +8916,23 @@ namespace GameLauncher
                 if (count == 0 || tileH <= 0 || Width <= 0 || Height <= 0) return;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 float top = topOffset - (float)Math.Round(scrollY);
+                if (!Theme.Light && top >= ShowcaseHeaderH(sc) - 1f)   // v2.72.0: a soft shade behind the time and date, so they read on a bright part of the wallpaper
+                {
+                    float cH = ClockBlockH(sc);
+                    float cmy = top - LabelBlockH(sc) - ClockGap(sc) - cH / 2f;
+                    float scx = homeViewW >= 560f * sc ? homeLeft + 240f * sc : homeLeft + homeViewW / 2f;
+                    float srw = 620f * sc, srh = cH / 2f + 96f * sc;
+                    using (GraphicsPath scrimPath = new GraphicsPath())
+                    {
+                        scrimPath.AddEllipse(new RectangleF(scx - srw / 2f, cmy - srh, srw, srh * 2f));
+                        using (PathGradientBrush scrim = new PathGradientBrush(scrimPath))
+                        {
+                            scrim.CenterColor = Color.FromArgb(100, 0, 0, 0);
+                            scrim.SurroundColors = new Color[] { Color.FromArgb(0, 0, 0, 0) };
+                            g.FillPath(scrim, scrimPath);
+                        }
+                    }
+                }
                 float sumW = 0f, sumX = 0f;
                 for (int i = 0; i < count; i++)
                 {
@@ -8750,7 +8979,7 @@ namespace GameLauncher
             try
             {
                 float f = 1f - ShowcaseLit(i);
-                int alpha = (int)(f * 84f);
+                int alpha = (int)(f * 112f);   // v2.74.0: 112 (v2.72.0: 84)
                 if (alpha < 3) return;
                 Game gm = Items[i];
                 int row = i / cols, col = i % cols;
@@ -8784,27 +9013,22 @@ namespace GameLauncher
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;   // grey-scale smoothing: clean on top of the floor
                 float k = Theme.TextScale;
                 float top = topOffset - (float)Math.Round(scrollY);
-                float rowW = count * tileW + (count - 1) * gap;
-                float left = padX;
+                float rowW = homeViewW;   // v2.72.0: the window of the shelf, not the (moving) row: the caption, the time and the button stay put while the cards glide
+                float left = homeLeft;
                 float cx = left + rowW / 2f;
                 bool wideBar = rowW >= 560f * sc;
                 float hdrH = ShowcaseHeaderH(sc);
+                if (homeOverflow) DrawHomeEdgeFades(g, sc, top);
+                DrawHomeGroups(g, sc, top);
                 if (top >= hdrH - 1f)
                 {
-                    using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
-                    using (SolidBrush hb = new SolidBrush(Color.FromArgb(190, Theme.OnDark)))
-                    {
-                        sf.FormatFlags |= StringFormatFlags.NoWrap;
-                        sf.Alignment = StringAlignment.Near;
-                        sf.LineAlignment = StringAlignment.Near;
-                        string head = "Pick up where you left off";
-                        float hx = wideBar ? left : cx - TextW(g, head, scHeadFont) / 2f;
-                        g.DrawString(head, scHeadFont, hb, hx, top - 16f * sc - scHeadFont.GetHeight(g), sf);   // v2.65.0: always one fixed step above the games
-                    }
+                    // v2.75.0: the top of the digits stands exactly one header (clock block + gap + label block) above the cards; all three are measured on the visible letters
+                    DrawHomeClock(g, sc, top - hdrH, left, cx, wideBar);
                 }
                 if (FocusIndex < 0 || FocusIndex >= count) return;
                 float titleH = scTitleFont.GetHeight(g), stateH = scStateFont.GetHeight(g);
-                float titleY = top + tileH + 24f * sc;   // v2.65.0: the games no longer grow, so the gap is one fixed step
+                float titleEm = EmPx(g, scTitleFont);
+                float titleY = top + tileH + 24f * sc - (AscentPx(g, scTitleFont) - 0.70f * titleEm);   // v2.75.0: the capital top of the title is 24 px under the cards (the text box starts higher by the empty room above a capital)
                 float stateY = titleY + titleH + 4f * sc;
                 float barX, barW;
                 if (wideBar) { barX = left; barW = rowW - 220f * sc * k - 24f * sc; }   // the rest of the line belongs to the button
@@ -8817,7 +9041,8 @@ namespace GameLauncher
                         float a = ShowcaseLit(i);
                         if (a > 0.02f) DrawShowcaseText(g, Items[i], sc, barX, barW, wideBar, titleY, stateY, a);
                     }
-                float midY = titleY + (titleH + 4f * sc + stateH) / 2f;
+                float capTop = titleY + AscentPx(g, scTitleFont) - 0.70f * titleEm;   // v2.75.0: the capsule is centred on the visible block: capital top of the title to the baseline of the line under it
+                float midY = (capTop + stateY + AscentPx(g, scStateFont)) / 2f;
                 if (wideBar && midY + 24f * sc <= Height - 72f * sc) DrawShowcasePill(g, Items[FocusIndex], sc, left + rowW, midY);   // not on a view too short for it
             }
             catch (Exception) { }
@@ -8828,40 +9053,273 @@ namespace GameLauncher
             }
         }
 
+        // v2.72.0: the pixel height from the top of a line to its baseline, for any font (cell ascent over line spacing, times the line height the Graphics gives).
+        static float AscentPx(Graphics g, Font f)
+        {
+            FontFamily ff = f.FontFamily;
+            int ls = ff.GetLineSpacing(f.Style);
+            if (ls <= 0) return f.GetHeight(g) * 0.8f;
+            return f.GetHeight(g) * ff.GetCellAscent(f.Style) / (float)ls;
+        }
+
+        // v2.75.0: the size of one em in pixels for a font on this Graphics (the point size at the real DPI), and the room a capital leaves above itself in the text box.
+        static float EmPx(Graphics g, Font f) { return f.SizeInPoints * g.DpiY / 72f; }
+
+        // v2.72.0: letter-spaced small capitals (GDI+ has no tracking): one glyph at a time. A space has no width in the typographic measure, so it gets a fixed one.
+        static float GlyphAdvance(Graphics g, string c, Font f)
+        {
+            if (c == " ") return f.SizeInPoints * g.DpiX / 72f * 0.27f;
+            return TextW(g, c, f);
+        }
+
+        static float TrackedW(Graphics g, string s, Font f, float track)
+        {
+            float w = 0f;
+            for (int i = 0; i < s.Length; i++) w += GlyphAdvance(g, s.Substring(i, 1), f) + track;
+            return Math.Max(0f, w - track);
+        }
+
+        static void DrawTracked(Graphics g, string s, Font f, Brush b, float x, float y, float track)
+        {
+            using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
+            {
+                sf.FormatFlags |= StringFormatFlags.NoWrap;
+                for (int i = 0; i < s.Length; i++)
+                {
+                    string c = s.Substring(i, 1);
+                    if (c != " ") g.DrawString(c, f, b, x, y, sf);
+                    x += GlyphAdvance(g, c, f) + track;
+                }
+            }
+        }
+
+        // v2.72.0: the labels over the two groups of Home (the pinned games come first in the list, then the running ones that are not pinned) and a thin line in the gap between them.
+        // The label of the group that holds the selection is lit; a label stays at the left edge of the window while its group is partly scrolled out.
+        void DrawHomeGroups(Graphics g, float sc, float top)
+        {
+            int count = Items.Count;
+            if (count == 0 || tileH <= 0 || scLabelFont == null) return;
+            int sp = 0;
+            while (sp < count && Items[sp].Pin > 0) sp++;
+            float step = tileW + gap;
+            float ly = top - 16f * sc - AscentPx(g, scLabelFont);   // v2.75.0: the baseline of the label is 16 px above the cards
+            if (sp > 0) DrawGroupLabel(g, sc, "Pinned", padX, padX + sp * step - gap, ly, FocusIndex >= 0 && FocusIndex < sp);   // v2.75.0: no counts (the total is in the 1 / 5 at the top left)
+            if (sp < count) DrawGroupLabel(g, sc, "Open", padX + sp * step, padX + count * step - gap, ly, FocusIndex >= sp);
+            if (sp > 0 && sp < count)
+            {
+                float dx = padX + sp * step - gap / 2f;
+                if (dx > 0f && dx < Width)
+                    using (Pen lp = new Pen(Color.FromArgb(Theme.Light ? 60 : 52, Theme.Light ? Color.Black : Color.White), Math.Max(1f, sc)))
+                        g.DrawLine(lp, dx, ly, dx, top + tileH);
+            }
+        }
+
+        void DrawGroupLabel(Graphics g, float sc, string text, float gx0, float gx1, float y, bool active)
+        {
+            if (gx1 < 0f || gx0 > Width) return;
+            float track = 0.3f * sc;   // v2.74.0: sentence case, almost no spacing (v2.72.0: spaced capitals)
+            float w = TrackedW(g, text, scLabelFont, track);
+            float x = Math.Max(gx0, (float)homeLeft);
+            if (x > gx1 - w) x = gx1 - w;
+            if (x < gx0) x = gx0;
+            if (!Theme.Light)   // a soft shadow so the label reads on a bright part of the wallpaper
+                using (SolidBrush sb = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
+                    DrawTracked(g, text, scLabelFont, sb, x, y + 1.5f * sc, track);
+            using (SolidBrush lb = new SolidBrush(active ? Theme.Text : Color.FromArgb(185, Theme.Text)))
+                DrawTracked(g, text, scLabelFont, lb, x, y, track);
+        }
+
+        // v2.72.0: with more than five cards the cards that glide out at the screen edge fade away, so nothing is cut by a hard edge; no fade on a side where the row has ended.
+        void DrawHomeEdgeFades(Graphics g, float sc, float top)
+        {
+            float w = Math.Min((float)homeLeft, 150f * sc);
+            if (w < 8f) return;
+            Color c = Theme.Light ? Color.FromArgb(244, 246, 248) : Color.FromArgb(6, 8, 12);
+            int a = Theme.Light ? 200 : 190;
+            float y0 = top - 6f * sc, h = tileH + 12f * sc;
+            if (homeShift > 1f)
+            {
+                RectangleF r = new RectangleF(0f, y0, w, h);
+                using (LinearGradientBrush b = new LinearGradientBrush(r, Color.FromArgb(a, c), Color.FromArgb(0, c), 0f))
+                {
+                    b.WrapMode = WrapMode.TileFlipXY;
+                    g.FillRectangle(b, r);
+                }
+            }
+            if (homeShift < homeMaxShift - 1f)
+            {
+                RectangleF r = new RectangleF(Width - w, y0, w, h);
+                using (LinearGradientBrush b = new LinearGradientBrush(r, Color.FromArgb(0, c), Color.FromArgb(a, c), 0f))
+                {
+                    b.WrapMode = WrapMode.TileFlipXY;
+                    g.FillRectangle(b, r);
+                }
+            }
+        }
+
+        // v2.71.0: the time (large, light) and under it the date, from the top of the block. Left-aligned on the first card's edge, or centred (a narrow row, an empty Home).
+        // v2.72.0: the AM / PM is set small beside the time on the same baseline, the date hangs from that baseline, and on a dark theme the text has a soft shadow.
+        // Theme colours, not the fixed light ones: the top of the screen has no dark floor behind it, so the text has to follow Dark / Light.
+        // v2.75.0: inkTop = where the top of the digits is. The time's baseline is 0.70 em below it, the date's capital top 18 px under that baseline, so the block is exactly ClockBlockH high.
+        void DrawHomeClock(Graphics g, float sc, float inkTop, float left, float cx, bool leftAlign)
+        {
+            DateTime now = DateTime.Now;
+            DateTimeFormatInfo dtf = CultureInfo.CurrentCulture.DateTimeFormat;
+            string time = now.ToString("t", CultureInfo.CurrentCulture);
+            string suffix = "";
+            string des = now.Hour < 12 ? dtf.AMDesignator : dtf.PMDesignator;
+            if (des.Length > 0 && time.EndsWith(des, StringComparison.Ordinal))   // a 12-hour format with the designator after the time; anything else is drawn whole
+            {
+                suffix = des;
+                time = time.Substring(0, time.Length - des.Length).TrimEnd();
+            }
+            string date = now.ToString("dddd", CultureInfo.CurrentCulture) + ", " + now.ToString(dtf.MonthDayPattern, CultureInfo.CurrentCulture);
+            float tw = TextW(g, time, scClockFont);
+            float aw = suffix.Length > 0 ? TextW(g, suffix, scAmFont) : 0f;
+            float amGap = suffix.Length > 0 ? 10f * sc : 0f;
+            float totalW = tw + amGap + aw;
+            float cEm = EmPx(g, scClockFont);
+            float baseY = inkTop + 0.70f * cEm;
+            float y0 = baseY - AscentPx(g, scClockFont);
+            float amY = baseY - AscentPx(g, scAmFont);
+            float dateY = baseY + 18f * sc + 0.70f * EmPx(g, scDateFont) - AscentPx(g, scDateFont);
+            float tx = leftAlign ? left - 0.04f * cEm : cx - totalW / 2f;   // v2.75.0: the digit's own side bearing (about 0.04 em) is taken off so it lines up with the label and the title
+            float dx = leftAlign ? left : cx - TextW(g, date, scDateFont) / 2f;
+            using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
+            using (SolidBrush tb = new SolidBrush(Theme.Text))
+            using (SolidBrush db = new SolidBrush(Theme.Muted))
+            {
+                sf.FormatFlags |= StringFormatFlags.NoWrap;
+                sf.Alignment = StringAlignment.Near;
+                sf.LineAlignment = StringAlignment.Near;
+                if (!Theme.Light)
+                {
+                    float[] so = new float[] { 3f * sc, 1.5f * sc };
+                    int[] sa = new int[] { 38, 70 };
+                    for (int i = 0; i < so.Length; i++)
+                        using (SolidBrush shb = new SolidBrush(Color.FromArgb(sa[i], 0, 0, 0)))
+                        {
+                            g.DrawString(time, scClockFont, shb, tx, y0 + so[i], sf);
+                            if (suffix.Length > 0) g.DrawString(suffix, scAmFont, shb, tx + tw + amGap, amY + so[i], sf);
+                            g.DrawString(date, scDateFont, shb, dx, dateY + so[i], sf);
+                        }
+                }
+                g.DrawString(time, scClockFont, tb, tx, y0, sf);
+                if (suffix.Length > 0) g.DrawString(suffix, scAmFont, db, tx + tw + amGap, amY, sf);
+                g.DrawString(date, scDateFont, db, dx, dateY, sf);
+            }
+        }
+
+        // v2.71.0: Home with nothing pinned and nothing running: the clock and a short line on how to pin a game (or how to add games when there are none).
+        void DrawHomeEmpty(Graphics g, float sc)
+        {
+            SmoothingMode oldMode = g.SmoothingMode;
+            TextRenderingHint oldHint = g.TextRenderingHint;
+            try
+            {
+                EnsureShowcaseFonts();
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                string l1 = HomeLine1 ?? "", l2 = HomeLine2 ?? "";
+                float hdrH = ClockBlockH(sc) + 36f * sc;   // v2.72.0: the time and date, then one step (no group labels here)
+                float h1 = emptyFont.GetHeight(g), h2 = bannerFont.GetHeight(g);
+                float msgH = l1.Length > 0 ? h1 + (l2.Length > 0 ? 8f * sc + h2 * 2f + 4f * sc : 0f) : 0f;
+                float hp = Backdrop.HeaderPx * sc;   // v2.72.0: centred between the header bar and the footer band
+                float minY = string.IsNullOrEmpty(Banner) ? hp + 16f * sc : 76f * sc;
+                float y0 = Math.Max(minY, hp + (Height - hp - 60f * sc - (hdrH + msgH)) / 2f);   // v2.75.0: 60 like Home
+                DrawHomeClock(g, sc, y0, 0f, Width / 2f, false);
+                float w = Math.Min(Width - 96f * sc, 760f * sc);
+                float x = (Width - w) / 2f;
+                float y = y0 + hdrH;
+                using (StringFormat sf = new StringFormat())
+                {
+                    sf.Alignment = StringAlignment.Center;
+                    sf.LineAlignment = StringAlignment.Near;
+                    if (l1.Length > 0)
+                        using (SolidBrush b1 = new SolidBrush(Theme.Text)) g.DrawString(l1, emptyFont, b1, new RectangleF(x, y, w, h1 + 4f * sc), sf);
+                    if (l2.Length > 0)
+                        using (SolidBrush b2 = new SolidBrush(Theme.Muted)) g.DrawString(l2, bannerFont, b2, new RectangleF(x, y + h1 + 8f * sc, w, h2 * 2f + 4f * sc), sf);
+                }
+            }
+            catch (Exception) { }
+            finally
+            {
+                g.TextRenderingHint = oldHint;
+                g.SmoothingMode = oldMode;
+            }
+        }
+
+        // v2.71.0: "Played 3 days ago" under a pinned game that is not running (LastPlayed is UTC ticks).
+        static string PlayedText(Game gm)
+        {
+            try
+            {
+                if (gm.LastPlayed <= 0 || gm.LastPlayed > DateTime.MaxValue.Ticks) return "Never played";
+                return "Played " + AgoText(new DateTime(gm.LastPlayed, DateTimeKind.Utc).ToLocalTime());
+            }
+            catch (Exception) { return ""; }
+        }
+
         // The title of one game at the given opacity and, for a suspended game, "Left 12 min ago" under it.
         void DrawShowcaseText(Graphics g, Game gm, float sc, float x, float w, bool alignLeft, float titleY, float stateY, float a)
         {
             // v2.69.1: the card's own badge already says Running / Suspended, so the caption only adds how long ago a suspended game was left
-            string detail = gm.RunState == 2 ? "Left " + AgoText(gm.RunSince) : "";
+            string detail = gm.RunState == 2 ? "Paused " + AgoText(gm.RunSince) : (gm.RunState == 1 ? "Running now" : PlayedText(gm));   // v2.75.0: a running game has a line too, so the layout and the capsule do not jump between cards   // v2.71.0: a pinned game that is not running says when it was played
             using (StringFormat cf = new StringFormat(StringFormat.GenericTypographic))
             {
                 cf.FormatFlags |= StringFormatFlags.NoWrap;
                 cf.Trimming = StringTrimming.EllipsisCharacter;
                 cf.Alignment = alignLeft ? StringAlignment.Near : StringAlignment.Center;
                 cf.LineAlignment = StringAlignment.Near;
-                RectangleF tr = new RectangleF(x, titleY, w, scTitleFont.GetHeight(g) + 4f * sc);
-                using (SolidBrush tb = new SolidBrush(Color.FromArgb((int)(255 * a), Theme.OnDark)))
-                    g.DrawString(gm.Name, scTitleFont, tb, tr, cf);
+                // v2.72.0: a long title shrinks (down to 74 %) before it is ended with an ellipsis, and keeps the middle line of the normal title
+                Font tfont = scTitleFont;
+                bool ownFont = false;
+                float nameW = TextW(g, gm.Name, scTitleFont);
+                if (w > 0f && nameW > w)
+                {
+                    float shrink = Math.Max(0.74f, (w - 2f * sc) / nameW);
+                    tfont = new Font(scTitleFont.FontFamily, scTitleFont.SizeInPoints * shrink, scTitleFont.Style);
+                    ownFont = true;
+                }
+                try
+                {
+                    float tHn = tfont.GetHeight(g);
+                    RectangleF tr = new RectangleF(x, titleY + (scTitleFont.GetHeight(g) - tHn) / 2f, w, tHn + 4f * sc);
+                    using (SolidBrush tb = new SolidBrush(Color.FromArgb((int)(255 * a), Theme.OnDark)))
+                        g.DrawString(gm.Name, tfont, tb, tr, cf);
+                }
+                finally { if (ownFont) tfont.Dispose(); }
 
                 if (detail.Length > 0)
-                    using (SolidBrush mb = new SolidBrush(Color.FromArgb((int)(200 * a), 214, 220, 228)))
+                    using (SolidBrush mb = new SolidBrush(Color.FromArgb((int)(225 * a), 214, 220, 228)))
                         g.DrawString(detail, scStateFont, mb, new RectangleF(x, stateY, w, scStateFont.GetHeight(g) + 4f * sc), cf);
             }
         }
 
         // The Resume button, right-aligned with the last game and centred on the title / state block: the button picture that does it (A on a pad in the chosen icon set,
         // Enter on the keyboard) and what it does. It is a picture of the action, not a second control: choosing the game (A, Enter or a click on it) is what resumes it.
+        // v2.73.0: the word for what A / Enter does on a Home card. The button on the card and the pad hint bar both use it, so they never disagree.
+        static string ShowcaseActionLabel(Game gm)
+        {
+            return gm.RunState == 2 ? "Resume" : (gm.RunState == 1 ? "Switch" : "Launch");   // v2.75.0: Switch (was Switch to game)
+        }
+
         void DrawShowcasePill(Graphics g, Game gm, float sc, float right, float midY)
         {
-            bool frozen = gm.RunState == 2;
-            string label = frozen ? "Resume" : "Switch to game";
+            string label = ShowcaseActionLabel(gm);   // v2.71.0: Home also holds pinned games that are not running (v2.73.0: the hint bar uses the same word)
             string key = string.IsNullOrEmpty(HintText) ? "Enter" : "A";
-            float h = Math.Max(40f * sc, scPillFont.GetHeight(g) + 16f * sc);
-            float kd = h - 14f * sc;
+            // v2.75.0: fitted to its text. Height = the line height + 18 px (never under 40); the button picture has the same gap to the top, the bottom and the left edge;
+            // the gap to the word and the room after it are fractions of the height, so the round right end looks like the round left end.
+            float lh = scPillFont.GetHeight(g);
+            float h = (float)Math.Round(Math.Max(40f * sc, lh + 18f * sc));
+            float inset = (float)Math.Round(h * 0.16f);
+            float kd = h - 2f * inset;
             float kw = Glyphs.KeyWidth(g, key, hintBold, kd, sc, Glyphs.Style);
             float lw = TextW(g, label, scPillFont);
-            float w = 10f * sc + kw + 10f * sc + lw + 20f * sc;
-            RectangleF r = new RectangleF(right - w, midY - h / 2f, w, h);
+            float gapT = (float)Math.Round(h * 0.26f);
+            float padR = (float)Math.Round(h * 0.42f);
+            float w = (float)Math.Round(inset + kw + gapT + lw + padR);
+            RectangleF r = new RectangleF((float)Math.Round(right - w), (float)Math.Round(midY - h / 2f), w, h);
             using (GraphicsPath p = Theme.Round(r, h / 2f))
             using (SolidBrush fb = new SolidBrush(Color.FromArgb(200, 10, 12, 16)))
             using (Pen op = new Pen(Color.FromArgb(120, Lift(Theme.Accent, 30)), 1.5f * sc))
@@ -8869,14 +9327,15 @@ namespace GameLauncher
                 g.FillPath(fb, p);
                 g.DrawPath(op, p);
             }
-            Glyphs.DrawKey(g, key, new RectangleF(r.X + 10f * sc, r.Y + (h - kd) / 2f, kw, kd), hintBold, Glyphs.Style);
+            Glyphs.DrawKey(g, key, new RectangleF(r.X + inset, r.Y + inset, kw, kd), hintBold, Glyphs.Style);
             using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
             using (SolidBrush lb = new SolidBrush(Theme.OnDark))
             {
                 sf.FormatFlags |= StringFormatFlags.NoWrap;
                 sf.Alignment = StringAlignment.Near;
                 sf.LineAlignment = StringAlignment.Center;
-                g.DrawString(label, scPillFont, lb, new RectangleF(r.X + 20f * sc + kw, r.Y, lw + 12f * sc, h), sf);
+                float optical = 0.06f * EmPx(g, scPillFont);   // the middle of the text box sits a little under the middle of the capitals
+                g.DrawString(label, scPillFont, lb, new RectangleF(r.X + inset + kw + gapT, r.Y - optical, lw + 12f * sc, h), sf);
             }
         }
 
@@ -8893,9 +9352,9 @@ namespace GameLauncher
                 float grow = tileW * GrowF() * gm.Hover;
                 r.Inflate(grow / 2f, grow * 0.75f);
                 bool frozen = gm.RunState == 2;
-                string text = frozen ? "Suspended" : "Running";
-                Color tint = frozen ? Color.FromArgb(244, 184, 64) : Theme.Accent;
-                float bs = showcaseOn ? 1.1f : 1f;   // v2.64.0: only a little bigger on the Quick Resume cards (v2.63.0 had 1.25)
+                string text = frozen ? "Paused" : "Running";
+                Color tint = frozen ? Color.FromArgb(244, 184, 64) : Color.FromArgb(84, 205, 122);   // v2.74.0: Running is green (it was the accent blue, the colour of the selection ring)
+                float bs = showcaseOn ? 1.15f : 1f;   // v2.64.0: only a little bigger on the Quick Resume cards (v2.63.0 had 1.25)
                 float off = (showcaseOn ? 12f : 8f) * sc;
                 float h = 24 * sc * bs;
                 bool wide = r.Width >= 130 * sc;
@@ -8903,7 +9362,7 @@ namespace GameLauncher
                 Font tf = BadgeFont(showcaseOn ? 9f * Theme.TextScale : 8.5f);
                 using (StringFormat cf = new StringFormat())
                 using (StringFormat lf = new StringFormat())
-                using (SolidBrush bb = new SolidBrush(Color.FromArgb(205, 8, 10, 14)))
+                using (SolidBrush bb = new SolidBrush(Color.FromArgb(225, 8, 10, 14)))
                 using (SolidBrush tint2 = new SolidBrush(tint))
                 using (SolidBrush white = new SolidBrush(Theme.OnDark))
                 {
@@ -8917,7 +9376,13 @@ namespace GameLauncher
                     RectangleF pill = new RectangleF(r.X + off, r.Y + off, w, h);
                     using (GraphicsPath pp = Theme.Round(pill, h / 2f)) g.FillPath(bb, pp);
                     RectangleF dot = new RectangleF(pill.X, pill.Y, h, h);
-                    if (frozen) g.DrawString("\uE769", starFont, tint2, dot, cf);   // pause
+                    if (frozen)   // v2.74.0: two drawn bars (the font glyph looked like two empty boxes)
+                    {
+                        float bw = h * 0.13f, bh = h * 0.40f, bg = h * 0.12f;
+                        float bx = dot.X + h / 2f - bw - bg / 2f, by = dot.Y + (h - bh) / 2f;
+                        g.FillRectangle(tint2, bx, by, bw, bh);
+                        g.FillRectangle(tint2, bx + bw + bg, by, bw, bh);
+                    }
                     else g.FillEllipse(tint2, dot.X + h * 0.32f, dot.Y + h * 0.32f, h * 0.36f, h * 0.36f);
                     if (wide) g.DrawString(text, tf, white, new RectangleF(pill.X + h - 2 * sc, pill.Y, tw + 2 * sc, h), lf);
                 }
@@ -9251,8 +9716,16 @@ namespace GameLauncher
             float h = 40 * sc, y = Height - h - 20 * sc;
             float left = FooterRect(2, sc).Right + 28 * sc;      // keep clear of the Exit / Settings buttons
             float availW = Width - 36 * sc - left;
+            string shortText = HintShort;
+            if (listMode && showcaseOn && FocusIndex >= 0 && FocusIndex < Items.Count)
+            {
+                // v2.73.0: on Home the A hint says what the button on the selected card says (Resume / Switch / Launch) instead of "Select"
+                string act = "A  " + ShowcaseActionLabel(Items[FocusIndex]);
+                text = text.Replace("A  Select", act);
+                if (!string.IsNullOrEmpty(shortText)) shortText = shortText.Replace("A  Select", act);
+            }
             HintInfo hi = GetHint(g, text, sc);
-            if (hi.Total > availW && listMode && !string.IsNullOrEmpty(HintShort)) hi = GetHint(g, HintShort, sc);
+            if (hi.Total > availW && listMode && !string.IsNullOrEmpty(shortText)) hi = GetHint(g, shortText, sc);
             if (hi.Keys.Length == 0 || hi.Total > availW) return;
             float w = hi.Total;
             RectangleF r = new RectangleF(Width - 36 * sc - w, y, w, h);
@@ -9403,9 +9876,23 @@ namespace GameLauncher
             EnsureImages();
         }
 
+        // v2.72.0: Home with more than five cards: the row glides sideways by as little as it takes to bring the selected card whole into the five-card window.
+        void HomeShiftInto(int index)
+        {
+            if (!showcaseOn || !homeOverflow) { homeShiftTarget = 0f; return; }
+            float cl = index * (float)(tileW + gap), cr = cl + tileW;
+            float t = homeShiftTarget;
+            if (cl - t < 0f) t = cl;
+            else if (cr - t > homeViewW) t = cr - homeViewW;
+            if (t > homeMaxShift) t = homeMaxShift;
+            if (t < 0f) t = 0f;
+            if (Math.Abs(t - homeShiftTarget) > 0.5f) { homeShiftTarget = t; StartAnim(); }
+        }
+
         void ScrollIntoView(int index)
         {
             ComputeLayout();
+            HomeShiftInto(index);
             if (Compact)
             {
                 // scroll only as far as needed to bring the row fully into the clear part of the view
@@ -11523,6 +12010,20 @@ namespace GameLauncher
             try { using (Process p = Process.GetProcessById(pid)) return p.StartTime.ToUniversalTime().Ticks; }
             catch (ArgumentException) { gone = true; return 0; }
             catch (Exception) { return 0; }
+        }
+
+        // v2.72.0: true when none of the processes exists any more (a game that closed or crashed between the key press and the freeze).
+        public static bool AllGone(IEnumerable<int> pids)
+        {
+            bool any = false;
+            foreach (int pid in pids)
+            {
+                any = true;
+                bool gone;
+                StartOf(pid, out gone);
+                if (!gone) return false;
+            }
+            return any;
         }
 
         // The id together with its start time; null when the process is gone or Windows won't tell (then it can't be frozen either).
@@ -14156,7 +14657,7 @@ namespace GameLauncher
             content.Controls.Add(key);
             key.Box.GotFocus += delegate
             {
-                if (OskForm.TouchLast && Environment.TickCount - OskForm.LastClosed > 600) BeginInvoke(new MethodInvoker(EditKey));
+                if (OskForm.CanAutoOpen) BeginInvoke(new MethodInvoker(delegate { if (OskForm.CanAutoOpen) EditKey(); }));
             };
             content.Controls.Add(btnShow);
             content.Controls.Add(btnTest);
@@ -15915,7 +16416,7 @@ namespace GameLauncher
             btnTest.Click += delegate { TestKey(); };
             key.Box.GotFocus += delegate
             {
-                if (OskForm.TouchLast && Environment.TickCount - OskForm.LastClosed > 600) BeginInvoke(new MethodInvoker(EditKey));
+                if (OskForm.CanAutoOpen) BeginInvoke(new MethodInvoker(delegate { if (OskForm.CanAutoOpen) EditKey(); }));
             };
             btnPick.Click += delegate { PickBackground(); };
             btnClear.Click += delegate { bgPick = ""; BgChanged = true; UpdatePicture(); };
@@ -16616,6 +17117,15 @@ namespace GameLauncher
         public static int PadStamp;
         public static int LastClosed;
         public static bool PreferOsk { get { return PadLast || TouchLast; } }
+        static int openCount;
+        // v2.70.0: may a touch on a text box open the keyboard right now? Not while one is open, and not just after one closed (the focus
+        // comes back to the box while the keyboard form is still closing, which used to open it a second time after OK).
+        public static bool CanAutoOpen { get { return TouchLast && openCount == 0 && unchecked(Environment.TickCount - LastClosed) > 600; } }
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            LastClosed = Environment.TickCount;
+            base.OnFormClosing(e);
+        }
 
         class Key { public string Label; public string Val; public int Kind; public float Span; public float X; }
         // Kind: 0 character, 1 shift, 2 symbols/letters page, 3 delete, 4 space, 5 paste, 6 clear, 7 OK
@@ -16743,7 +17253,9 @@ namespace GameLauncher
                 using (OskForm f = new OskForm(title, hint, initial, numeric))
                 {
                     DialogResult dr;
-                    using (Scrim.Over(owner)) { dr = f.ShowDialog(owner); }
+                    openCount++;
+                    try { using (Scrim.Over(owner)) { dr = f.ShowDialog(owner); } }
+                    finally { openCount--; }
                     return dr == DialogResult.OK ? f.Result : null;
                 }
             }
@@ -17436,7 +17948,7 @@ namespace GameLauncher
             grid.TileWidthDp = cfg.TileWidth;
             padCursor.Enabled = cfg.HideCursor;
             padCursor.Install();
-            category = CategoryTabs.Valid(cfg.Category) ? cfg.Category : "All";
+            category = cfg.OpenOnHome ? CategoryTabs.PlayingKey : (CategoryTabs.Valid(cfg.Category) ? cfg.Category : "All");   // v2.71.0: the launcher opens on Home (OpenOnHome=0: on the tab used last)
             btnSort.Glyph = "\uE8CB";
             btnRefresh.Glyph = "\uE72C";
             btnAdd.Glyph = "\uE710";
@@ -17464,7 +17976,7 @@ namespace GameLauncher
             search.Box.GotFocus += delegate
             {
                 // tapping the search box with a finger opens the on-screen keyboard
-                if (OskForm.TouchLast && Environment.TickCount - OskForm.LastClosed > 600) BeginInvoke(new MethodInvoker(EditSearch));
+                if (OskForm.CanAutoOpen) BeginInvoke(new MethodInvoker(delegate { if (OskForm.CanAutoOpen) EditSearch(); }));
             };
             pad.Enabled = cfg.Gamepad;
             pad.Gate = delegate { Form af = Form.ActiveForm; return (af == this && WindowState != FormWindowState.Minimized) || af is IPadDialog || exitCard != null || powerCard != null; };
@@ -17514,7 +18026,7 @@ namespace GameLauncher
                 if (minute == lastClockMinute) return;
                 lastClockMinute = minute;
                 if (WindowState != FormWindowState.Minimized && Visible) Invalidate(HeaderRect());
-                if (grid != null && grid.ShowcaseOn && WindowState != FormWindowState.Minimized && Visible) grid.Invalidate();   // v2.63.0: "Suspended 12 min ago" moves on (v2.62.0 said it did, but nothing redrew it)
+                if (grid != null && (grid.ShowcaseOn || grid.Showcase) && WindowState != FormWindowState.Minimized && Visible) grid.Invalidate();   // v2.71.0: also the big Home clock; v2.63.0: "Suspended 12 min ago" moves on (v2.62.0 said it did, but nothing redrew it)
             };
             clockTimer.Start();
             watchTimer.Interval = 2000;
@@ -17775,6 +18287,7 @@ namespace GameLauncher
             g.LogoPath = Path.Combine(Paths.Logos, NameUtil.SafeFile(g.FileName) + ".png");
             g.LastPlayed = lib.GetLong(g.FileName, "last", 0);
             g.Favorite = lib.GetLong(g.FileName, "fav", 0) == 1;
+            g.Pin = lib.GetLong(g.FileName, "pin", 0);
             g.State = File.Exists(g.CachePath) ? ArtState.Ready : ArtState.Pending;
             g.LogoState = File.Exists(g.LogoPath) ? ArtState.Ready : ArtState.Pending;
             g.NameKey = NameUtil.Norm(g.Name);
@@ -17911,14 +18424,14 @@ namespace GameLauncher
             List<string> keys = new List<string>();
             int playing = 0;   // v2.61.0: games running or suspended right now get their own first tab, so they are never lost in a long list
             foreach (Game pg in all) if (pg.RunState != 0) playing++;
-            if (playing > 0) keys.Add(CategoryTabs.PlayingKey);
+            keys.Add(CategoryTabs.PlayingKey);   // v2.71.0: Home is always the first tab (the clock, the pinned games; running games join them)
             if (present.Count >= 2)
             {
                 keys.Add("All");
                 foreach (string k in CategoryTabs.Order)
                     if (present.Contains(k)) keys.Add(k);
             }
-            else if (playing > 0) keys.Add("All");   // one launcher only: its own tab would repeat All
+            else keys.Add("All");   // one launcher only: its own tab would repeat All (v2.71.0: Home needs All beside it, also while nothing runs)
             string want = (category == CategoryTabs.PlayingKey && keys.Contains(CategoryTabs.PlayingKey)) ? CategoryTabs.PlayingKey : cfg.Category;
             category = (keys.Count > 0 && keys.Contains(want)) ? want : "All";
             bool hadTabs = tabs.Visible;
@@ -17968,18 +18481,19 @@ namespace GameLauncher
         void ApplyFilterSort()
         {
             IEnumerable<Game> q = all;
-            bool playingTab = category == CategoryTabs.PlayingKey;   // v2.61.0
+            bool onHome = category == CategoryTabs.PlayingKey;   // v2.61.0 (v2.71.0: this tab is Home)
+            bool playingTab = onHome && filter.Length == 0;      // v2.71.0: Home's own list; a search typed on Home looks through every game instead
             if (playingTab)
-                q = q.Where(x => x.RunState != 0);
-            else if (category != "All")
+                q = q.Where(x => x.Pin > 0 || x.RunState != 0);   // v2.71.0: the pinned games and whatever is running or suspended
+            else if (!onHome && category != "All")
                 q = q.Where(x => x.Source == category);
             if (filter.Length > 0)
             {
                 string fkey = NameUtil.Norm(filter);   // "counter strike" also finds "Counter-Strike 2"
                 q = q.Where(x => x.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 || (fkey.Length > 0 && x.NameKey != null && x.NameKey.Contains(fkey)));
             }
-            if (playingTab)   // v2.65.0: in the order the games joined (a card never changes place when a game is suspended or resumed); the favorites-only view never hides a game that is running
-                q = q.OrderBy(x => x.PlaySeq).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            if (playingTab)   // v2.65.0: a card never changes place when a game is suspended or resumed; v2.71.0: the pinned games first, in the order they were pinned, then the running ones that are not pinned in the order they joined
+                q = q.OrderBy(x => x.Pin > 0 ? 0 : 1).ThenBy(x => x.Pin).ThenBy(x => x.PlaySeq).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
             else if (cfg.Sort == "Favorites")
                 q = q.Where(x => x.Favorite).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
             else if (cfg.Sort == "Recent")
@@ -17993,7 +18507,9 @@ namespace GameLauncher
                 foreach (Game g in all)
                     if (!vis.Contains(g)) g.DropBmp();
 
-            grid.Showcase = playingTab;   // v2.62.0: centred, larger games with a caption
+            grid.Showcase = playingTab;   // v2.62.0: centred, larger games with a caption (v2.71.0: and the big time and date)
+            grid.HomeLine1 = all.Count == 0 ? "No games yet" : "Pin your favorite games here";   // v2.71.0: what an empty Home says
+            grid.HomeLine2 = all.Count == 0 ? "Press + to add games from Steam, or drop shortcuts into the Shortcuts folder." : "Open a game's menu in All and choose Pin to Home. Up to " + AppInfo.HomePins.ToString(CultureInfo.InvariantCulture) + " games.";
             grid.EmptyIsFilter = filter.Length > 0 && all.Count > 0;
             grid.EmptyIsFavorites = cfg.Sort == "Favorites" && !playingTab && filter.Length == 0 && all.Count > 0;
             grid.SetItems(list);
@@ -18351,7 +18867,7 @@ namespace GameLauncher
             if (suspendGuardUntil != 0 && string.Equals(g.FileName, suspendGuardFile, StringComparison.OrdinalIgnoreCase) && unchecked(suspendGuardUntil - Environment.TickCount) > 0)
             {
                 Log.Write("Ignored a launch of " + g.FileName + ": it was suspended a moment ago (a double press)");   // v2.48.0
-                grid.ShowToast("Just suspended: press again to resume");   // v2.51.1
+                grid.ShowToast("Just paused: press again to resume");   // v2.51.1
                 return;
             }
             if (!RepairMovedTarget(g)) return;   // v2.56.0
@@ -18453,7 +18969,7 @@ namespace GameLauncher
             {
                 HideLaunchCard();
                 GameFreeze.Restore(new List<int>(watchTracked));
-                grid.ShowToast("Couldn't suspend " + (string.IsNullOrEmpty(watchName) ? "the game" : watchName) + ": it may be running as administrator. " + g.Name + " was not started");
+                grid.ShowToast("Couldn't pause " + (string.IsNullOrEmpty(watchName) ? "the game" : watchName) + ": it may be running as administrator. " + g.Name + " was not started");
                 Log.Write("Launch stopped: the game being played could not be suspended");
                 return;
             }
@@ -19395,7 +19911,7 @@ namespace GameLauncher
                 Stopwatch swScrim = Stopwatch.StartNew();
                 using (Scrim.Over(this)) { Log.Debug("Settings: dim layer ready in " + swScrim.ElapsedMilliseconds + " ms"); dr = f.ShowDialog(this); }
                 Sfx.Enabled = cfg.Sounds;
-                if (f.ExitRequested) { Log.Write("Exit requested from Settings"); Close(); return; }
+                if (f.ExitRequested) { Log.Write("Exit requested from Settings"); CloseApp(); return; }
                 if (dr == DialogResult.OK)
                 {
                     cfg.Save();
@@ -19512,7 +20028,7 @@ namespace GameLauncher
             {
                 AddEntry(list, "\uE768", "Switch to game", delegate { LaunchGame(g); });
                 bool bgMenu = IsActiveGame(g) ? ActiveIsBackground() : (pkMenu != null && pkMenu.Background);
-                if (!bgMenu) AddEntry(list, "\uE769", "Suspend game", delegate { SuspendFromMenu(g); });   // v2.45.0: not for an app that has to keep running
+                if (!bgMenu) AddEntry(list, "\uE769", "Pause game", delegate { SuspendFromMenu(g); });   // v2.45.0: not for an app that has to keep running
                 AddEntry(list, "\uE711", "Close game\u2026", delegate { CloseGameFromMenu(g); });
             }
             else if (pkMenu != null)
@@ -19522,6 +20038,7 @@ namespace GameLauncher
             }
             else AddEntry(list, "\uE768", "Launch", delegate { LaunchGame(g); });
             AddEntry(list, g.Favorite ? "\uE735" : "\uE734", g.Favorite ? "Remove from favorites" : "Add to favorites", delegate { ToggleFavorite(g); });
+            AddEntry(list, g.Pin > 0 ? "\uE77A" : "\uE718", g.Pin > 0 ? "Unpin from Home" : "Pin to Home", delegate { TogglePin(g); });   // v2.71.0
             list.Add(null);
             AddEntry(list, "\uE91B", "Change artwork\u2026", delegate { ChooseArt(g, false); });
             AddEntry(list, "\uE712", "More artwork options\u2026", delegate { ShowArtworkMenu(g); });
@@ -19608,6 +20125,7 @@ namespace GameLauncher
                 // a .exe / .bat / .cmd / .appref-ms in the Shortcuts folder is the real thing, not a shortcut to it: never delete it, only hide it
                 if (!ConfirmForm.Ask(this, "Remove game", "Remove \"" + g.Name + "\" from the list?",
                     "This file is a program, not a shortcut, so it stays in the Shortcuts folder. It is only hidden from the list.", "Yes, remove")) { Log.Write("Remove cancelled: " + g.FileName); return; }
+                lib.Set(g.FileName, "pin", null);   // v2.71.0: a hidden game gives its place on Home back
                 lib.Set(g.FileName, "hidden", (long)1);
                 RequestSave();
                 Log.Write("Hidden from the list (file kept): " + g.FileName);
@@ -19641,6 +20159,81 @@ namespace GameLauncher
         string loggedLayout;   // last layout written to the log
 
         const int WM_SIZE = 0x0005, WM_SYSCOMMAND = 0x0112, SC_MINIMIZE = 0xF020, SC_RESTORE = 0xF120;
+        const int WM_CLOSEREQ = 0x0010, SC_CLOSE = 0xF060;   // v2.76.0
+        IntPtr closeReqFg;       // v2.76.1: the window that had the focus when the close request arrived
+        string closeReqKind;     // v2.76.1: WM_SYSCOMMAND or WM_CLOSE (for the log)
+        int cardEndTick;         // v2.76.1: when the taskbar Exit card last closed (a second click of the same close is ignored for a moment)
+        bool suppressHomeJump;   // v2.76.1: bringing the launcher forward for the taskbar card is not "coming back from another program"
+        bool closeApproved;   // v2.76.0: the launcher itself asked to close (Exit card, Ctrl+Q, Settings): WndProc lets that WM_CLOSE through
+
+        // v2.76.0: the one way for the launcher's own code to close the main window. A close request from outside (taskbar, Alt+F4, the window's X) is held in WndProc.
+        void CloseApp()
+        {
+            closeApproved = true;
+            try { Close(); }
+            finally { if (!IsDisposed) closeApproved = false; }   // the close was cancelled (running games, a veto): the next outside request is held again
+        }
+
+        // v2.76.0: someone asked the window to close from outside: the Exit card opens in place of the close.
+        // v2.76.1: and a cancel puts everything back: minimized stays minimized, a game that was in front gets the focus back, the tab and the selection do not move.
+        void ExitFromTaskbar()
+        {
+            if (IsDisposed || !Visible) return;
+            if (cardEndTick != 0 && unchecked(Environment.TickCount - cardEndTick) < 600) { Log.Debug("Close request from outside: ignored, the card was only just closed"); return; }
+            if (launching || cardPending || exitOpen || exitFlowBusy || exitingAll || minimizing) { Log.Write("Close request from outside ignored: the launcher is busy"); return; }
+            try
+            {
+                Form other = OpenLauncherDialog();
+                if (other != null) { other.Activate(); Log.Write("Close request from outside ignored: a launcher window is open"); return; }
+            }
+            catch (Exception) { }
+            if (powerOpen)
+            {
+                try { if (powerCard != null && !powerCard.IsDisposed) powerCard.Activate(); } catch (Exception) { }
+                return;
+            }
+            // what it was like before: minimized? was a game of ours in front (the taskbar thumbnail's X leaves the focus where it was)? was the launcher itself in front?
+            bool wasMin = WindowState == FormWindowState.Minimized;
+            int fgPid = 0;
+            try { if (closeReqFg != IntPtr.Zero) fgPid = GameFreeze.WindowPid(closeReqFg); }
+            catch (Exception) { }
+            bool launcherFront = fgPid != 0 && fgPid == selfPid;
+            bool gameFront = !launcherFront && fgPid != 0 && ActiveNow() && watchTracked.Contains(fgPid);
+            string gname = string.IsNullOrEmpty(watchName) ? "the game" : watchName;
+            Log.Write("Close request from outside (" + (closeReqKind ?? "?") + "): the Exit card is shown instead" + (wasMin ? " (the launcher was minimized)" : (gameFront ? " (a game was in front)" : (launcherFront ? " (the launcher was in front)" : ""))));
+            PowerChoice went = PowerChoice.None;
+            suppressHomeJump = true;
+            try
+            {
+                if (wasMin) WindowState = (restoreMax && !fullscreen) ? FormWindowState.Maximized : FormWindowState.Normal;
+                Native.ForceForeground(Handle);
+                Activate();
+                went = ShowPowerCard();
+            }
+            catch (Exception ex) { Log.Write("Close request from outside: " + ex.Message); }
+            finally { suppressHomeJump = false; cardEndTick = Environment.TickCount | 1; }
+            if (IsDisposed) return;
+            if (went != PowerChoice.None) { Log.Write("Close request from outside: " + went + " chosen on the card"); return; }
+            if (launching || cardPending || exitOpen || exitFlowBusy || exitingAll) return;
+            try
+            {
+                if (gameFront && ActiveNow())
+                {
+                    List<int> ids = new List<int>(watchTracked);
+                    Log.Write("Close request from outside: cancelled, back to " + gname);
+                    GameFreeze.Restore(ids);
+                    if (wasMin || cfg.AfterLaunch == "Minimize") Handoff(ids, ++secureGen, 0);   // the launcher goes back to the taskbar without waking Explorer
+                    else SecureGameFocus(ids, GameFreeze.FindWindow(ids), ++secureGen, 0, 0);
+                }
+                else if (wasMin)
+                {
+                    Log.Write("Close request from outside: cancelled, the launcher goes back to the taskbar");
+                    MinimizeLauncher();
+                }
+                else Log.Write("Close request from outside: cancelled, the launcher stays where it was");
+            }
+            catch (Exception ex) { Log.Write("Close request from outside: could not put the focus back: " + ex.Message); }
+        }
 
         // v2.28.3: with Fade menus on, minimizing (footer button, title-bar button, a click on the taskbar icon of the active launcher) fades out
         // and restoring (a click on the taskbar icon, Alt+Tab) fades in. Switch off = Windows' own behaviour, nothing intercepted.
@@ -19663,6 +20256,18 @@ namespace GameLauncher
 
         protected override void WndProc(ref Message m)
         {
+            if (!closeApproved && !exitCleared && !keepGamesOnClose && !IsDisposed && IsHandleCreated && Visible
+                && (m.Msg == WM_CLOSEREQ || (m.Msg == WM_SYSCOMMAND && (m.WParam.ToInt64() & 0xFFF0) == SC_CLOSE)))
+            {
+                try
+                {
+                    closeReqFg = KeyProbe.Foreground();   // v2.76.1: who had the focus, to put the focus back after a cancel
+                    closeReqKind = m.Msg == WM_CLOSEREQ ? "WM_CLOSE" : "WM_SYSCOMMAND";
+                    BeginInvoke(new MethodInvoker(ExitFromTaskbar));
+                    return;   // v2.76.0: held; the Exit card opens
+                }
+                catch (Exception) { }
+            }
             if (m.Msg == WM_SYSCOMMAND && RevealForm.FadeEnabled && !IsDisposed)
             {
                 int cmd = (int)(m.WParam.ToInt64() & 0xFFF0);
@@ -19703,6 +20308,41 @@ namespace GameLauncher
             if (cfg.Sort == "Favorites") ApplyFilterSort();
             else grid.Invalidate();
             grid.ShowToast(g.Favorite ? "Added to favorites" : "Removed from favorites");
+        }
+
+        // v2.71.0: pins a game to Home (up to AppInfo.HomePins) or takes it off again. The order of pinning is the order of the cards.
+        void TogglePin(Game g)
+        {
+            try
+            {
+                if (g.Pin > 0)
+                {
+                    g.Pin = 0;
+                    lib.Set(g.FileName, "pin", null);
+                    Log.Write("Unpinned from Home: " + g.FileName);
+                    grid.ShowToast("Removed from Home");
+                }
+                else
+                {
+                    int count = 0;
+                    long top = 0;
+                    foreach (Game x in all)
+                        if (x.Pin > 0 && !x.Removed) { count++; if (x.Pin > top) top = x.Pin; }
+                    if (count >= AppInfo.HomePins)
+                    {
+                        grid.ShowToast("Home holds " + AppInfo.HomePins.ToString(CultureInfo.InvariantCulture) + " games. Unpin one first.");
+                        return;
+                    }
+                    g.Pin = top + 1;
+                    lib.Set(g.FileName, "pin", (object)g.Pin);
+                    Log.Write("Pinned to Home: " + g.FileName);
+                    grid.ShowToast("Pinned to Home");
+                }
+                RequestSave();
+                if (category == CategoryTabs.PlayingKey) ApplyFilterSort();   // Home's list changed
+                else grid.Invalidate();
+            }
+            catch (Exception ex) { Log.Write("Pin: " + ex.Message); }
         }
 
         // Shared by the capsule and the logo pickers: the picker, the index in library.json ("art" / "logo") and the job that applies it.
@@ -19886,7 +20526,7 @@ namespace GameLauncher
             int shown = 0, favCount = 0;
             bool onPlaying = category == CategoryTabs.PlayingKey;   // v2.61.0
             foreach (Game cg in all)
-                if (onPlaying ? cg.RunState != 0 : (category == "All" || cg.Source == category)) { shown++; if (cg.Favorite) favCount++; }
+                if (onPlaying ? (cg.Pin > 0 || cg.RunState != 0) : (category == "All" || cg.Source == category)) { shown++; if (cg.Favorite) favCount++; }
             string count = (cfg.Sort == "Favorites" && !onPlaying)
                 ? favCount.ToString(CultureInfo.InvariantCulture) + (favCount == 1 ? " favorite" : " favorites")
                 : shown.ToString(CultureInfo.InvariantCulture) + (shown == 1 ? " game" : " games");
@@ -19906,13 +20546,19 @@ namespace GameLauncher
                 rf.FormatFlags = StringFormatFlags.NoWrap;
                 int cw = ClockWidth(sc);
                 RectangleF cr = new RectangleF(ClientSize.Width - 28 * sc - cw, 0, cw, hh);
-                using (SolidBrush cb = new SolidBrush(Theme.Muted))
-                    g.DrawString(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont, cb, cr, rf);
+                bool homeClock = onPlaying && grid.HomeOn;   // v2.71.0: Home shows the big time itself, so the small one is left out (the battery moves to the corner)
+                if (!homeClock)
+                    using (SolidBrush cb = new SolidBrush(Theme.Muted))
+                        g.DrawString(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont, cb, cr, rf);
                 if (battPct == -2) RefreshBattery();
                 if (battPct >= 0)   // v2.32.0: just left of the clock text
                 {
-                    int tw = TextRenderer.MeasureText(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont).Width;
-                    DrawBattery(g, sc, hh, cr.Right - tw - 10 * sc);
+                    if (homeClock) DrawBattery(g, sc, hh, cr.Right);
+                    else
+                    {
+                        int tw = TextRenderer.MeasureText(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont).Width;
+                        DrawBattery(g, sc, hh, cr.Right - tw - 10 * sc);
+                    }
                 }
             }
         }
@@ -19923,10 +20569,50 @@ namespace GameLauncher
             Native.StyleWindow(this);
         }
 
+        bool awayFromLauncher;   // v2.70.0: the focus went to another program (a game, Steam, the desktop), not to one of the launcher's own windows
+
         protected override void OnDeactivate(EventArgs e)
         {
             padCursor.Show();   // never leave the pointer hidden when another window (a game) takes over
             base.OnDeactivate(e);
+            try
+            {
+                // judged a moment later, when the focus has settled: if none of our own windows has it, another program does
+                RunAfter(250, delegate { if (Form.ActiveForm == null) awayFromLauncher = true; });
+            }
+            catch (Exception) { }
+        }
+
+        // v2.70.0: coming back to the launcher from another program while a game is running or suspended opens the Home tab (the same jump the
+        // exit shortcut already makes), so the game is one press away. Closing a menu, a card, Settings or the keyboard is not "coming back".
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            if (suppressHomeJump) { awayFromLauncher = false; return; }   // v2.76.1: brought forward for the taskbar Exit card: not a return from another program, so the tab and the selection stay
+            if (!awayFromLauncher) return;
+            awayFromLauncher = false;
+            GoHomeIfPlaying();
+        }
+
+        void GoHomeIfPlaying()
+        {
+            try
+            {
+                if (IsDisposed || exitingAll || !Visible || WindowState == FormWindowState.Minimized) return;
+                Game target = GameOfWatch();
+                if (target != null && (target.RunState == 0 || target.Removed)) target = null;
+                if (target == null)
+                {
+                    foreach (Game g in all)
+                        if (g.RunState != 0 && !g.Removed && (target == null || g.PlaySeq < target.PlaySeq)) target = g;
+                }
+                if (target == null) return;   // nothing is running: the launcher stays where it was
+                playingJump = target;
+                playingJumpTick = Environment.TickCount;
+                playingJumpTouched = false;
+                SyncPlayingTab();   // makes the jump now when it can; otherwise the regular check tries again for a few seconds
+            }
+            catch (Exception ex) { Log.Write("Home on return: " + ex.Message); }
         }
 
         void ToggleFullscreen()
@@ -20403,7 +21089,7 @@ namespace GameLauncher
             string name = string.IsNullOrEmpty(watchName) ? "The game" : watchName;
             if (!ActiveNow()) { ThawHeld(); DropCardDim(); return; }
             freezeBusy = true;
-            ShowProgress("Suspending", name);
+            ShowProgress("Pausing", name);
             RunAfter(150, delegate
             {
                 FinishSuspend(name, true);
@@ -20697,7 +21383,7 @@ namespace GameLauncher
         {
             if (IsDisposed || pk == null) return;
             Game g = GameOfParked(pk);
-            if (g == null) { grid.ShowToast(pk.Name + " is suspended. Choose it here to resume"); return; }
+            if (g == null) { grid.ShowToast(pk.Name + " is paused. Choose it here to resume"); return; }
             RunAfter(150, delegate
             {
                 if (IsDisposed || launching || exitOpen || cardPending || powerOpen || exitFlowBusy) return;
@@ -21354,7 +22040,7 @@ namespace GameLauncher
                         ApplyFilterSort();
                         if (category == CategoryTabs.PlayingKey)
                         {
-                            if (keep != null && keep.RunState != 0) grid.FocusGame(keep);   // the list changed under the selection: stay on the same game
+                            if (keep != null) grid.FocusGame(keep);   // the list changed under the selection: stay on the same game (v2.71.0: a pinned game that is not running stays too)
                         }
                         else
                         {
@@ -21598,7 +22284,7 @@ namespace GameLauncher
                     if (!MakeRoomFor(g, true)) return true;
                     int park = pendingPark;
                     pendingPark = 0;
-                    if (!ParkActiveNow(park == 1)) { grid.ShowToast("Couldn't suspend the current game"); return true; }
+                    if (!ParkActiveNow(park == 1)) { grid.ShowToast("Couldn't pause the current game"); return true; }
                 }
                 else if (RunningRealGames(g.FileName, true).Count > 0 && !MakeRoomFor(g, true)) return true;   // v2.54.1: games left running in the background are asked about too
                 SuspendOthers(g);
@@ -21905,8 +22591,16 @@ namespace GameLauncher
             {
                 if (roots.Count == 0)
                 {
-                    Log.Write("Suspend: Windows would not tell about " + name + "'s processes (administrator?)");
-                    Log.Check("WARN", "Suspend", name + ": its processes can't be read (running as administrator?)");
+                    if (GameFreeze.AllGone(ids))   // v2.72.0: say what happened: the game was already gone (closed or crashed), not an administrator problem
+                    {
+                        Log.Write("Suspend: " + name + " had already closed (or crashed) when it was to be paused, so there was nothing to freeze");
+                        Log.Check("INFO", "Suspend", name + ": the game had already closed, nothing to freeze");
+                    }
+                    else
+                    {
+                        Log.Write("Suspend: Windows would not tell about " + name + "'s processes (administrator?)");
+                        Log.Check("WARN", "Suspend", name + ": its processes can't be read (running as administrator?)");
+                    }
                     return false;
                 }
                 Dictionary<int, string> names = new Dictionary<int, string>();
@@ -21949,7 +22643,7 @@ namespace GameLauncher
             try
             {
                 GameFreeze.Minimize(new List<int>(watchTracked));
-                if (showLauncher) BringLauncherBack("Suspending " + name + "\u2026");
+                if (showLauncher) BringLauncherBack("Pausing " + name + "\u2026");
                 RunAfter(450, delegate { FinishSuspend(name); });
             }
             catch (Exception ex)
@@ -21970,7 +22664,7 @@ namespace GameLauncher
             string suspendedFile = watchFile;   // v2.48.0
             if (ParkActiveNow(true))
             {
-                grid.ShowToast(name + " suspended");
+                grid.ShowToast(name + " paused");
                 suspendGuardFile = suspendedFile;
                 suspendGuardUntil = unchecked(Environment.TickCount + 250) | 1;
             }
@@ -21982,7 +22676,7 @@ namespace GameLauncher
             else
             {
                 GameFreeze.Restore(new List<int>(watchTracked));
-                grid.ShowToast("Couldn't suspend " + name + ": it may be running as administrator. It is still running");
+                grid.ShowToast("Couldn't pause " + name + ": it may be running as administrator. It is still running");
             }
         }
 
@@ -22005,7 +22699,7 @@ namespace GameLauncher
                 {
                     GameFreeze.Resume(frozen);
                     Log.Check("WARN", "Suspend", pk.Name + ": " + refused.ToString(CultureInfo.InvariantCulture) + " of its processes refused; it was left running");
-                    grid.ShowToast("Couldn't suspend " + pk.Name + ": it may be running as administrator. It is still running");
+                    grid.ShowToast("Couldn't pause " + pk.Name + ": it may be running as administrator. It is still running");
                     return;
                 }
                 pk.Procs = frozen;
@@ -22014,7 +22708,7 @@ namespace GameLauncher
                 SaveFrozen();
                 RefreshRunState();
                 Log.Check("PASS", "Suspend", pk.Name + ": froze " + frozen.Count.ToString(CultureInfo.InvariantCulture) + " process(es)");
-                grid.ShowToast(pk.Name + " suspended");
+                grid.ShowToast(pk.Name + " paused");
             });
         }
 
@@ -22066,7 +22760,7 @@ namespace GameLauncher
             if (!ActiveNow() || IsActiveGame(g) || ActiveIsBackground() || IsBackgroundApp(g.Name, g.FileName, new List<int>())) return "Resume game";
             string cur = string.IsNullOrEmpty(watchName) ? "current game" : watchName;
             if (cur.Length > 18) cur = cur.Substring(0, 17) + "\u2026";
-            return "Suspend " + cur + " and resume\u2026";
+            return "Pause " + cur + " and resume\u2026";
         }
 
         bool FinishResume(Game g, ParkedGame pk)
@@ -22255,7 +22949,7 @@ namespace GameLauncher
             int choice = 1;   // 0 = suspend, 1 = cancel (v2.49.10: one game at a time)
             try
             {
-                string[] labels = { "Suspend " + who + " first", "Cancel" };
+                string[] labels = { "Pause " + who + " first", "Cancel" };
                 string[] descs =
                 {
                     running.Count == 1 ? "Freezes it so " + next + " can start. Resume it from its tile." : string.Join(", ", running.ToArray()),
@@ -22382,7 +23076,7 @@ namespace GameLauncher
                         if (!ParkActiveNow(park == 1))
                         {
                             GameFreeze.Restore(new List<int>(watchTracked));
-                            grid.ShowToast("Couldn't suspend " + (string.IsNullOrEmpty(watchName) ? "the game" : watchName) + ": it may be running as administrator. " + g.Name + " was not switched to");
+                            grid.ShowToast("Couldn't pause " + (string.IsNullOrEmpty(watchName) ? "the game" : watchName) + ": it may be running as administrator. " + g.Name + " was not switched to");
                             Log.Write("Switch stopped: the game being played could not be suspended");
                             return true;
                         }
@@ -22745,9 +23439,9 @@ namespace GameLauncher
         bool powerOpen;
         PowerCardForm powerCard;
 
-        void ShowPowerCard()
+        PowerChoice ShowPowerCard()   // v2.76.1: returns what went ahead (None = cancelled, or the restart / shut down was not confirmed)
         {
-            if (powerOpen || IsDisposed) return;
+            if (powerOpen || IsDisposed) return PowerChoice.None;
             powerOpen = true;
             PowerChoice pick = PowerChoice.None;
             try
@@ -22762,14 +23456,16 @@ namespace GameLauncher
             }
             catch (Exception ex) { Log.Write("Exit card failed: " + ex.Message); }
             finally { powerCard = null; powerOpen = false; }
-            if (IsDisposed) return;
+            if (IsDisposed) return PowerChoice.None;
             Log.Write("Exit card: " + pick);
+            PowerChoice went = PowerChoice.None;
             switch (pick)
             {
-                case PowerChoice.Restart: if (ConfirmPowerWithGames("restart")) RunPowerCommand("/r /t 0", "restart"); break;
-                case PowerChoice.Shutdown: if (ConfirmPowerWithGames("shut down")) RunPowerCommand("/s /t 0", "shut down"); break;
-                case PowerChoice.Exit: Close(); break;
+                case PowerChoice.Restart: if (ConfirmPowerWithGames("restart")) { RunPowerCommand("/r /t 0", "restart"); went = pick; } break;
+                case PowerChoice.Shutdown: if (ConfirmPowerWithGames("shut down")) { RunPowerCommand("/s /t 0", "shut down"); went = pick; } break;
+                case PowerChoice.Exit: CloseApp(); went = pick; break;
             }
+            return went;
         }
 
         // v2.48.0: Restart / Shut down while games or apps that the launcher started are still running: ask first (Cancel is selected), then thaw the paused ones
@@ -22933,7 +23629,7 @@ namespace GameLauncher
             if (keyData == Keys.Escape && GoBack()) return true;
             if (keyData == Keys.Apps || keyData == (Keys.Shift | Keys.F10)) { ShowFocusedMenu(); return true; }
             if (keyData == Keys.Tab && !search.Box.Focused) { if (zone == 1) LeaveHeader(); grid.ToggleFooter(); return true; }
-            if (keyData == (Keys.Control | Keys.Q)) { Close(); return true; }
+            if (keyData == (Keys.Control | Keys.Q)) { CloseApp(); return true; }
             if (keyData == (Keys.Control | Keys.Tab)) { if (tabs.Visible) tabs.Step(1, true); return true; }
             if (keyData == (Keys.Control | Keys.Shift | Keys.Tab)) { if (tabs.Visible) tabs.Step(-1, true); return true; }
             if (keyData == (Keys.Control | Keys.F))
