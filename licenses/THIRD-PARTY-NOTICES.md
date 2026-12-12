@@ -1,12 +1,12 @@
 # Third-party notices
 
-GameLauncher's own code is released under the [MIT License](LICENSE).
+SimpleLauncher's own code is released under the [MIT License](LICENSE).
 That license covers the code in this repository only. It does not cover the
 third-party material, services and trademarks listed below.
 
 ## Code and libraries
 
-GameLauncher does not bundle or redistribute any third-party libraries.
+SimpleLauncher does not bundle or redistribute any third-party libraries.
 It is written in C# and uses only what ships with Windows and the
 .NET Framework 4.x (Windows Forms, GDI+, XInput and other Windows APIs).
 It is built with the `csc.exe` compiler that ships with Windows.
@@ -21,24 +21,24 @@ Capsule art and game logos are downloaded while you use the app from
   publishers.
 - No artwork is included in this repository or in the release downloads. It is
   stored only in the `Cache\` folder on your own PC.
-- GameLauncher is not affiliated with, endorsed by or sponsored by
+- SimpleLauncher is not affiliated with, endorsed by or sponsored by
   SteamGridDB. Please follow SteamGridDB's own terms of use when you use your
   API key.
 
 ## Lossless Scaling (optional)
 
-GameLauncher can start [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/)
+SimpleLauncher can start [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/)
 with a game and write a profile for that game into its own settings file. This
 is optional, off by default, and only for people who already own Lossless
 Scaling.
 
-- Lossless Scaling is a separate program by its own author. GameLauncher does
+- Lossless Scaling is a separate program by its own author. SimpleLauncher does
   not include, copy, modify or redistribute it, and is not affiliated with,
   endorsed by or sponsored by its author.
-- While the option is on, GameLauncher edits
+- While the option is on, SimpleLauncher edits
   `%LOCALAPPDATA%\Lossless Scaling\Settings.xml` and keeps two safety copies
   beside it. The profiles it adds are listed in `lossless-profiles.txt` in the
-  GameLauncher folder and are removed when you turn the option off.
+  SimpleLauncher folder and are removed when you turn the option off.
 - Please follow Lossless Scaling's own terms, and check the rules of any online
   game before you use it with that game.
 
@@ -47,8 +47,8 @@ Scaling.
 Steam, Epic Games Store, GOG GALAXY, Ubisoft Connect, Xbox, Game Pass, the EA
 app, Lossless Scaling, Windows, Microsoft and any other product or company names mentioned in
 this project are trademarks or registered trademarks of their respective
-owners. They are used only to say which services GameLauncher can read
-installed games from. GameLauncher is an independent hobby project and is not
+owners. They are used only to say which services SimpleLauncher can read
+installed games from. SimpleLauncher is an independent hobby project and is not
 affiliated with or endorsed by any of them.
 
 ## Fonts and icons
@@ -56,7 +56,7 @@ affiliated with or endorsed by any of them.
 The interface uses Segoe UI Variable (Segoe UI on Windows 10), Segoe Fluent
 Icons and Segoe MDL2 Assets, which are fonts that are already installed with
 Windows. They are not included in or
-distributed with GameLauncher.
+distributed with SimpleLauncher.
 
 ## Sounds
 
@@ -70,7 +70,7 @@ author. You can turn it off, or replace it with your own video, in Settings.
 
 ## Network connections
 
-GameLauncher connects to the internet only to:
+SimpleLauncher connects to the internet only to:
 
 - `www.steamgriddb.com` to look up and download artwork (needs your API key);
 - `api.github.com` and `github.com` to check for a newer release when you open
@@ -82,7 +82,7 @@ the folder next to the exe, except for optional features you turn on yourself:
 - **Start with Windows:** one startup entry in your own `HKCU` Run key and
   Windows' startup delay for your account.
 - **Xbox Mode:** a package registered with Windows and a spare copy of a
-  registry backup in `%LOCALAPPDATA%\GameLauncher`.
+  registry backup in `%LOCALAPPDATA%\SimpleLauncher`.
 - **Lossless Scaling:** the settings file described above.
 
 The Disclaimer page in Settings > More > About lists the same files. These

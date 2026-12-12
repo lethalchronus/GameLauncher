@@ -1,14 +1,14 @@
-# About GameLauncher
+# About SimpleLauncher
 
 ## License
 
-GameLauncher is free software released under the [MIT License](LICENSE). You are
+SimpleLauncher is free software released under the [MIT License](LICENSE). You are
 free to use, copy, modify and share it. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 for artwork, trademark and service notices.
 
 ## About this project
 
-GameLauncher started as a personal app that I made for my own PC, and I shared
+SimpleLauncher started as a personal app that I made for my own PC, and I shared
 it so it can get better with other people's feedback.
 
 It was **built with AI assistance**. I guided the design, tested it and decided

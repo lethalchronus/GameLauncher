@@ -1,6 +1,6 @@
 @echo off
-rem Build script for GameLauncher.cs. The version number is at the top of GameLauncher.cs (and in log.txt after a start).
-rem NOTE FOR ANY AI ASSISTANT: read the header at the top of GameLauncher.cs first; it holds the version, the changelog and the editing rules.
+rem Build script for SimpleLauncher.cs. The version number is at the top of SimpleLauncher.cs (and in log.txt after a start).
+rem NOTE FOR ANY AI ASSISTANT: read the header at the top of SimpleLauncher.cs first; it holds the version, the changelog and the editing rules.
 setlocal
 cd /d "%~dp0"
 
@@ -32,12 +32,12 @@ set INTRO=
 if exist "%FW%\WPF\PresentationFramework.dll" if exist "%FW%\WPF\PresentationCore.dll" if exist "%FW%\WPF\WindowsFormsIntegration.dll" set INTRO=/define:INTRO /lib:"%FW%\WPF" /r:PresentationCore.dll /r:PresentationFramework.dll /r:WindowsFormsIntegration.dll /r:WindowsBase.dll /r:System.Xaml.dll
 if "%INTRO%"=="" echo Note: the WPF media player was not found, building without the intro video player.
 
-rem A launcher that is still running from THIS folder locks GameLauncher.exe and the build cannot overwrite it.
+rem A launcher that is still running from THIS folder locks SimpleLauncher.exe and the build cannot overwrite it.
 rem Close that copy (only the one in this folder; launchers in other folders are left alone).
-set "GLEXE=%~dp0GameLauncher.exe"
-powershell -NoProfile -Command "Get-Process GameLauncher -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:GLEXE } | Stop-Process -Force" >nul 2>&1
+set "GLEXE=%~dp0SimpleLauncher.exe"
+powershell -NoProfile -Command "Get-Process SimpleLauncher -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $env:GLEXE } | Stop-Process -Force" >nul 2>&1
 
-echo Building GameLauncher.exe ...
+echo Building SimpleLauncher.exe ...
 call :compile
 if errorlevel 1 (
     echo.
@@ -50,19 +50,19 @@ if errorlevel 1 (
     echo.
     echo BUILD FAILED - copy the error lines above and send them over.
     echo If it says the file is being used by another process: close the launcher ^(Ctrl+Q or Task Manager^),
-    echo and check that your antivirus is not scanning GameLauncher.exe at this moment.
+    echo and check that your antivirus is not scanning SimpleLauncher.exe at this moment.
     pause
     exit /b 1
 )
 
 if not exist Shortcuts mkdir Shortcuts
 echo.
-echo Build OK: GameLauncher.exe
+echo Build OK: SimpleLauncher.exe
 pause
 exit /b 0
 
 :compile
-"%CSC%" /nologo /target:winexe /optimize+ /out:GameLauncher.exe %ICON% /win32manifest:app.manifest %INTRO% %RES% ^
+"%CSC%" /nologo /target:winexe /optimize+ /out:SimpleLauncher.exe %ICON% /win32manifest:app.manifest %INTRO% %RES% ^
   /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll ^
-  GameLauncher.cs
+  SimpleLauncher.cs
 exit /b %errorlevel%

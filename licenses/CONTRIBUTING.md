@@ -1,6 +1,6 @@
-# Contributing to GameLauncher
+# Contributing to SimpleLauncher
 
-Thank you for being interested! GameLauncher started as a small personal app,
+Thank you for being interested! SimpleLauncher started as a small personal app,
 and it only gets better when other people try it and help out. You are free to
 use it, and your ideas and fixes are welcome.
 
@@ -9,7 +9,7 @@ use it, and your ideas and fixes are welcome.
 Before you start on a new feature or a big change, please **ask first**, so we
 can agree that it fits and does not break something that already works.
 
-- Open a [GitHub issue](https://github.com/lethalchronus/GameLauncher/issues), or
+- Open a [GitHub issue](https://github.com/lethalchronus/SimpleLauncher/issues), or
 - Message me on Discord: https://discord.gg/ufbWKYmd5P
 
 Small fixes (typos, wording, an obvious bug) can go straight to a pull request.
@@ -18,7 +18,7 @@ Small fixes (typos, wording, an obvious bug) can go straight to a pull request.
 
 A good report helps a lot. Please include:
 
-- your GameLauncher version (Settings > More > About, or the first line of `log.txt`);
+- your SimpleLauncher version (Settings > More > About, or the first line of `log.txt`);
 - your Windows version, screen resolution and scaling (for example 1920x1080 / 150 %);
 - what you did, what you expected and what happened;
 - the relevant lines of `log.txt`. Turning on Settings > More > Troubleshooting >
@@ -37,7 +37,7 @@ Please remove personal information (user name, paths) from logs before posting.
   may leave the folder are the optional features you turn on yourself (Start
   with Windows, Xbox Mode, Lossless Scaling). If a feature starts writing
   anywhere else, add it to the Disclaimer page (`DisclaimerForm` in
-  `GameLauncher.cs`), to the `README.txt` section about files outside the
+  `SimpleLauncher.cs`), to the `README.txt` section about files outside the
   folder and to `README.md`.
 - **Everything UI-sized goes through `Theme.Scale`**, never `DeviceDpi` directly.
 - **Do not break existing behaviour**: config keys, `library.json`, scrolling,
@@ -45,7 +45,7 @@ Please remove personal information (user name, paths) from logs before posting.
 - **Never delete a game's files.** Delete actions may only remove a `.lnk` /
   `.url` directly in `Shortcuts` and the launcher's own saved artwork.
 - **Version and changelog:** if your change is accepted, the version is bumped
-  in the header of `GameLauncher.cs`, `AppInfo`, the assembly attributes and
+  in the header of `SimpleLauncher.cs`, `AppInfo`, the assembly attributes and
   `README.txt`, with one line added to the changelog (it starts with a short
   label in square brackets). I can do this for you.
 - Please build with `build.bat` and try your change before opening a pull

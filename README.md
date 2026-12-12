@@ -2,7 +2,7 @@
 
 https://github.com/user-attachments/assets/5ebc332d-c4d5-41c3-b9ff-0ba73188cbba
 
-# GameLauncher
+# SimpleLauncher
 
 **Your games, laid out like a console. One exe, one folder, nothing to install.**
 
@@ -10,20 +10,20 @@ A small portable launcher for Windows that gathers games from Steam, Epic, Xbox,
 
 [![Buy me a coffee](https://img.shields.io/badge/☕_Buy_me_a_coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white&labelColor=29abe0)](https://ko-fi.com/payaso13th)
 
-[![release](https://img.shields.io/github/v/release/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
-[![downloads](https://img.shields.io/github/downloads/lethalchronus/GameLauncher/total?style=flat-square)](https://github.com/lethalchronus/GameLauncher/releases)
-[![stars](https://img.shields.io/github/stars/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/stargazers)
-[![last commit](https://img.shields.io/github/last-commit/lethalchronus/GameLauncher?style=flat-square)](https://github.com/lethalchronus/GameLauncher/commits/main)
+[![release](https://img.shields.io/github/v/release/lethalchronus/SimpleLauncher?style=flat-square)](https://github.com/lethalchronus/SimpleLauncher/releases)
+[![downloads](https://img.shields.io/github/downloads/lethalchronus/SimpleLauncher/total?style=flat-square)](https://github.com/lethalchronus/SimpleLauncher/releases)
+[![stars](https://img.shields.io/github/stars/lethalchronus/SimpleLauncher?style=flat-square)](https://github.com/lethalchronus/SimpleLauncher/stargazers)
+[![last commit](https://img.shields.io/github/last-commit/lethalchronus/SimpleLauncher?style=flat-square)](https://github.com/lethalchronus/SimpleLauncher/commits/main)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 ![platform](https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white)
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.x-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![gamepad](https://img.shields.io/badge/gamepad-XInput-107C10?style=flat-square&logo=xbox&logoColor=white)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/ufbWKYmd5P)
 
-[![Download](https://img.shields.io/badge/Download-GameLauncher.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/GameLauncher/releases)
+[![Download](https://img.shields.io/badge/Download-SimpleLauncher.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/SimpleLauncher/releases)
 [![Join our Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ufbWKYmd5P)
 
-<img width="1800" height="5673" alt="GameLauncher-showcase" src="https://github.com/user-attachments/assets/a22ef77e-c110-459a-8402-a270a803ff58" />
+<img width="1800" height="5673" alt="SimpleLauncher-showcase" src="https://github.com/user-attachments/assets/a22ef77e-c110-459a-8402-a270a803ff58" />
 
 </div>
 
@@ -31,13 +31,13 @@ A small portable launcher for Windows that gathers games from Steam, Epic, Xbox,
 
 ## Contents
 
-[Why GameLauncher](#why-gamelauncher) · [Highlights](#highlights) · [Quick start](#quick-start) · [Home](#home) · [Adding games](#adding-games) · [Playing, pausing and switching](#playing-pausing-and-switching) · [Controls](#controls) · [Settings](#settings) · [Xbox Mode](#xbox-mode) · [Lossless Scaling](#lossless-scaling) · [Backup and repair](#backup-and-repair) · [config.ini](#configini-options) · [Files](#files) · [Files outside the folder](#files-outside-the-folder) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
+[Why SimpleLauncher](#why-simplelauncher) · [Highlights](#highlights) · [Quick start](#quick-start) · [Home](#home) · [Adding games](#adding-games) · [Playing, pausing and switching](#playing-pausing-and-switching) · [Controls](#controls) · [Settings](#settings) · [Xbox Mode](#xbox-mode) · [Lossless Scaling](#lossless-scaling) · [Backup and repair](#backup-and-repair) · [config.ini](#configini-options) · [Files](#files) · [Files outside the folder](#files-outside-the-folder) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
-## Why GameLauncher
+## Why SimpleLauncher
 
-I wanted my PC games to feel like a console library, with controller support, without installing another big launcher or having one more thing running in the background. GameLauncher is a single `GameLauncher.exe`. Everything it saves (settings, library, artwork, shortcuts, log) stays in the folder next to it, so you can move the folder anywhere, or delete it when you are done. The only exceptions are options you turn on yourself (Start with Windows, Xbox Mode, Lossless Scaling), listed under [Files outside the folder](#files-outside-the-folder).
+I wanted my PC games to feel like a console library, with controller support, without installing another big launcher or having one more thing running in the background. SimpleLauncher is a single `SimpleLauncher.exe`. Everything it saves (settings, library, artwork, shortcuts, log) stays in the folder next to it, so you can move the folder anywhere, or delete it when you are done. The only exceptions are options you turn on yourself (Start with Windows, Xbox Mode, Lossless Scaling), listed under [Files outside the folder](#files-outside-the-folder).
 
-It was **built with AI assistance**. I guided the design, tested it every day and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/GameLauncher/issues) or tell me on [Discord](https://discord.gg/ufbWKYmd5P).
+It was **built with AI assistance**. I guided the design, tested it every day and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/SimpleLauncher/issues) or tell me on [Discord](https://discord.gg/ufbWKYmd5P).
 
 ## Highlights
 
@@ -77,7 +77,7 @@ It was **built with AI assistance**. I guided the design, tested it every day an
 
 ## Quick start
 
-1. Download `GameLauncher.exe` from [Releases](https://github.com/lethalchronus/GameLauncher/releases) and put it in **its own folder** (a writable one, not `Program Files`).
+1. Download `SimpleLauncher.exe` from [Releases](https://github.com/lethalchronus/SimpleLauncher/releases) and put it in **its own folder** (a writable one, not `Program Files`).
 2. Run it. The first-run setup wizard walks you through look, artwork key, background, sound and intro, behavior, launchers and updates. You can skip it and change everything later in Settings.
 3. Add games with the **+** button (`Ctrl+O`), or drop shortcuts into the `Shortcuts` folder.
 4. Open **Settings** and paste your free [SteamGridDB](https://www.steamgriddb.com/) API key. If `SteamGridDB-API.txt` sits next to the exe, the key is imported automatically. Without a key your games still show up, just without cover art.
@@ -219,23 +219,23 @@ Off by default. When on, it adds one value to your own `HKCU` Run key: no admini
 ### Updates
 
 - The launcher looks for a new release **once a day** at start-up (switch it off in Settings > More, or `AutoUpdateCheck=0`). A small dot on Settings tells you when one is waiting. With the check off, it only looks when you open Settings.
-- **Update** asks first, then downloads `GameLauncher.exe` and checks it (https, size, MZ header, and SHA-256 when GitHub provides one). The running exe is renamed to `.old`, never overwritten, and the launcher restarts. You can also choose to not be reminded about a version.
+- **Update** asks first, then downloads `SimpleLauncher.exe` and checks it (https, size, MZ header, and SHA-256 when GitHub provides one). The running exe is renamed to `.old`, never overwritten, and the launcher restarts. You can also choose to not be reminded about a version.
 - **Rollback** goes back to the newest release older than the one you run, the same way.
 - Your `config.ini`, `library.json`, `Cache\` and `Shortcuts\` are never touched.
 
 ## Xbox Mode
 
-On Windows 11 handhelds and PCs with Xbox mode, GameLauncher can be added to Windows' **Choose home app** list. Find it in **Settings > More > Xbox Mode**.
+On Windows 11 handhelds and PCs with Xbox mode, SimpleLauncher can be added to Windows' **Choose home app** list. Find it in **Settings > More > Xbox Mode**.
 
 - Windows only lists packaged apps, so **Add** registers a small loose package next to the exe (the exe is not copied or moved). That needs one administrator (UAC) prompt, and it is the only time the launcher asks for it.
 - Before anything changes, the launcher saves the affected registry values to `Backup\XboxHome-registry.reg`, a normal `.reg` file you can double-click to put things back by hand.
-- **Restore** needs no administrator. If GameLauncher is your home app, it puts your previous choice back first, then removes the package and the generated files.
+- **Restore** needs no administrator. If SimpleLauncher is your home app, it puts your previous choice back first, then removes the package and the generated files.
 - The launcher never sets the home app itself. You pick it in Windows Settings > Gaming > Xbox mode.
 - Needs Windows 11 24H2 or later with Xbox mode. On other versions the section says so plainly.
 
 ## Lossless Scaling
 
-Optional, for people who own [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/). GameLauncher is independent of it and is not endorsed by its makers.
+Optional, for people who own [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/). SimpleLauncher is independent of it and is not endorsed by its makers.
 
 - **Off by default.** Turn it on in **Settings > More > Lossless Scaling**. A short notice opens first (what it changes, independent tool, own risk) with Cancel selected.
 - Then open a game's menu and choose **Lossless Scaling** to give that game its own page: **Use for this game**, **Frame generation** (x2, x3, x4 or Adaptive with a Target FPS), **Flow scale**, **FPS counter**, **Performance mode**, scaling type and sharpness, **Scaling delay**, **Capture method** and more. Rows apply at once, and options you do not change follow Lossless Scaling's own Default profile (**Default settings** at the end of the list opens the app).
@@ -315,7 +315,7 @@ Everything lives next to the exe:
 | `lossless-profiles.txt` | Only while Lossless Scaling is on: the profiles the launcher added to Lossless Scaling's file |
 | `log.txt` | Small rolling log: start-up settings, launches, artwork matches, errors |
 | `suspended.txt` | Only while games are paused: lets the next start release them if the launcher was killed |
-| `GameLauncher.exe.old` | Only after an update or rollback: the previous exe |
+| `SimpleLauncher.exe.old` | Only after an update or rollback: the previous exe |
 
 ### Files outside the folder
 
@@ -323,12 +323,12 @@ Only while you have the option on. Everything else stays in the launcher folder.
 
 | Option | What goes outside the folder |
 |---|---|
-| Start with Windows | One startup entry (`HKCU\...\Run`, value `GameLauncher`) and Windows' startup delay (`StartupDelayInMSec = 0`). Turning it off removes both. |
-| Xbox Mode | A package registered with Windows, Developer Mode on for one step and put back (administrator permission), and a spare copy of `Backup\XboxHome-registry.reg` in `%LOCALAPPDATA%\GameLauncher`. Turn off puts everything back. |
+| Start with Windows | One startup entry (`HKCU\...\Run`, value `SimpleLauncher`) and Windows' startup delay (`StartupDelayInMSec = 0`). Turning it off removes both. |
+| Xbox Mode | A package registered with Windows, Developer Mode on for one step and put back (administrator permission), and a spare copy of `Backup\XboxHome-registry.reg` in `%LOCALAPPDATA%\SimpleLauncher`. Turn off puts everything back. |
 | Lossless Scaling | One profile per game in `%LOCALAPPDATA%\Lossless Scaling\Settings.xml`, plus two safety copies beside it. Removed when you turn the option off. |
 | Restart as administrator | Nothing is written. Games started while it runs may run as administrator too. |
 
-To remove GameLauncher completely, turn those options off first, then delete the folder.
+To remove SimpleLauncher completely, turn those options off first, then delete the folder.
 
 ## Troubleshooting
 
@@ -346,13 +346,13 @@ To remove GameLauncher completely, turn those options off first, then delete the
 - **The launcher will not respond for a moment:** while artwork downloads, input is paused on purpose. It ends when the downloads end (`PauseNavOnFetch=0` turns it off).
 - **Lossless Scaling does not scale a game:** check that the game's page says **Use for this game**, then switch on **Detailed log** in Settings > More and look for the `[switch]` lines in `log.txt`.
 - **Scrolling stutters:** try `SmoothScroll=0` and switch on **Detailed log**.
-- **Update or Rollback shows nothing:** it needs an internet connection and a release with an asset named `GameLauncher.exe`. See `log.txt`.
+- **Update or Rollback shows nothing:** it needs an internet connection and a release with an asset named `SimpleLauncher.exe`. See `log.txt`.
 - **Not sure what is wrong:** switch on **Startup self-check** in Settings > More and restart. `log.txt` then lists what passed and what did not.
 - **SmartScreen warning:** Windows may warn about an unsigned exe. Click **More info** > **Run anyway** if you trust the source, or build it yourself with `build.bat`.
 
 ## Privacy
 
-GameLauncher connects to the internet only to look up artwork on `www.steamgriddb.com` (with your own API key) and to check for, or download, a release from GitHub (a daily check by default, plus when you open Settings or choose Update / Rollback). Nothing runs in the background otherwise. Everything it saves stays in its own folder, except for the optional files listed under [Files outside the folder](#files-outside-the-folder).
+SimpleLauncher connects to the internet only to look up artwork on `www.steamgriddb.com` (with your own API key) and to check for, or download, a release from GitHub (a daily check by default, plus when you open Settings or choose Update / Rollback). Nothing runs in the background otherwise. Everything it saves stays in its own folder, except for the optional files listed under [Files outside the folder](#files-outside-the-folder).
 
 ## Community and support
 
@@ -360,7 +360,7 @@ Questions, bug reports or ideas? Join the Discord:
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ufbWKYmd5P)
 
-You can also open an [issue](https://github.com/lethalchronus/GameLauncher/issues). If you attach `log.txt`, check it first, since it can contain file paths.
+You can also open an [issue](https://github.com/lethalchronus/SimpleLauncher/issues). If you attach `log.txt`, check it first, since it can contain file paths.
 
 ## Contributing
 
@@ -368,7 +368,7 @@ Ideas and fixes are welcome. For anything bigger than a small fix, please ask fi
 
 ## License
 
-GameLauncher is free software released under the [MIT License](LICENSE). You are free to use, copy, modify and share it. The license covers the code only. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for artwork, trademark and service notices. The software is provided "as is", without warranty.
+SimpleLauncher is free software released under the [MIT License](LICENSE). You are free to use, copy, modify and share it. The license covers the code only. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for artwork, trademark and service notices. The software is provided "as is", without warranty.
 
 ## Credits
 
