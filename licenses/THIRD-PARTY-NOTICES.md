@@ -25,10 +25,27 @@ Capsule art and game logos are downloaded while you use the app from
   SteamGridDB. Please follow SteamGridDB's own terms of use when you use your
   API key.
 
+## Lossless Scaling (optional)
+
+GameLauncher can start [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/)
+with a game and write a profile for that game into its own settings file. This
+is optional, off by default, and only for people who already own Lossless
+Scaling.
+
+- Lossless Scaling is a separate program by its own author. GameLauncher does
+  not include, copy, modify or redistribute it, and is not affiliated with,
+  endorsed by or sponsored by its author.
+- While the option is on, GameLauncher edits
+  `%LOCALAPPDATA%\Lossless Scaling\Settings.xml` and keeps two safety copies
+  beside it. The profiles it adds are listed in `lossless-profiles.txt` in the
+  GameLauncher folder and are removed when you turn the option off.
+- Please follow Lossless Scaling's own terms, and check the rules of any online
+  game before you use it with that game.
+
 ## Trademarks
 
 Steam, Epic Games Store, GOG GALAXY, Ubisoft Connect, Xbox, Game Pass, the EA
-app, Windows, Microsoft and any other product or company names mentioned in
+app, Lossless Scaling, Windows, Microsoft and any other product or company names mentioned in
 this project are trademarks or registered trademarks of their respective
 owners. They are used only to say which services GameLauncher can read
 installed games from. GameLauncher is an independent hobby project and is not
@@ -36,8 +53,9 @@ affiliated with or endorsed by any of them.
 
 ## Fonts and icons
 
-The interface uses Segoe UI, Segoe Fluent Icons and Segoe MDL2 Assets, which
-are fonts that are already installed with Windows. They are not included in or
+The interface uses Segoe UI Variable (Segoe UI on Windows 10), Segoe Fluent
+Icons and Segoe MDL2 Assets, which are fonts that are already installed with
+Windows. They are not included in or
 distributed with GameLauncher.
 
 ## Sounds
@@ -59,4 +77,13 @@ GameLauncher connects to the internet only to:
   Settings, and to download one only if you choose Update or Rollback.
 
 Nothing runs in the background by itself. Everything the app saves stays in
-the folder next to the exe.
+the folder next to the exe, except for optional features you turn on yourself:
+
+- **Start with Windows:** one startup entry in your own `HKCU` Run key and
+  Windows' startup delay for your account.
+- **Xbox Mode:** a package registered with Windows and a spare copy of a
+  registry backup in `%LOCALAPPDATA%\GameLauncher`.
+- **Lossless Scaling:** the settings file described above.
+
+The Disclaimer page in Settings > More > About lists the same files. These
+features send nothing over the network.

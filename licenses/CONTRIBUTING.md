@@ -18,11 +18,12 @@ Small fixes (typos, wording, an obvious bug) can go straight to a pull request.
 
 A good report helps a lot. Please include:
 
-- your GameLauncher version (Settings > ABOUT, or the first line of `log.txt`);
+- your GameLauncher version (Settings > More > About, or the first line of `log.txt`);
 - your Windows version, screen resolution and scaling (for example 1920x1080 / 150 %);
 - what you did, what you expected and what happened;
-- the relevant lines of `log.txt`. Turning on Settings > TROUBLESHOOTING >
-  Startup self-check or Detailed log gives more to look at.
+- the relevant lines of `log.txt`. Turning on Settings > More > Troubleshooting >
+  Startup self-check or Detailed log gives more to look at. For a Lossless
+  Scaling problem, include the `[switch]` lines and say which game it was.
 
 Please remove personal information (user name, paths) from logs before posting.
 
@@ -32,16 +33,24 @@ Please remove personal information (user name, paths) from logs before posting.
   expression-bodied members, no `out var`). `build.bat` uses the `csc.exe` that
   ships with Windows.
 - **Keep it portable.** Everything the app reads or writes must stay next to
-  the exe. No installer, no registry use except the optional Start with
-  Windows entry, and no third-party dependencies.
+  the exe. No installer and no third-party dependencies. The only things that
+  may leave the folder are the optional features you turn on yourself (Start
+  with Windows, Xbox Mode, Lossless Scaling). If a feature starts writing
+  anywhere else, add it to the Disclaimer page (`DisclaimerForm` in
+  `GameLauncher.cs`), to the `README.txt` section about files outside the
+  folder and to `README.md`.
 - **Everything UI-sized goes through `Theme.Scale`**, never `DeviceDpi` directly.
 - **Do not break existing behaviour**: config keys, `library.json`, scrolling,
   keyboard / pad / mouse input and the Shortcuts folder must keep working.
+- **Never delete a game's files.** Delete actions may only remove a `.lnk` /
+  `.url` directly in `Shortcuts` and the launcher's own saved artwork.
 - **Version and changelog:** if your change is accepted, the version is bumped
   in the header of `GameLauncher.cs`, `AppInfo`, the assembly attributes and
-  `README.txt`, with one line added to the changelog. I can do this for you.
+  `README.txt`, with one line added to the changelog (it starts with a short
+  label in square brackets). I can do this for you.
 - Please build with `build.bat` and try your change before opening a pull
-  request, and say what you tested and what you could not.
+  request, and say what you tested and what you could not. A change that was
+  not compiled or not run on Windows should say so.
 
 ## AI-assisted contributions
 

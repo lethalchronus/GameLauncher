@@ -2,8 +2,11 @@
 
 https://github.com/user-attachments/assets/5ebc332d-c4d5-41c3-b9ff-0ba73188cbba
 
-**A small, portable game launcher for Windows.**
-One exe, one folder, nothing to install. Add your games from Steam, Epic, Xbox, GOG, Ubisoft and EA, or drop shortcuts into a folder, and get a console-style capsule-art library with automatic SteamGridDB artwork, full gamepad support and an on-screen keyboard.
+# GameLauncher
+
+**Your games, laid out like a console. One exe, one folder, nothing to install.**
+
+A small portable launcher for Windows that gathers games from Steam, Epic, Xbox, GOG, Ubisoft and EA into one capsule-art library. It has a Home screen with a big clock and your pinned games, automatic SteamGridDB artwork, full gamepad control, an on-screen keyboard, the ability to pause a game, jump back to the launcher and pick it up again, and optional per-game Lossless Scaling profiles for people who own it.
 
 [![Buy me a coffee](https://img.shields.io/badge/☕_Buy_me_a_coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white&labelColor=29abe0)](https://ko-fi.com/payaso13th)
 
@@ -20,75 +23,97 @@ One exe, one folder, nothing to install. Add your games from Steam, Epic, Xbox, 
 [![Download](https://img.shields.io/badge/Download-GameLauncher.exe-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/lethalchronus/GameLauncher/releases)
 [![Join our Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ufbWKYmd5P)
 
-<!-- Add screenshots here, for example:
-![Library view](screenshots/library.png)
-![Settings](screenshots/settings.png)
--->
+<img width="1800" height="5673" alt="GameLauncher-showcase" src="https://github.com/user-attachments/assets/a22ef77e-c110-459a-8402-a270a803ff58" />
 
 </div>
 
 ---
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/39c99695-520c-4a1f-b04b-d9c8a2c6f84f" />
+## Contents
 
-## About this project
+[Why GameLauncher](#why-gamelauncher) · [Highlights](#highlights) · [Quick start](#quick-start) · [Home](#home) · [Adding games](#adding-games) · [Playing, pausing and switching](#playing-pausing-and-switching) · [Controls](#controls) · [Settings](#settings) · [Xbox Mode](#xbox-mode) · [Lossless Scaling](#lossless-scaling) · [Backup and repair](#backup-and-repair) · [config.ini](#configini-options) · [Files](#files) · [Files outside the folder](#files-outside-the-folder) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy)
 
-GameLauncher started as a personal app that I made for my own PC. I wanted my games to feel like a console library, with controller support, without installing another big launcher or having more things running in the background.
+## Why GameLauncher
 
-I have been using it every day, but it only runs on my PC with my library, so I realized that if I want it to get better, lighter and less buggy, I need other people to try it. So I am sharing it. It is free and you are welcome to use it however you like.
+I wanted my PC games to feel like a console library, with controller support, without installing another big launcher or having one more thing running in the background. GameLauncher is a single `GameLauncher.exe`. Everything it saves (settings, library, artwork, shortcuts, log) stays in the folder next to it, so you can move the folder anywhere, or delete it when you are done. The only exceptions are options you turn on yourself (Start with Windows, Xbox Mode, Lossless Scaling), listed under [Files outside the folder](#files-outside-the-folder).
 
-It was **built with AI assistance**. I guided the design, tested it and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/GameLauncher/issues) or tell me on [Discord](https://discord.gg/ufbWKYmd5P). I really appreciate it.
+It was **built with AI assistance**. I guided the design, tested it every day and decided what stays. If you find anything sloppy, unsafe or wrong, please open an [issue](https://github.com/lethalchronus/GameLauncher/issues) or tell me on [Discord](https://discord.gg/ufbWKYmd5P).
 
-## Features
+## Highlights
 
-- **Portable and light:** one `GameLauncher.exe`. No installer and no dependencies. Everything it saves (settings, library, artwork, shortcuts, log) stays in the folder next to the exe, so you can move the folder anywhere, or delete it when you are done.
-- **Add games from your launchers:** the **+** button (`Ctrl+O`) lists Steam, Epic Games, Xbox / Game Pass, GOG Galaxy, Ubisoft Connect and the EA app, or **All launchers** in one list. Each one finds its installed games by itself (no login, no key). Tick the ones you want and a clean shortcut is created for each. You can also add a folder of games, a program (`.exe`), or a link or game ID.
-- **Shortcut-based library:** every `.lnk`, `.url`, `.exe`, `.bat`, `.cmd` or `.appref-ms` in the `Shortcuts` folder becomes a tile, and the list updates live.
-- **Launcher tabs:** filter your library by where each game comes from (All, Steam, Epic, GOG, Ubisoft, Xbox, EA, General). Only launchers that have games get a tab.
-- **Automatic artwork:** capsule art comes from [SteamGridDB](https://www.steamgriddb.com/). Names are matched smartly: the full title first, then without subtitle or edition words, then with trailing words dropped (e.g. "Tekken 6 Native Online" finds "Tekken 6"). Steam games are looked up by their Steam ID. Generic shortcut names like "Game", "Launcher" or "Play" fall back to the program's product name or folder name.
-- **Game logos:** the "Launching" card shows the game's title logo, fetched and cached together with the capsule art. You can pick a different logo from a picker.
-- **Fix wrong art in seconds:** open a game's menu and choose artwork from thumbnails, or use the repair tools (try the next artwork, download again, search by another name, use a SteamGridDB game ID, reset).
-- **Full gamepad support:** navigate, launch, favorite, sort, switch tabs, search and change settings with an Xbox or any XInput controller. A hint bar at the bottom shows what each button does where you are, and you can choose how buttons are drawn: Xbox, PlayStation, Nintendo or plain.
-- **Exit a game from the pad:** hold Back + Start (or `Ctrl+Alt+Q`) while a game is running to get a small "Do you want to exit the game?" card, then return to the launcher.
-- **Stays out of the way:** after a game starts, the window of Steam, Epic, GOG Galaxy, Ubisoft Connect, the EA app or the Xbox app is minimized so it does not pop up over your game. Steam Input's extra key presses can be ignored so one press never counts twice.
-- **First-run setup wizard:** a short guided setup for the API key, accent colour, background, sounds, intro video, controller and more. It can be run again from Settings.
-- **On-screen keyboard:** opens automatically when you need to type with a controller or touch (search, API key, rename, game ID).
-- **Favorites and sorting:** sort A-Z, Recently played, or Favorites only. Favorites show a star on their tile. The launcher opens on the game you were on last.
-- **Flexible launch behavior:** keep the launcher open, minimize it and have it return when the game exits, or close it. It brings itself back to the front when the game closes.
-- **Dark, Light or System:** choose a colour mode in Settings, plus Immersive and Compact layouts, adjustable text size, a custom background with dimming, and accent colours (including one taken from your background).
-- **Smooth scrolling:** tiles are pre-rendered and the list glides with a spring that follows your monitor's refresh rate (plain GDI+, nothing extra to install).
-- **Battery icon:** on a laptop or handheld, a small battery in the header shows the charge level and whether the charger is plugged in. On a desktop PC nothing is drawn.
-- **Start with Windows (optional):** one switch opens the launcher when you sign in. It only uses your own account's startup entry (no administrator rights, no scheduled task) and is off by default. It also removes Windows' built-in startup delay for your account, see [Start with Windows](#start-with-windows).
-- **Updates and rollback:** Settings can check for a newer release, update the exe in place, or go back to an older one. Your files are never touched, see [Updates](#updates).
-- **Optional polish:** soft fades for menus, windows, the intro and game launch, and a light dimming of the launcher behind open menus. Both are off by default.
-- **Intro video:** a short built-in intro, or your own (mp4, m4v, mov, wmv, avi, mkv). It can be switched off.
-- **Windowed or fullscreen:** toggle with `F11` or in Settings.
-- **Safe by design:** "Delete from list" removes only the shortcut, never the game, and asks first. For real `.exe` / `.bat` files in the `Shortcuts` folder it only hides them and never deletes the file. An unreadable `library.json` is kept as `library.json.bad` instead of being overwritten.
-- **Single instance:** starting the launcher again just brings the running copy to the front.
+**A library that feels like a console**
+- **Home screen:** a big clock and date, your pinned games, and every game you currently have open. Three layouts: Immersive, Spotlight and Marquee.
+- **Capsule-art tiles** with smooth, spring-driven scrolling that follows your monitor's refresh rate.
+- **Launcher tabs:** All, Steam, Epic, GOG, Ubisoft, Xbox, EA and Others. Only launchers that have games get a tab.
+- **Favorites, sorting and search:** A-Z, Recently played or Favorites only, with a star on favorites. It opens on the game you were on last.
+- **Dark, Light or System** color mode, three layouts, three text sizes, your own background picture with dimming, and accent colors (including one taken from your wallpaper).
+- **Battery icon** on laptops and handhelds. Nothing is drawn on a desktop PC.
 
-## Requirements
+**Made for the couch**
+- **Full gamepad support** with any XInput controller. Button icons can be drawn as Xbox, PlayStation, Nintendo or plain.
+- **Controls guide** drawn by the launcher itself: press `F1` or hold L3 + R3.
+- **On-screen keyboard** that opens by itself when you need to type with a pad or touch.
+- **Pause and resume:** hold Back to leave a game for the launcher. The game is paused, and you can resume it later from its tile.
+- **Several games at once:** switch between running and paused games without closing anything.
+- **Lossless Scaling, per game** (optional, for people who own it): its own page for each game, started and closed with the game. See [Lossless Scaling](#lossless-scaling).
 
-- Windows with the .NET Framework 4.x that ships with it
-- A free [SteamGridDB](https://www.steamgriddb.com/) API key for artwork
-- A writable folder (not `Program Files`)
-- Optional: the WPF media player that ships with Windows, for the intro video (`build.bat` enables it automatically when found)
+**Artwork that mostly takes care of itself**
+- Capsule art and title logos from [SteamGridDB](https://www.steamgriddb.com/), matched by smart name search: the full title first, then without edition words, then with trailing words dropped. Steam games are found by their Steam ID.
+- Pick another cover or logo from thumbnails, or use the repair tools (next artwork, download again, search by another name, SteamGridDB game ID, reset).
 
-## Download or build
+**Light on your system**
+- No installer, no dependencies, no background service.
+- The launcher windows of Steam, Epic, GOG Galaxy, Ubisoft Connect, the EA app, the Xbox app and Battle.net are minimized after a game starts, so they do not pop up over your game.
+- Steam Input's extra key presses can be ignored so one press never counts twice.
+- Optional start with Windows, optional daily backup, optional update check.
+- While artwork downloads, the launcher holds still so a big library does not stutter.
 
-**Download:** grab `GameLauncher.exe` from the [Releases](https://github.com/lethalchronus/GameLauncher/releases) page and put it in its own folder.
+**Safe by design**
+- "Remove from list" removes only the shortcut, never the game, and asks first. Real `.exe` / `.bat` files in `Shortcuts` are only hidden, never deleted.
+- **Delete shortcuts** (duplicates, broken, a whole tab, everything) can only remove a `.lnk` / `.url` in `Shortcuts` and the launcher's own saved artwork, saves a safety copy first, and never opens a game for writing.
+- A damaged `library.json` is kept as `library.json.bad` instead of being overwritten.
+- Updates keep your files and the old exe (`.old`), and you can roll back.
+- Closing the launcher from the taskbar opens its own Exit card instead of killing it by accident.
 
-**Build it yourself:** double-click `build.bat`. It uses the `csc.exe` that ships with Windows, so nothing needs to be installed. Place an `intro.mp4` next to `build.bat` first if you want it compiled in as the default intro. If the launcher from the same folder is still running, `build.bat` closes it first and retries once if the file is still locked.
+## Quick start
 
-## Getting started
+1. Download `GameLauncher.exe` from [Releases](https://github.com/lethalchronus/GameLauncher/releases) and put it in **its own folder** (a writable one, not `Program Files`).
+2. Run it. The first-run setup wizard walks you through look, artwork key, background, sound and intro, behavior, launchers and updates. You can skip it and change everything later in Settings.
+3. Add games with the **+** button (`Ctrl+O`), or drop shortcuts into the `Shortcuts` folder.
+4. Open **Settings** and paste your free [SteamGridDB](https://www.steamgriddb.com/) API key. If `SteamGridDB-API.txt` sits next to the exe, the key is imported automatically. Without a key your games still show up, just without cover art.
+5. Click a tile or press `Enter` / A to play.
 
-1. On first start, the setup wizard walks you through the basics. You can skip it and change everything later in Settings.
-2. Add games with the **+** button (`Ctrl+O`), or put your shortcuts and game files in the `Shortcuts` folder.
-3. Open **Settings** (bottom-right button, `Ctrl+,`, or the pad's Back button) and paste your SteamGridDB API key. If `SteamGridDB-API.txt` sits next to the exe, the key is imported automatically.
-4. Click a tile or press `Enter` to launch.
+**Requirements:** Windows with the .NET Framework 4.x that ships with it. The intro video uses the WPF media player that ships with Windows. Xbox Mode needs Windows 11 24H2 or later, see [Xbox Mode](#xbox-mode).
+
+**Build it yourself:** double-click `build.bat`. It uses the `csc.exe` that ships with Windows, so nothing needs to be installed. Keep `app.manifest` next to `build.bat`, and add an `intro.mp4` there if you want it compiled in as the default intro. If the launcher from the same folder is running, `build.bat` closes it first.
+
+## Home
+
+Home is the first tab and the screen the launcher opens on.
+
+- A large **time and date** sit above your games.
+- **Pinned games:** open any game's menu in All and choose **Pin to Home**. Immersive holds 3 pinned games, Spotlight and Marquee hold 4, kept in the order you pinned them. Each layout keeps its own pins, so switching layout never loses one.
+- **Running and paused games** always get a card too, even if they are not pinned, with a **Running** (green dot) or **Paused** pill. Pinned games keep their places; when more cards exist than fit, the row glides sideways with the selection and a slim bar shows where you are.
+- **Recent games** fill any places that are still free.
+- Under the selected card you see its title, a line such as *Played 3 days ago* or *Paused 3 min ago*, and a capsule that says **Launch**, **Resume** or **Switch**.
+- When you come back to the launcher from a game, it jumps to Home with that game selected.
+- Prefer to start on the last tab you used? Set `OpenOnHome=0`.
+
+### Layouts
+
+Settings > Look > Layout changes how Home looks. The other tabs stay the same.
+
+| Layout | Home |
+|---|---|
+| **Immersive** | Big clock and date in the middle, four large covers |
+| **Spotlight** | Time and date at the top right, the selected game's logo and *Played...* line top left, the covers lower, see-through header |
+| **Marquee** | No big clock (a small one sits in the header), the selected game's logo centred above the covers, see-through header |
+
+An older `Layout=Compact` opens as Immersive.
 
 ## Adding games
 
-Click **+** in the header (`Ctrl+O`, or A on it with the pad). The **Add games from** menu starts with **All launchers**, then has one entry per launcher: Steam, Epic Games, Xbox / Game Pass, GOG Galaxy, Ubisoft Connect and the EA app. Launchers found on your PC come first. The ones that are not detected sit below a divider, greyed out as "Not detected", but you can still click them in case they live somewhere unusual.
+Click **+** (`Ctrl+O`, or A on it with the pad). The **Add games from** menu starts with **All launchers**, then one entry per launcher. Launchers found on your PC come first. Ones that are not detected sit below a divider as "Not detected", but you can still click them if they live somewhere unusual.
 
 | Launcher | Where it looks |
 |---|---|
@@ -99,134 +124,181 @@ Click **+** in the header (`Ctrl+O`, or A on it with the pad). The **Add games f
 | Ubisoft Connect | The Ubisoft registry |
 | EA app | EA's registry entries, then the usual EA folders |
 
-The games are listed with a tickbox, and each row shows which launcher it came from. Ticked games get a clean shortcut in the `Shortcuts` folder. Nothing is installed, moved or deleted, and games that already have a shortcut show "Added".
+Tick the games you want and a clean shortcut is created for each. Nothing is installed, moved or deleted, and games that already have a shortcut show **Added**.
 
-**Big lists:** when a list has more than 10 games, you also get:
-- **Search:** just type. It ignores spaces and punctuation, so "counter strike" finds "Counter-Strike 2". `Y` opens the on-screen keyboard on a pad.
-- **Hide added** (`Tab`, D-pad Left, or click the chip): games that already have a shortcut leave the list.
-- **LT / RT** on the pad jump to the previous / next letter.
-- `X` ticks or clears only the games shown, and **Add** adds every ticked game.
+**Big lists** (more than 10 games) add:
+- **Search:** just type. It ignores spaces and punctuation, so "counter strike" finds "Counter-Strike 2".
+- **Hide added** (`Tab`, D-pad Left, or click the chip).
+- **LT / RT** jump to the previous / next letter.
+- `X` ticks or clears only the games shown.
 
 **More ways to add:**
-- **A folder of games** (Battle.net, itch or any folder with one sub-folder per game): pick the folder and tick the games.
-- **A program (`.exe`):** pick the game's `.exe`, type its name, and a shortcut is created.
-- **A link or game ID:** paste a link that starts the game, such as a `steam://` link, an Epic, GOG, Ubisoft or Xbox link, or a web address. A plain number is taken as a Steam game ID.
+- **A program (`.exe`):** pick the game's `.exe`, type a name, done.
+- **A folder of games** (Battle.net, itch, or any folder with one sub-folder per game).
+- **A link or game ID:** a `steam://`, Epic, GOG, Ubisoft or Xbox link, or a web address. A plain number is taken as a Steam game ID.
 
-You can also drop files into the `Shortcuts` folder yourself. `.exe`, `.bat`, `.cmd` and `.appref-ms` files are the real thing, not shortcuts, so they start in their own folder and "Remove from list" only hides them.
-
-## Launcher tabs
-
-A slim line of text tabs next to the search box filters the list by the launcher a game comes from. The line is hidden while everything comes from one place.
-
-- Click a tab, press `Ctrl+Tab` / `Ctrl+Shift+Tab`, or press LB / RB on the pad.
-- Changing tab selects the first game of that tab and scrolls to the top.
-- Search and Sort work inside the chosen tab, and your choice is remembered.
-- A game's launcher is read from its link (`steam://`, Epic, `uplay://`, `shell:AppsFolder` and so on) or from the folder a `.lnk` points into. Anything else is "General".
-
-## Controls
-
-| Action | Keyboard / Mouse | Gamepad |
-|---|---|---|
-| Move | Arrows, Home/End, PageUp/PageDown | D-pad / left stick |
-| Launch | `Enter` or click | A |
-| Back / cancel | `Esc` | B |
-| Search | Just start typing, or `Ctrl+F` | RT, or A on the search box |
-| Clear search | `Esc` | n/a |
-| Game menu | Right-click a tile | Start |
-| Toggle favorite | Game menu | X |
-| Cycle sort | Sort button | Y |
-| Previous / next launcher tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` | LB / RB |
-| Settings | `Ctrl+,` | Back (Select) |
-| Jump to Exit / Minimize / Settings buttons | `Tab` | LT |
-| Add games | `Ctrl+O` | A on the **+** button |
-| Fullscreen toggle | `F11` | n/a |
-| Rescan and retry missing art | `F5` | n/a |
-| Exit the launcher at once | `Ctrl+Q` | n/a |
-| Exit the running game | Hold `Ctrl+Alt+Q` | Hold Back + Start |
-
-Launching shows a "Launching" card in the middle of the screen for 1.5 seconds; `Esc` or B cancels it. `Ctrl` + mouse wheel intentionally does nothing (no accidental zooming); tile size comes from **Layout** in Settings. The pad is ignored while another window (your game) has focus, and the mouse pointer hides while you use the pad or arrow keys.
-
-With only one launcher (no tabs), LB / RB page up and down instead.
+You can also drop files into `Shortcuts` yourself: `.lnk`, `.url`, `.exe`, `.bat`, `.cmd` and `.appref-ms` all become tiles, and the list updates live. A game's launcher is read from its link (`steam://`, Epic, `uplay://`, `shell:AppsFolder` and so on) or from the folder a `.lnk` points into. Anything else is **Others**.
 
 ### Game menu
 
-Right-click a tile (or press Start on the pad) for a short menu: **Launch**, **Add / Remove favorites**, **Change artwork**, **More artwork options**, **Show in folder** and **Remove / Delete from list**. The repair tools (change logo, try the next artwork, download artwork again, search by another name, use a SteamGridDB game ID, reset artwork) are on the **More artwork options** page.
+Right-click a tile, or press Start on the pad:
 
-### Exit, Minimize and Settings
+- **Launch** (or **Resume game** / **Switch to game**, **Pause game**, **Close game…** for a game that is already open)
+- **Add / Remove from favorites**
+- **Pin to Home / Unpin from Home**
+- **Change artwork…** and **More artwork options…** (change logo, try the next artwork, download again, search by another name, use a SteamGridDB game ID, reset)
+- **Show in folder**
+- **Remove from list…**
 
-The footer has three buttons: **Exit**, **Minimize** and **Settings**. Exit opens a card with **Restart PC**, **Shut down PC** and **Exit launcher**. Restart and Shut down ask first (the answer starts on No), and programs can still ask you to save. `Ctrl+Q` and **Exit launcher** in Settings close the launcher at once.
+## Playing, pausing and switching
 
-### Exiting a game
+When you launch a game, a "Launching" card with the game's logo shows for 1.5 seconds (`Esc` or B cancels it). Depending on **After launching a game** the launcher stays open, minimizes and returns when the game closes, or closes itself.
 
-While a game started from the launcher is running, hold **Back + Start** on the pad, or **Ctrl+Alt+Q** on the keyboard, for 1.5 seconds. A card appears on top of the game: "Do you want to exit the game?", with a reminder to save first, and Yes / No (it starts on No). Yes asks the game to close like a normal window and, if it is still running after 5 seconds, ends only that game's own process. Then the launcher comes back to the front. This works with **Keep open** and **Minimize** (with **Close**, the launcher is gone). A game running as administrator can only be closed if the launcher runs as administrator too.
+**Leave a game without closing it.** Hold **Back** on the pad, or **Ctrl + Alt + Q** on the keyboard, for 1.5 seconds while a game is running. The game's windows go to the taskbar, the game is paused, and the launcher fades in with that game's tile selected. Press A on the tile to resume.
+- The letter in Ctrl + Alt + letter is yours to choose in Settings and in the setup wizard.
+- Programs that must keep running in the background (Lossless Scaling and similar) are never frozen. Add your own with `BackgroundApps=` in `config.ini`.
+- Pausing is all or nothing. If any part of a game refuses (a game running as administrator, for example), everything already paused is released and the game keeps running.
+- **Auto-pause when I leave** is one row in a game's menu: **On**, **Off** or **Ask first**. The switch for all games is in Settings > Play > Pausing games (`PauseOnLeave=0` keeps every game running when you go to the launcher).
+- **Online and anti-cheat games** that dislike being frozen are not paused on their own. The first time you leave a game from the built-in list, a card asks **Pause it** or **Keep running** and remembers your answer. The list is not complete, so use the game's row for any other game. Settings > Play > Pausing games > **Games not paused** lists them, with **Reset all**.
 
-### On-screen keyboard (controller / touch)
+**Several games at once.** Launching a second game while one is open asks whether to pause the first, run both, or cancel (`AskBeforePause=0` pauses the first without asking). Choosing a running game's tile brings it forward instead of starting a second copy.
 
-D-pad moves, A types, X deletes, Y adds a space, LB / RB move the cursor, Back (Select) toggles shift, Start confirms, B cancels. The Paste key inserts the clipboard, handy for the API key. With a real keyboard and mouse you simply type.
+**Close a game.** Use **Close game…** in its menu. It asks first, closes the game like a normal window, and ends only that game's own processes if it does not exit in time. The launcher then returns to the front. A game running as administrator can only be closed if the launcher runs as administrator too.
+
+**Leaving the launcher.** The footer has **Exit**, **Minimize** and **Settings**. Exit opens a card with **Restart PC**, **Shut down PC** and **Exit launcher**; Restart and Shut down ask first, and the answer starts on No. If games are still open the launcher warns you and closes the ones it started. `Ctrl+Q` exits at once. Closing the launcher from the taskbar (thumbnail X, right-click, `Alt+F4`) opens the same Exit card instead of closing it.
+
+If a launcher is ever killed from outside while games are paused, it releases them on its next start.
+
+## Controls
+
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Move | Arrows, Home/End, PageUp/PageDown | D-pad / left stick |
+| Launch / resume | `Enter` or click | A |
+| Back / cancel | `Esc` | B |
+| Search | Just type, or `Ctrl+F` | RT, or A on the search box |
+| Game menu | Right-click a tile | Start |
+| Toggle favorite | Game menu | X |
+| Cycle sort | Sort button | Y |
+| Previous / next tab | `Ctrl+Tab` / `Ctrl+Shift+Tab` | LB / RB |
+| Settings | `Ctrl+,` | Back (Select), tap |
+| Jump to Exit / Minimize / Settings | `Tab` | LT |
+| Add games | `Ctrl+O` | A on the **+** button |
+| Controls guide | `F1` | Hold L3 + R3 |
+| Fullscreen toggle | `F11` | n/a |
+| Rescan and retry missing art | `F5` | n/a |
+| Exit the launcher | `Ctrl+Q` | n/a |
+| Leave a running game | Hold `Ctrl+Alt+Q` (letter is configurable) | Hold Back |
+
+The pad is ignored while another window (your game) has focus, and the mouse pointer hides while you use the pad or arrow keys. `Ctrl` + mouse wheel intentionally does nothing, so you never zoom by accident. While artwork downloads, input is paused for a moment, and `Ctrl+Q` still exits. While a card or menu is open, `Alt+Tab` and the Windows keys are ignored on purpose, against accidental presses.
+
+**On-screen keyboard:** D-pad moves, A types, X deletes, Y adds a space, LB / RB move the cursor, Back toggles shift, Start confirms, B cancels. The Paste key inserts the clipboard, handy for the API key.
 
 ## Settings
 
-| Section | Options |
+Open it from the footer, with `Ctrl+,`, or with the pad's Back button. It has five tabs, switched by clicking, `Ctrl+Tab`, or LB / RB. `Esc` or B **saves** and closes; **Discard** throws changes away. On small screens (720p, or 150% scaling and up) it scrolls while Exit, Cancel and Save stay visible.
+
+| Tab | What is in it |
 |---|---|
-| **Appearance** | Color mode (Dark / Light / System), accent colour, text size, layout (Immersive / Compact), background picture and dimming, dim behind menus, fade menus |
-| **Sound and intro** | Interface sounds, play intro video on/off, custom video, reset to default |
-| **Controller** | Game controller on/off, button glyphs (Minimal / Xbox / PlayStation / Nintendo) |
-| **Behavior** | Display mode, after launching (Keep open / Minimize / Close), exit game shortcut, start with Windows |
-| **Games and launchers** | Hide launcher windows, block Steam Input double presses |
-| **Artwork** | SteamGridDB API key |
-| **Setup** | Run the setup wizard again |
-| **Troubleshooting** | Startup self-check, detailed log |
-| **Updates** | New update check, Update, Rollback |
-| **About** | Version, and a "Buy me a coffee" button |
+| **Look** | Accent color, text size, text shadow, color mode, layout, background picture and darkness, darken behind menus, fade menus, battery percentage, every sound (interface sounds, sound when scaling starts), intro video |
+| **Play** | Display mode, after launching a game, exit shortcut and its letter, start with Windows, hide launcher windows, pausing games |
+| **Input** | Game controller on/off, button icons, controls guide, fix double button presses (Steam Input) |
+| **Library** | SteamGridDB API key, setup wizard, automatic backup and restore, delete shortcuts, artwork cache |
+| **More** | Xbox Mode, Lossless Scaling, startup self-check, detailed log, updates and rollback, About with the Disclaimer and a "Buy me a coffee" button |
 
-In Settings, `Esc` or B **saves** and closes; **Discard** throws changes away. On small screens (720p, or 150% scaling and up) the window scrolls, while Exit, Cancel and Save stay visible at the bottom. Down / Up (or `Tab` and the D-pad) move through every control, down to the About row.
+**Hide launcher windows** minimizes the window of Steam, Epic, GOG Galaxy, Ubisoft Connect, the EA app, the Xbox app or Battle.net for a while after a game from that launcher starts. Only those windows are touched, never the game, and each one at most three times, so you can still open it yourself.
 
-**Color mode** applies when you save Settings. **System** follows the Windows app mode.
+**Fix double button presses** (Block Steam Input double presses) ignores the keyboard keys and mouse clicks that Steam Input sends for a held pad button while Steam is running. Steam itself is not changed.
 
-**Button glyphs** only change how buttons are *shown*. The launcher always reads the pad as an Xbox (XInput) pad, so the bottom button always selects, whatever glyph set you pick.
-
-**Hide launcher windows** minimizes the window of Steam, Epic, GOG Galaxy, Ubisoft Connect, the EA app, the Xbox app or Battle.net for a while after a game from that launcher starts. Only those launcher windows are touched, never the game, and each one is minimized at most three times, so you can still open it yourself.
-
-**Block Steam Input double presses** ignores the keyboard keys and mouse clicks that Steam Input sends for a held pad button while Steam is running, so one press no longer arrives twice. Steam itself is not changed.
+**Button icons** only change how buttons are *shown*. The launcher always reads the pad as an Xbox (XInput) pad.
 
 ### Start with Windows
 
-Turn on **Start with Windows** in Settings > Behavior (or on page 5 of the setup wizard) to open the launcher when you sign in. It is off by default.
-
-- It adds one value to your own `HKCU` Run key. No administrator rights, no scheduled task, nothing system-wide. Turning it off removes the value.
-- It also sets Windows' own `StartupDelayInMSec` to 0 for your account, so the launcher opens as soon as the desktop has loaded instead of about 10 seconds later. **This applies to your other startup apps too** and takes effect at the next sign-in. Turning the switch off removes the 0 again, but only if it is 0, so a delay you set yourself is never touched.
-- If you switched the entry off in Task Manager > Startup apps, turning the switch on here turns it on again.
-- If you move or rename the folder, the stored path is corrected at the next start.
-- Windows starts these items after the desktop has loaded, so the launcher cannot appear before the taskbar. Its fullscreen window covers the taskbar as soon as it is up.
-- **Turn it off before you delete the folder**, so no startup entry is left behind.
+Off by default. When on, it adds one value to your own `HKCU` Run key: no administrator rights, no scheduled task, nothing system-wide. It also sets Windows' `StartupDelayInMSec` to 0 for your account so the launcher opens as soon as the desktop has loaded. **That applies to your other startup apps too** and takes effect at the next sign-in. Turning the switch off removes the 0 again, but only if it is 0, so a delay you set yourself is never touched. If you move or rename the folder, the stored path is corrected at the next start. **Turn it off before you delete the folder.**
 
 ### Updates
 
-Opening Settings reads the GitHub releases of this project once (cached for 10 minutes). Nothing runs by itself in the background.
-
-- A newer release shows **New Update** and an **Update** button. It asks Yes / No first, then downloads `GameLauncher.exe` and checks it (https, size, MZ header, and SHA-256 when GitHub provides one). The running exe is renamed to `.old` (never overwritten) and the launcher restarts.
-- **Rollback** goes back to the newest release older than the build you run, the same way.
+- The launcher looks for a new release **once a day** at start-up (switch it off in Settings > More, or `AutoUpdateCheck=0`). A small dot on Settings tells you when one is waiting. With the check off, it only looks when you open Settings.
+- **Update** asks first, then downloads `GameLauncher.exe` and checks it (https, size, MZ header, and SHA-256 when GitHub provides one). The running exe is renamed to `.old`, never overwritten, and the launcher restarts. You can also choose to not be reminded about a version.
+- **Rollback** goes back to the newest release older than the one you run, the same way.
 - Your `config.ini`, `library.json`, `Cache\` and `Shortcuts\` are never touched.
 
-### Extra `config.ini` options
+## Xbox Mode
+
+On Windows 11 handhelds and PCs with Xbox mode, GameLauncher can be added to Windows' **Choose home app** list. Find it in **Settings > More > Xbox Mode**.
+
+- Windows only lists packaged apps, so **Add** registers a small loose package next to the exe (the exe is not copied or moved). That needs one administrator (UAC) prompt, and it is the only time the launcher asks for it.
+- Before anything changes, the launcher saves the affected registry values to `Backup\XboxHome-registry.reg`, a normal `.reg` file you can double-click to put things back by hand.
+- **Restore** needs no administrator. If GameLauncher is your home app, it puts your previous choice back first, then removes the package and the generated files.
+- The launcher never sets the home app itself. You pick it in Windows Settings > Gaming > Xbox mode.
+- Needs Windows 11 24H2 or later with Xbox mode. On other versions the section says so plainly.
+
+## Lossless Scaling
+
+Optional, for people who own [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/). GameLauncher is independent of it and is not endorsed by its makers.
+
+- **Off by default.** Turn it on in **Settings > More > Lossless Scaling**. A short notice opens first (what it changes, independent tool, own risk) with Cancel selected.
+- Then open a game's menu and choose **Lossless Scaling** to give that game its own page: **Use for this game**, **Frame generation** (x2, x3, x4 or Adaptive with a Target FPS), **Flow scale**, **FPS counter**, **Performance mode**, scaling type and sharpness, **Scaling delay**, **Capture method** and more. Rows apply at once, and options you do not change follow Lossless Scaling's own Default profile (**Default settings** at the end of the list opens the app).
+- The launcher finds Lossless Scaling wherever it is installed, writes the game's profile, starts it quietly with the game, restarts it fresh when you resume a game, and closes it when the game ends. If scaling does not begin, it nudges the game window to the front.
+- **Sound when scaling starts** (Settings > Look) plays one short chime when Lossless Scaling's scaling window comes up.
+- Covers of games that use it get an **LS** tag. **Games using it** lists them, with **Reset all**.
+- It edits Lossless Scaling's `Settings.xml` (see [Files outside the folder](#files-outside-the-folder)). The profiles it adds are listed in `lossless-profiles.txt` and removed when you turn the option off.
+- Some online and anti-cheat games do not like Lossless Scaling, pausing or administrator rights. Check the game's rules.
+
+## Backup and repair
+
+- **Automatic backup** (off by default; Settings > Library): once a day at start-up, if your shortcuts changed, `config.ini`, `library.json` and the shortcut files are copied to `Backup\Auto\<date>`. The newest 5 are kept.
+- A safety copy is **always** made before a bulk repair or a restore, whatever the switch says.
+- **Restore shortcuts** puts your shortcuts back from an earlier copy. Nothing is deleted.
+- **Moved games:** if a shortcut's game moved to another drive letter, the launcher offers to repair it, then offers to repair every other shortcut that moved the same way.
+
+### Delete shortcuts
+
+**Settings > Library > Delete shortcuts** tidies a big library. Each action asks first, saves a safety copy (so **Restore shortcuts** can undo it) and happens at once, even if you press Discard.
+
+- **Duplicates:** shortcuts that start the same thing count as one game; all but one are removed, keeping the favorite, then a pinned one, then the one played last.
+- **By tab:** removes every shortcut of one launcher tab.
+- **Broken shortcuts:** `.lnk` files whose game file is really gone from a drive that is plugged in.
+- **Hidden games:** shows the programs you removed from the list earlier.
+- **All shortcuts:** asks twice.
+
+Only a `.lnk` / `.url` sitting directly in `Shortcuts` and the launcher's own saved capsules and logos can be deleted. A program (`.exe`, `.bat`, `.cmd`, `.appref-ms`) is only hidden, a running game is left alone, and a game's files are never touched.
+
+## `config.ini` options
+
+Everything in Settings is saved here, next to the exe. These are the ones worth knowing about:
 
 | Key | Meaning |
 |---|---|
 | `ColorMode=Dark` | `Dark`, `Light` or `System` (follows the Windows app mode) |
-| `ReturnDelay=2` | Seconds to wait after the game closes before the launcher returns (1-15) |
-| `StartWithWindows=1` | Open the launcher when you sign in to Windows (off by default) |
-| `SmoothScroll=0` | Sleep for one refresh between frames instead of waiting for the monitor (default 1) |
-| `FadeMenus=1` | Soft fades for menus, windows, the intro and game launch (off by default) |
-| `DimDialogs=1` | Darken the launcher behind open menus (off by default) |
-| `Glyphs=Xbox` | How controller buttons are shown: `Minimal`, `Xbox`, `PlayStation` or `Nintendo` |
-| `HideLaunchers=0` | Do not minimize the Steam / Epic / ... window after a game starts |
-| `BlockSteamInput=0` | Do not ignore the keys and clicks Steam Input adds to a pad button |
-| `ExitCombo=0` | Turn off the exit-game card (Back + Start / `Ctrl+Alt+Q`) |
-| `HideCursor=0` | Keep the mouse pointer visible while using the pad or keyboard |
+| `TileWidth=200` | Tile width in pixels (120-360) |
+| `OpenOnHome=1` | Open on Home. `0` opens on the tab you used last |
+| `ReturnDelay=2` | Seconds to wait after a game closes before the launcher returns (1-15) |
+| `ExitKey=Q` | The letter of Ctrl + Alt + letter (A-Z) |
+| `ExitCombo=1` | `0` turns off the hold-to-leave-a-game shortcut |
+| `PauseOnLeave=1` | `0` leaves the game running instead of pausing it when you go to the launcher (replaces `GoToLauncherSuspends=` and `PauseGameOnCard=`) |
+| `AskBeforePause=1` | `0` pauses the open game without asking when you start another |
+| `UseLosslessScaling=0` | `1` turns on the Lossless Scaling feature |
+| `ScalerChime=1` | Sound when scaling starts (on for new folders) |
+| `Layout=Immersive` | `Immersive`, `Spotlight` or `Marquee` |
+| `TextSize=Medium` | `Small`, `Medium` (shown as Normal in Settings) or `Large` |
+| `TextShadow=1` | `0` turns the soft text shadow off |
+| `BatteryPercent=0` | `1` shows the battery percentage |
+| `PauseNavOnFetch=1` | `0` lets you move around while artwork downloads |
+| `BackgroundApps=` | Extra programs, separated by commas, that must keep running and are never paused |
+| `StartWithWindows=0` | Open the launcher when you sign in |
+| `AutoUpdateCheck=1` | Daily check for a new release |
+| `AutoBackup=0` | Daily backup of shortcuts at start-up |
+| `FadeMenus=1` / `DimDialogs=1` | Soft fades, and darkening behind open menus |
+| `Glyphs=Xbox` | `Minimal`, `Xbox`, `PlayStation` or `Nintendo` |
+| `HideLaunchers=1` | Minimize Steam / Epic / ... windows after a game starts |
+| `BlockSteamInput=1` | Ignore the keys and clicks Steam Input adds to a pad button |
+| `HideCursor=1` | `0` keeps the mouse pointer visible while using the pad or keyboard |
+| `SmoothScroll=1` | `0` makes the frame loop sleep one refresh instead of waiting for the monitor |
+| `Sounds=1` | `0` turns off interface sounds |
 | `TestLog=1` | Startup self-check: a PASS / WARN / FAIL checklist in `log.txt` |
 | `Debug=1` | Detailed log, also records every pad button press (leave at 0 normally) |
-| `PerfLog=1` | Also turns on the detailed log |
-| `Sounds=0` | Turns off interface sounds |
+| `PerfLog=1` | Frame-timing lines in `log.txt` |
 
 ## Files
 
@@ -234,34 +306,53 @@ Everything lives next to the exe:
 
 | File / folder | Purpose |
 |---|---|
-| `config.ini` | Settings (API key, color mode, sort, tile size, window position, accent colour, and so on) |
-| `library.json` | Per-game choices (art and logo picks, name overrides, last played, hidden files, and games SteamGridDB has no art for, which are remembered for 14 days) |
+| `config.ini` | Settings (API key, color mode, sort, tile size, window position, accent color, and so on) |
+| `library.json` | Per-game choices: art and logo picks, name overrides, last played, favorites, pins, hidden files, and games SteamGridDB has no art for (remembered for 14 days) |
 | `background.*` | Your chosen background picture |
-| `Cache\covers\` | Downloaded capsule artwork |
-| `Cache\logos\` | Downloaded game logos |
-| `log.txt` | Small rolling log (start-up settings, launches, artwork matches and failures, errors) |
+| `Cache\covers\`, `Cache\logos\` | Downloaded capsule artwork and game logos |
 | `Shortcuts\` | Your shortcuts and game files |
+| `Backup\` | Automatic and safety copies, and the Xbox Mode registry backup |
+| `lossless-profiles.txt` | Only while Lossless Scaling is on: the profiles the launcher added to Lossless Scaling's file |
+| `log.txt` | Small rolling log: start-up settings, launches, artwork matches, errors |
+| `suspended.txt` | Only while games are paused: lets the next start release them if the launcher was killed |
 | `GameLauncher.exe.old` | Only after an update or rollback: the previous exe |
+
+### Files outside the folder
+
+Only while you have the option on. Everything else stays in the launcher folder. The same list is on the Disclaimer page (Settings > More > About).
+
+| Option | What goes outside the folder |
+|---|---|
+| Start with Windows | One startup entry (`HKCU\...\Run`, value `GameLauncher`) and Windows' startup delay (`StartupDelayInMSec = 0`). Turning it off removes both. |
+| Xbox Mode | A package registered with Windows, Developer Mode on for one step and put back (administrator permission), and a spare copy of `Backup\XboxHome-registry.reg` in `%LOCALAPPDATA%\GameLauncher`. Turn off puts everything back. |
+| Lossless Scaling | One profile per game in `%LOCALAPPDATA%\Lossless Scaling\Settings.xml`, plus two safety copies beside it. Removed when you turn the option off. |
+| Restart as administrator | Nothing is written. Games started while it runs may run as administrator too. |
+
+To remove GameLauncher completely, turn those options off first, then delete the folder.
 
 ## Troubleshooting
 
-- **Wrong art on a game:** open its menu, then **More artwork options**, and choose **Try the next artwork** or **Search by another name**.
-- **A tile looks wrong:** press `F5` to rescan. It also asks SteamGridDB again about games that had no art.
-- **No artwork at all:** check that your SteamGridDB API key is set in Settings, then see `log.txt` for which search term matched or failed.
-- **A launcher shows "Not detected" or lists no games:** you can still click it and choose the folder where its games are installed.
-- **A game launches twice, or a menu opens and closes by itself:** Steam Input may be turning pad buttons into keys. Make sure **Block Steam Input double presses** is on in Settings.
-- **A launcher window pops up over the game:** make sure **Hide launcher windows** is on in Settings.
-- **Intro video doesn't play:** if it can't start within 8 seconds the launcher starts normally; `log.txt` says why.
-- **Launcher doesn't return after a game closes:** check `log.txt` for what it tracked, and try increasing `ReturnDelay`.
-- **Something doesn't work and you're not sure why:** switch on **Startup self-check** in Settings > Troubleshooting and restart. `log.txt` then lists what passed and what didn't.
-- **Start with Windows does nothing:** check Task Manager > Startup apps. If the entry is switched off there, turn Start with Windows off and on again in Settings. If you moved the folder, start the launcher once from its new location so the path is corrected.
-- **Scrolling stutters on your PC:** try `SmoothScroll=0` in `config.ini`, and switch on **Detailed log** in Settings > Troubleshooting so `log.txt` has more to show.
-- **Update or Rollback shows nothing:** it needs an internet connection and a release that has an asset named `GameLauncher.exe`. See `log.txt` for details.
+- **Wrong art on a game:** open its menu, choose **More artwork options…**, then **Try the next artwork** or **Search by another name**.
+- **A tile looks wrong, or art is missing:** press `F5`. It rescans and asks SteamGridDB again about games that had no art.
+- **No artwork at all:** check that your API key is set in Settings > Library, then see `log.txt` for which search term matched or failed.
+- **A launcher shows "Not detected" or lists no games:** click it anyway and choose the folder where its games live.
+- **A game launches twice, or a menu opens and closes by itself:** Steam Input may be turning pad buttons into keys. Turn on **Fix double button presses** in Settings > Input.
+- **A launcher window pops up over the game:** turn on **Hide launcher windows**.
+- **A game would not pause:** games running as administrator cannot be paused unless the launcher runs as administrator too.
+- **Launcher does not return after a game closes:** check `log.txt` for what it tracked, and try a larger `ReturnDelay`.
+- **The controller stops responding:** the log says why. Switch on **Detailed log** in Settings > More and try again.
+- **Intro video does not play:** if it cannot start within 8 seconds the launcher starts normally. `log.txt` says why.
+- **Start with Windows does nothing:** check Task Manager > Startup apps. If the entry is off there, turn the switch off and on again in Settings > Play.
+- **The launcher will not respond for a moment:** while artwork downloads, input is paused on purpose. It ends when the downloads end (`PauseNavOnFetch=0` turns it off).
+- **Lossless Scaling does not scale a game:** check that the game's page says **Use for this game**, then switch on **Detailed log** in Settings > More and look for the `[switch]` lines in `log.txt`.
+- **Scrolling stutters:** try `SmoothScroll=0` and switch on **Detailed log**.
+- **Update or Rollback shows nothing:** it needs an internet connection and a release with an asset named `GameLauncher.exe`. See `log.txt`.
+- **Not sure what is wrong:** switch on **Startup self-check** in Settings > More and restart. `log.txt` then lists what passed and what did not.
 - **SmartScreen warning:** Windows may warn about an unsigned exe. Click **More info** > **Run anyway** if you trust the source, or build it yourself with `build.bat`.
 
 ## Privacy
 
-GameLauncher only connects to the internet to look up artwork on `www.steamgriddb.com` (with your own API key) and to check for or download a release from GitHub when you open Settings or choose Update / Rollback. Everything it saves stays in its own folder.
+GameLauncher connects to the internet only to look up artwork on `www.steamgriddb.com` (with your own API key) and to check for, or download, a release from GitHub (a daily check by default, plus when you open Settings or choose Update / Rollback). Nothing runs in the background otherwise. Everything it saves stays in its own folder, except for the optional files listed under [Files outside the folder](#files-outside-the-folder).
 
 ## Community and support
 
@@ -269,7 +360,7 @@ Questions, bug reports or ideas? Join the Discord:
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ufbWKYmd5P)
 
-You can also open an [issue](https://github.com/lethalchronus/GameLauncher/issues) on GitHub. If you attach `log.txt`, check it first, since it can contain file paths.
+You can also open an [issue](https://github.com/lethalchronus/GameLauncher/issues). If you attach `log.txt`, check it first, since it can contain file paths.
 
 ## Contributing
 

@@ -20,14 +20,18 @@ or tell me on [Discord](https://discord.gg/ufbWKYmd5P).
 - **Artwork** comes from [SteamGridDB](https://www.steamgriddb.com/) at run
   time and is not part of this project. It belongs to its creators and the
   game publishers.
-- **Trademarks:** Steam, Epic Games, GOG, Ubisoft, Xbox, EA and other names
-  belong to their owners. This project is not affiliated with or endorsed by them.
+- **Trademarks:** Steam, Epic Games, GOG, Ubisoft, Xbox, EA, Lossless Scaling
+  and other names belong to their owners. This project is not affiliated with or endorsed by them.
 - **Unsigned exe:** Windows SmartScreen may warn you. Click **More info > Run
   anyway** if you trust it, or build it yourself from source with `build.bat`.
+- **Optional tools:** Lossless Scaling support is for people who own it. It is
+  a separate program that this project does not make, bundle or endorse.
 - **No warranty:** the software is provided "as is" (see the license). Use it
   at your own risk.
 - **Privacy:** the app only contacts SteamGridDB (artwork) and GitHub (update
-  check from Settings). Everything it saves stays in its own folder.
+  check). Everything it saves stays in its own folder, except for optional
+  features you turn on yourself (Start with Windows, Xbox Mode, Lossless
+  Scaling). Settings > More > About > Disclaimer lists exactly what they write.
 
 ## Contributing
 

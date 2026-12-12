@@ -1,12 +1,12 @@
 // GameLauncher - portable shortcut launcher with SteamGridDB capsule art.
-// Everything it reads or writes lives next to the exe (config.ini, library.json, Cache\, Shortcuts\, log.txt).
+// Everything it reads or writes lives next to the exe (config.ini, library.json, Cache\, Shortcuts\, log.txt), except the optional files and settings that Settings > More > Disclaimer lists.
 // Compile with build.bat (csc.exe from .NET Framework 4.x). Source is C# 5 compatible on purpose.
 //
 // ======================================================================================================================
 //  >>> AI / ASSISTANT: READ THIS FIRST <<<
 //  This file carries its own version number and its own working rules, so you do not need to be told them.
 //
-//  VERSION 2.76.1 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
+//  VERSION 2.125.0 (Stable)              <- the single source of truth is AppInfo.Version / AppInfo.Channel below
 //
 //  BEFORE YOU EDIT
 //   1. Tell the user which VERSION you are working from. If the user mentions a different or newer version number than the
@@ -29,6 +29,198 @@
 // ======================================================================================================================
 //
 //  CHANGELOG (newest first; version numbers only, no dates)
+//   2.125.0 [New User Defaults] (minor; no new config key; NOT compiled and NOT run: no C# compiler was available) Request: rename Default settings, new-user defaults, tidy Settings, shorter notices, wizard text cut off, no three dots, no mention of other launchers by name in the changelog or README.
+//          (1) The Lossless Scaling page row "Default settings" is now "Change default settings" (it still opens Lossless Scaling).
+//          (2) A BRAND NEW folder (no config.ini yet) starts with: After launching = Minimize, Fade menus on, Darken behind menus on, Display mode = Fullscreen, Layout = Immersive, Pause the game when I leave it on, Text shadow on, Sound when scaling starts on, Background darkness = Light (BgDim=0), Startup self-check on (TestLog=1), Automatic backup on, Text size = Normal (TextSize=Medium). Settings.ApplyNewUserDefaults runs once, right after the load, only when config.ini did not exist; the setup wizard then shows these choices. An existing config.ini is never changed, so nobody else gets different behaviour.
+//          (3) SETTINGS: "Sound when scaling starts" moved from More > Lossless Scaling to Look > Sound and intro, so every sound is in one place; "Text shadow" moved from Background and menus to Colors and text, beside Text size. Nothing else moved; the other rows were checked and already sit under the right tab.
+//          (4) NOTICES: the Xbox Mode, Lossless Scaling and Restart as administrator notices are shorter and keep the same points (what changes, administrator permission, independent tool, own risk and no warranty, "turning it on means you accept this"). The Disclaimer page is unchanged.
+//          (5) SETUP WIZARD: the hint of Button icons (page 4) was cut by the bottom of the page; the two long hints on page 6 did not fit their boxes; the page subtitles of pages 4 and 6 were wider than the window. All shortened.
+//          (6) NO THREE DOTS: every button, row, status and menu label that ended in three dots (Choose, Run, Restore, Turn on, Counting, Checking GitHub, Fetching art, Close game and so on) now has none, and the thumbnail placeholder dots in the artwork picker are gone. Kept on purpose: a name or hint that is too long for its box is still cut with the Windows ellipsis (without it a cut name would look like a typo), and log.txt / code comments are unchanged.
+//          Not changed: any config key, how settings are read or saved, the Lossless Scaling, pause, hook and focus logic, the Xbox Mode steps, the Disclaimer page.
+//   2.124.2 [Empty Footer] (patch; no new config key; NOT compiled and NOT run: no C# compiler was available) From the v2.124.1 log (08:02:35 to 08:02:57, after Delete all shortcuts): with no games the launcher drew no Exit / Minimize / Settings buttons, because the empty-list branch of TileGrid.OnPaint returned before DrawFooter, yet the buttons still answered to the mouse, Down / Enter and LT, invisibly; the only way out left was the taskbar (the log ends with the Jump List close). (1) The footer (Exit, Minimize, Settings) is now drawn in every empty state too (no games, no favorites, no search match, nothing pinned on Home); the hint bar shows there only while the header or the footer has the selection, so a list hint such as "A  Select" never points at nothing. (2) Wording, in the macOS manner (plain, friendly, one idea per line): the empty-list lines say "No games yet" and "Use the + button..." (Home and All now agree), and the sub-lines of Settings rows (display mode, pausing, backup, restore, broken shortcuts, self-check, detailed log, deep trace, updates, scaling chime) were reworded with the same meaning; no row, button or switch changed its name or its place. Not changed: what any option does.
+//   2.124.1 [Delete Guard] Request: make sure the new delete options can never delete actual game files. DeleteRun now refuses to remove anything but (1) a .lnk / .url that sits directly in the Shortcuts folder (IsOwnShortcutFile: right extension, not a folder, parent folder is exactly Paths.Shortcuts) and (2) the launcher's own cached capsule / logo (IsOwnArtFile: inside Paths.Covers / Paths.Logos). Anything else is counted as "could not be removed" and logged, never deleted. A program (.exe / .bat / .cmd / .appref-ms) is still only hidden, and a shortcut is only ever deleted as a file: its target (the game) is never opened for writing. (patch; no new config key; NOT compiled (no C# compiler was available) and NOT run on Windows)
+//   2.124.0 [Delete Shortcuts] Request: add Delete all shortcuts, by category or tab, duplicates and anything else that makes sense to the Settings related to them; the hint and the pill must be covered too. New Settings > Library > DELETE SHORTCUTS with five rows: (1) Duplicates: shortcuts that start the same thing (same Steam app id, same link, or same .lnk target + arguments) count as one game; all but one are removed, the one kept is the favorite, then the pinned, then the one played last, then the shortest file name. (2) By tab: a menu of the launcher tabs with their counts (Steam, Epic, GOG, Ubisoft, Xbox, EA, General), then the same confirm. (3) Broken shortcuts: .lnk files whose game file is really gone (a plain drive-letter path that does not exist on a drive that is plugged in; links, store apps and unreadable paths are never counted). (4) Hidden games: shows the programs (.exe / .bat / .cmd / .appref-ms) that were removed from the list earlier, in the list again. (5) All shortcuts: asks twice. Rules shared with Remove game: a shortcut (.lnk / .url) is deleted with its capsule, logo and saved choices; a program is only hidden, never deleted; a running or suspended game is left alone. A safety copy ("before delete") is saved first, so Restore shortcuts can bring them back. Each action happens at once, even if Discard is pressed (like Clear in ARTWORK CACHE). HINT: every row's grey line is live (counts, "Counting..." while duplicates are still being read), and the footer hint bar is redrawn after a delete (UpdateHints). PILL: the result ("Removed 12 duplicates", "Removed 3 Steam shortcuts", "Showing 2 hidden games again", plus "N running left alone" / "N could not be removed" when it applies) is shown in the launcher's message pill as soon as Settings closes, because Settings covers the pill while it is open. Not changed: Remove game on a single game, Restore, the watcher, any config key. (minor; no new config key; NOT compiled (no C# compiler was available) and NOT run on Windows)
+//   2.123.11 [Fast Tab Covers] Request: switching quickly from tab to tab, some covers of the tab you land on never load. Cause (read from the code; no log of it was uploaded): a cover job remembers the position the game had in the list when it was queued. After a quick tab change that position belongs to the old list. (1) A job that was skipped because its (old) row looked out of range cleared the game's Decoding flag but did not ask for the cover again (only an outdated job did), while the same game could be on screen in the new tab and had been passed over by EnsureImages because Decoding was still set: nobody asked again and the tile stayed blank. A skipped job now always runs EnsureImages. (2) A cover that finished decoding for a game that had moved to another place in the list was thrown away and decoded again; the game is now looked up in the current list and the cover is kept. (3) An exception inside a decode left Decoding set for good (that tile stayed blank for the whole session); it now clears the flag and marks the art as failed like any other undecodable file. Not changed: the decoder order, WPF decoding, the tile cache, the rows kept around the view, every setting. (patch; no new config key; NOT compiled (no C# compiler was available) and NOT run on Windows)
+//   2.123.10 [Smaller Text Sizes] Request: Small becomes the new Normal and Normal becomes the new Large. The one line that sets Theme.TextScale now reads Small 1.0, Normal 1.2, Large 1.4 (it was 1.2 / 1.4 / 1.7), so Normal looks exactly as Small did and Large exactly as Normal did, everywhere (header, tabs, tiles, footer, Home, menus). The old Large (1.7) is gone and Small is the new, even step below (1.0, the size before v2.66.0). The saved words are unchanged (TextSize=Small, Medium or Large; Medium is still shown as Normal), so nothing is converted: a config that says Normal now gets the smaller look, one that says Small gets the smallest, one that says Large gets what Normal was. Home's own cap (Math.Min(TextScale, 1.4)) is untouched, so it now only limits nothing: Large is the old Normal. (patch; no new config key; NOT compiled (no C# compiler was available) and NOT run on Windows)
+//   2.123.9 [Header Footer Polish] Request: rework the header and the bottom of all three layouts, check what is wrong first, break nothing. Found from the Immersive / Spotlight / Marquee screenshots and the code: (1) in Spotlight and Marquee the header has no bar and its quiet text (count, tabs, clock, battery %, battery outline, LB / RB) used the grey Muted colour straight on the wallpaper, so it washed out on a bright picture; (2) the tab labels there had a hard, opaque 1 px diagonal shadow that made them look doubled, and Home with its green number had none; (3) the battery sat about 19 px from the clock, not the 10 intended, because the clock was drawn with GDI+ (hidden padding) but measured with GDI; (4) in a narrow window (about 1100 dp or less) the search box took the room and the tabs got none (with a pad connected the LB / RB badges alone need about 150 px), and at the 720 px minimum the search box ran over the count; (5) the clock column was sized for "00:00 PM" only, so a longer time format could push the battery into the buttons; (6) the header side margin was 28 but the footer, the hint bar and the message pill use 36, so their edges did not line up; (7) a footer label could wrap if GDI and GDI+ measured it a pixel apart. Fixes: Backdrop.PaintBar draws a soft shade behind the see-through header (strongest at the top, gone at the header edge, so no seam; the form and each header control draw the same slice); Backdrop.BarText (full text colour on the see-through bar, Muted on the solid one) for count, clock, battery and tabs; the hard tab shadow is gone; clock, count and battery % use StringFormat.GenericTypographic so drawing and measuring agree; ClockWidth fits the widest of a few sample times and is cached; Backdrop.EdgePx = 36 is the one side margin for header and footer; LayoutControls shrinks the search box first (not below 130 dp), then hides the count, so the tabs keep at least 300 dp when the window allows; footer labels are NoWrap. Not touched: the solid bar of Immersive (same look, only the margin and the exact clock / battery spacing), tiles, Home, menus, Settings, input, any config key. (patch; no new config key; NOT compiled (no C# compiler was available) and NOT run on Windows: please build it and look at all three layouts, at a narrow window, and with Light mode)
+//   2.123.8 [Chime Every Scale] Request: the chime plays every time Lossless Scaling scales (launch, resume, restart, recovery), no longer once per visit to a game. Still one note; a scaling window only swapped for another one stays silent. (patch; no new config key; NOT run on Windows)
+//   2.123.7 [One Chime] From the v2.123.6 log. (1) The chime is one note (two notes were heard as two chimes) and plays once per visit to a game; it also played twice at 19:06:18 and 19:06:22 because a pending settings restart ran on top of an already scaled game: a change is now applied before a switch brings the game forward. (2) Switching right after a change left Lossless Scaling closed for 13 s (19:05:21): fixed. (3) A switch could focus Parasite Eve 2's 22 x 22 helper window: normal windows are chosen first. (4) A Lossless Scaling that had scaled another game did not take the next one (19:09:11, 19:09:30): after one failed nudge it is started fresh, once. (5) No false NOT SCALED line after you go back to the launcher. (patch; no new config key; NOT run on Windows)
+//   2.123.6 [Game Stays Front] The v2.123.5 log (18:49 to 18:51, eight resumes of Parasite Eve 2, each after a change on its Lossless Scaling page) had four resumes that stayed unscaled until the person touched the screen or clicked the game ("NOT SCALED", and several "[scale] check: in front: LosslessScaling [HwndWrapper...]"). Cause: every time Lossless Scaling starts fresh (the restart that applies a changed option, or a start after it was closed) its own main window takes the focus for a moment and is then tucked away, which leaves NOTHING in front; the focus hook only repaired a window of the game's own launcher, so with Lossless Scaling's window or the desktop in front it waited and gave up silently after 15 s, and Lossless Scaling never saw the game come to the front. Now (1) ScalerRefront: when the focus sits on Lossless Scaling's own settings window, on nothing, or on the desktop / taskbar for 0.35 s while a game that uses Lossless Scaling is up, the game's window is brought back to the front (at most 8 times, never during a focus nudge, a hold of Back, an exit or an open card; the task switcher and any program the person chose are never touched); it runs in the focus hook and in a short keeper (ScalerRefrontWatch, 10 s) that starts right when the launcher starts or restarts Lossless Scaling instead of waiting 4 s; (2) a resume or a new game window that finds Lossless Scaling closed now starts it at once (the guard waited for two 2 s checks: the 18:49:39 resume had no Lossless Scaling for the 6 s it was in front); (3) the guard's limit of 3 restarts per game is counted again after Lossless Scaling has run for 20 s, so it cannot run out during a long session. (patch; no new config key)
+//   2.123.5 [Follow Default] The person's log (18:37:12 to 18:37:28): the Default profile was changed in Lossless Scaling (opened with "Default settings"), Brotato was resumed and kept its old values, although none of its options had been changed on its page. Lossless Scaling itself never passes Default profile changes on to a game's profile (each profile is a full copy), and the launcher only wrote the fields a game had chosen, so every other field kept the value copied when the profile was first made. Now each time the profiles are written (a launch, a resume, a setting change), every option a game has NOT chosen on its page (the page's options and the frame generation fields; AutoScale stays on) is set to the Default profile's current value. Chosen options are untouched, and so are fields the launcher does not show (crop, hotkeys). A change of the Default profile while a game is scaled applies the next time Lossless Scaling starts fresh (resume or next launch). (patch; no new config key)
+//   2.123.4 [Chime On Time] The "Sound when scaling starts" chime now plays the moment Lossless Scaling's scaling window (the one that scales the game and draws its FPS counter) comes up, not at the launcher's next check: the v2.123.2 log had the window up at 18:08:54.38 and the chime at 18:08:58. A window-event listener (SetWinEventHook, out of context: nothing injected, runs only while the chime is on) watches for the class "LosslessScaling" being shown, for a game of the launcher that uses Lossless Scaling. The old check stays as the fallback if window events are not available, and never plays a second chime for the same hook. (patch; no new config key)
+//   2.123.3 [Scaling Start Fix] The v2.123.2 log (18:08:29 to 18:08:47, Brotato) showed Lossless Scaling never scaling the game: FPS counter was changed on the game's Lossless Scaling page and the game was launched 1 s later. The launch wrote the new profile and started Lossless Scaling as it should, but the change's own delayed "restart to apply" still ran 2 s after the launch, saw no game tracked yet and closed Lossless Scaling for good ("so it stays closed until one starts"). Now (1) a launch that writes the profiles cancels any change still waiting to be applied, (2) a Lossless Scaling that started after the change is never restarted for it (it already read the new file), and (3) a game that is still starting counts as running, so a needed restart brings Lossless Scaling back. The second launch in that log hooked in 0.27 s with the chime, as expected. (patch; no new config key)
+//   2.123.2 [Input Paused] (patch; same config key PauseNavOnFetch=; compile-checked with Mono mcs, NOT run on Windows) Request: it should interrupt the user from doing anything, with the fewest words in the pill. While the download line is up (switch on, the default) the main window takes NO input: no key (new class FetchGate, a message filter for the main window only: Alt combinations such as Alt+F4 and Ctrl+Q still pass), no mouse click on the list, header, tabs or footer and no wheel (ClickBlocker also holds while paused), and no pad button (OnPad). Menus, cards and Settings that are already open keep working. The pill says "Fetching artwork for N games...  .  Please wait". Safety nets kept: Ctrl+Q exits, the 20 s watchdog releases a download line that does not change, the switch in Settings > Library > ARTWORK CACHE (now "Pause input while art downloads") and PauseNavOnFetch=0 turn it off. Replaces the narrower 2.123.1 rule that launching, menus and Settings stayed available.
+//   2.123.1 [Steady Download] (patch; new config key PauseNavOnFetch=; compile-checked with Mono mcs, NOT run on Windows) Request: not only the mouse hover, the whole launcher must hold still while artwork downloads. While the download line is up (and Settings > Library > ARTWORK CACHE > "Pause moving while art downloads" is on, the default), nothing MOVES the selection or the view: arrows, Home / End / Page keys, Tab (footer), Ctrl+Tab (launcher tabs), the pad D-pad, LB / RB, LT, the mouse wheel, dragging the scroll bar, clicking a launcher tab, and the pointer's hover. A blocked move plays the soft end-of-list thud (at most every 0.45 s). Everything that ACTS still works, so nobody is ever locked out: Enter / A and a click on a game launch it, Start / the menu key open the game menu, X favorite, Y, search (RT / Ctrl+F / typing), Esc / B, Settings (Back button, Ctrl+, or the footer button), Exit (Ctrl+Q, footer), F5, F11. The download line says "Moving is paused until the artwork is done". Safety net: if the download line does not change for 20 s, moving is released (logged) until it changes again. Turn the switch off for the old behavior. Not changed: how art is downloaded, dialogs and menus (they are not the list; they keep their own navigation).
+//   2.123.0 [Hover Pause] (minor; new config key ScalerChime=; compile-checked with Mono mcs, NOT run on Windows) (1) WHILE ARTWORK DOWNLOADS THE MOUSE NO LONGER MOVES THE SELECTION: while the download line ("Fetching artwork / logos for N games") is up, moving the pointer over the covers neither lifts a cover nor moves the selection (every hover lifts and repaints a cover while the download is also decoding and swapping art, which is what made a big library stutter). Clicks, the wheel, the scroll bar, the footer buttons, the keyboard and the pad work as always, and the selection simply stays where it is. The download line says so ("Mouse hover is paused"), only once a mouse has been used. No card, nothing is blocked. Hover is back the moment the downloads end (TileGrid.HoverPaused, set from UpdateBanner). (2) LOSSLESS SCALING HOOK SOUND: Settings > More > Lossless Scaling > "Sound when scaling starts" (off by default; ScalerChime=1 in config.ini): one short, soft two-note chime when the launcher sees Lossless Scaling's scaling window come up on the game, so you can tell it hooked with the FPS counter off. It plays once per hook (again only after the scaling window was gone and came back), never when scaling does not start, and is independent of the interface sounds. Turning it on plays it once as a preview.
+//   2.122.0 [Layout Pins] (1) Each layout (Immersive, Spotlight, Marquee) has its own pinned list (library.json pin_imm, pin_spot, pin_marq); old pins are copied once, "pin" is kept for a rollback. (2) Background darkness has Off (no shading; BgDim=-1). (3) Settings > Look > Text shadow (TextShadow=, on by default): one soft shadow, replacing the heavier ones. (4) Restart as administrator asks Windows while the launcher is still open; if refused it stays open and says why (the new copy gets --elevated-restart <pid>). (5) Settings > Library > ARTWORK CACHE: saved / not on SteamGridDB / failed / waiting counts for capsules and logos, with Clear. (6) Pop-to-front: the Lossless Scaling window stays hidden until 25 s after the game is started; for 60 s after the game window appears, a launcher window that jumps over it is minimized once. (minor; new config key TextShadow=; compile-checked with Mono mcs with DpiChanged / DeviceDpi stubbed, NOT run on Windows)
+//   2.121.2 [Hold No Nudge] The v2.121.1 log (18:01:58, Zelda) showed a focus nudge firing while the exit shortcut was being held: Lossless Scaling began scaling, the game was minimized 0.1 s later and Lossless Scaling crashed ("System Error" box, exit code 0xFFFFFFFF). Neither the hook nor the slower re-trigger nudges while Back or Ctrl + Alt + letter is held. (patch; no new config key)
+//   2.121.1 [Safer Hook Wait] (1) The hook's first wait is 1 s instead of 0.50 s everywhere (a resume, a new game window): the game window has to stay in front and keep its size for 1 s (plus the game's own scaling delay) before the first focus nudge, so a nudge never cuts in while Lossless Scaling is still about to scale. (2) The build warning CS0675 (line of the window size check in ScalerHookTick) is gone: the size is now width x 1048576 + height. (patch; no new config key; the build of 2.121.0 was OK, 2.121.1 NOT compile-checked)
+//   2.121.0 [Scaling Page Scroll] (1) A GAME'S LOSSLESS SCALING PAGE IS SHORTER AND SCROLLS: only "Use for this game" stays in place, every other row (Frame generation down to Back to default settings) is in a list that shows 7 rows at a time and scrolls with the wheel, Up / Down, the pad or a drag of the selection; a thin bar shows where you are. Rows that are hidden for the current choice no longer take a place in the list (ScalerPageForm counts only shown rows). The old dividers inside the list are gone. (2) NEW ROW "Default settings" at the end of that list (same place in every game): it opens the Lossless Scaling app (it was Settings > More > Lossless Scaling > Lossless Scaling app > Open, which is removed). Options that a game has not changed follow the Default profile of that app, so changing it there changes them here. The launcher cannot pick the Default profile inside the app for you. (3) FROM SETTINGS: choosing a game in Settings > More > Lossless Scaling > Games using it now opens that game's Lossless Scaling page (on top of Settings, and the list comes back when you leave it); choosing a game in Settings > Play > Pausing games > Games not paused changes its auto-pause in place (Left / Right or A; a known online game cycles Ask first, Paused, Not paused). (4) HOOK, ONE WAIT: every first nudge waits 0.50 s (was 0.9 s for resumes, 0.25 s for new windows) after the game window has been in front AND has kept the same size for that long (Fire Emblem's window opens at 160x28 and is full screen 0.12 s later), plus the game's own scaling delay; a window that already has Lossless Scaling scaling it is marked done, so it is no longer hooked a second time a second later (v2.120.0 log, 16:57:46 and 16:57:47). Unchanged: the nudges (at most 3), the slower re-trigger (ScalerWatchTick, kept as the backstop until a log with Parasite Eve 2 and Zelda first launches shows it never fires), profiles, starting / closing Lossless Scaling, pausing. (minor; no new config key; NOT compile-checked and NOT run on Windows: no C# compiler was available where this was written, please build it and send back any build error)
+//   2.120.0 [Scale New Windows] (1) FONT OPTION REMOVED: Settings > Look > Font, the Geist and Inter files, the Fonts folder and the restart prompt are gone; the interface always uses the Windows font (Segoe UI Variable, classic Segoe UI on Windows 10). A Font= line in an old config.ini is ignored. (2) FIRST LAUNCHES NOW GET SCALED: the v2.119.5 log showed every resume hooking in about 0.26 s but no first launch of Parasite Eve 2 ever got a hook (After launch = Minimize skips ScalerFrontGame, and the hook only started from a resume / switch). Now every new big window of a game that uses Lossless Scaling (class: ScalerNewWindows, checked every second from LateScan, once per window) is brought to the front if it is not, and the hook starts with a first wait of 0.25 s plus the game's own Lossless Scaling delay (resumes keep 0.9 s). (3) The hook never nudges back to a helper window: Parasite Eve 2 keeps a 16x16 click-through "Winit Thread Event Target" window that held the focus while its real "Parasite Eve II" window was up (v2.119.5 log, second launch), so a game with no separate launcher program now aims at its biggest normal window (ScalableWindow / ScalableWindowOk: big, visible, not tool / no-activate / click-through). (minor; no new config key; NOT compile-checked, NOT run on Windows)
+//   2.119.5 [False Nudges] The hook could nudge a game that Lossless Scaling was already scaling (v2.119.3 log, Brotato: three nudges while the other window check saw the scaling window). Likely cause: the hook's process-name cache held an old name for a reused process id. The cache is now cleared each time the hook starts. (patch; no new config key)
+//   2.119.4 [Font Messages] Choosing a font now says why there is no restart: its files are missing from the Fonts folder, or games are still running (both were silent). Removed the unused hookKeyed field. (patch; no new config key)
+//   2.119.3 [Old Hook] The Lossless Scaling hook (ScalerHookTick) is the 2.117.0 one again, because it showed on the right window more often: no 3 s wait after Lossless Scaling starts, no hotkey press, first nudge back at 0.9 s. ScalerHotkey= in config.ini is now ignored (its helper code is left unused). (patch; no new config key)
+//   2.119.2 [Steady Selection] (1) A resting mouse pointer no longer moves the selection in the game menu and the Lossless Scaling pages when they open or resize under it. Back from Frame generation / Scaling settings, the row you came from is selected. (2) Lossless Scaling hook: the first focus nudge waits 2.5 s (was 0.9); the v2.119.1 log showed a nudge cutting in while a freshly started Lossless Scaling was about to scale, which then caught the desktop. (patch; no new config key)
+//   2.119.1 [Clearer LS Log] The [ls] line at a switch said "Settings.xml is NEWER than this Lossless Scaling start (it may not have loaded the latest profile)" whenever the file was newer, but the v2.119.0 log showed Lossless Scaling saves Settings.xml itself about a second after it loads (the launcher had not written it). The warning now appears only when the launcher's own write came after Lossless Scaling started; otherwise the line says Lossless Scaling saved it itself, which is normal. Log text only, no behaviour change. (patch; no new config key; NOT compile-checked, NOT run on Windows)
+//   2.119.0 [Font Choices] Settings > Look > Font has three choices (A-Z): Geist, Inter, Windows. WINDOWS is the new default: Segoe UI Variable, the Windows 11 system font, used from Windows (nothing shipped), with its Display cut for text of 15 pt and up (clock, game title) and its Text cut below; each weight falls back on its own to classic Segoe UI (Windows 10, or a face GDI+ cannot find). GEIST (Vercel, SIL OFL 1.1) and INTER are bundled: <Name>-Regular.ttf and <Name>-SemiBold.ttf in the Fonts folder (no Light file needed any more); missing files = Windows, and Settings says which font needs its files. The Home clock uses the regular weight instead of Light (Light looked thin). The setting is saved as Font= (UiFont= of 2.116.0 / 2.117.0 is no longer read, because 2.117.0 saved UiFont=Inter for everyone; everyone starts on Windows). log.txt says which faces are in use. The Disclaimer names Segoe UI Variable, Geist and Inter. (minor; config key Font= replaces UiFont=; NOT compile-checked: no C# compiler was available where this was written; NOT run on Windows)
+//   2.118.1 [Inter Fix] (1) INTER WAS NEVER USED: AddFontResourceEx(FR_PRIVATE) only makes a font visible to GDI, but WinForms makes every Font through GDI+, which cannot find it by name, so every run since 2.116.0 logged "Segoe UI (Inter not usable: 3 of 3 files loaded)". Each Inter file now also goes into a GDI+ PrivateFontCollection kept for the whole run, the family names are read from the files, and every interface font is made by AppFont.Make (was new Font(AppFont.X, ...)); AddFontResourceEx stays for GDI text. A style the family lacks (the bold letter badges in menus) comes from Inter SemiBold or Segoe UI instead of throwing. The log line names the families, or says which step failed. (2) LOSSLESS SCALING HOTKEY: Settings.xml keeps it as <Hotkey>S</Hotkey> plus <HotkeyModifierKeys>Alt Control</HotkeyModifierKeys>; 2.118.0 read the first tag alone and would have sent a bare S to the game. Both tags are now read together (WPF names: letters, D0-D9, F1-F24, NumPad0-9, Insert, Home...), and a single typing key with no Ctrl / Alt / Shift / Win is never sent. (patch; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.118.0 [Surer Hook] Lossless Scaling hook, from a review of how other tools do it (other launchers write a per-game profile like this one and then use auto scale with a delay or send the scale hotkey once the game window is in front; LS Companion also checks the exact window before the key and confirms from the scaling window). (1) The hook waits until Lossless Scaling has been running 3 s (it only scales a window that comes to the front AFTER it has loaded); the 15 s hook window starts after that. (2) After two focus nudges without a scaling window, the launcher sends Lossless Scaling's own scale hotkey ONCE (hardware scan codes, Ctrl+Alt+S unless Settings.xml or ScalerHotkey= says otherwise), only when the game window is checked to be in front, no scaling window is up and the scaling delay has passed; the result is logged 1.6 s later. It is never repeated, because the hotkey toggles scaling. ScalerHotkey=Off turns it off. Not changed: profiles, starting / closing Lossless Scaling, the nudges, the slower watch. (minor; new config key ScalerHotkey=; compile-checked with Mono, NOT run on Windows; the Settings.xml hotkey format is not known to this version, the log says what it found)
+//   2.117.0 [Font Choice] Settings > Look > Font: Inter or Windows (Segoe UI). The font is read once at start-up, so changing it asks to restart (settings are saved first; Not now keeps the choice for the next start; with games running or without the Fonts folder nothing restarts). The choice is saved as UiFont=Inter or UiFont=Segoe (v2.116.0 knew only UiFont=Segoe). The Inter files are now always loaded when present, so the switch works both ways. Not in the setup wizard. (minor; new config key UiFont=; compile-checked with Mono, NOT run on Windows)
+//   2.116.0 [Inter Font] The interface uses Inter (Fonts folder next to the exe: Inter-Regular.ttf, Inter-SemiBold.ttf, Inter-Light.ttf, plus its OFL licence) instead of Segoe UI. New class AppFont loads the files for this process only (AddFontResourceEx FR_PRIVATE, nothing installed) and every "Segoe UI" / "Segoe UI Semibold" / "Segoe UI Light" font name now comes from it. Without the folder, with a missing file, or with UiFont=Segoe in config.ini it is Segoe UI exactly as before. The Disclaimer names the font and its licence; log.txt says which font is in use. NOT changed: the icon font, the layout numbers (written for Segoe UI metrics: Inter is a little wider, so look at the Home clock and long names). (minor; optional config key UiFont=Segoe; compile-checked with Mono, NOT run on Windows)
+//   2.115.0 [Clear Pause Row] The game menu has one row "Auto-pause when I leave" with its state on the right: On, Off, or Ask first (a listed online game that has not been answered yet; the card asks the next time you leave it). It replaces "Don\u2019t pause this game" / "Allow pausing this game" and the "Online game" label. Online games cycle Ask first, On, Off; other games flip On / Off. Same library.json key as before (nopause), so saved answers carry over. (minor; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.114.1 [Reset Answers] "Reset all" also clears a listed online game that was already answered "Pause it" (v2.113.0's "Allow pausing all" saved that answer for every listed game, so the card never came back and the list did not show them). After Reset all, the card asks again. (patch; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.114.0 [Safer Reset] (1) Settings > Play > Pausing games > Games not paused: the button is now "Reset all". It clears the answers: known online games stay unpaused and the card asks again the next time you leave each one; other games can be paused again. It no longer turns pausing on for online games. (2) Game Bar helpers (XboxGameBarWidgets, GameBarPresenceWriter) are never taken for the game: the v2.113.0 log showed XboxGameBarWidgets re-attached as "the game" right after CS2 started. (patch; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.113.0 [More Games] The online games list covers many more titles, including ones popular in Asia, Russia, Europe and Latin America (names only; still not complete). (minor; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.112.0 [Online Games] (1) Mainstream online games (class OnlineGames: names, Steam ids, program names; spacing and punctuation do not matter) are not paused on their own. The first time you leave one with the exit shortcut it keeps running and a card asks Pause it / Keep running; the answer is kept ("nopause" 1 or 2). The list is not complete. (2) The anti-cheat file scan of 2.111.0 is removed. (minor; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.111.0 [Anti-Cheat Hint] (1) A game's menu says when anti-cheat files are in its folder (for example "Easy Anti-Cheat found" beside "Don't pause this game"). New class AntiCheat: reads file and folder names only, off the UI thread, bounded; a hint only, nothing is changed by itself, and no hint does not mean a game is safe. (2) Settings > Play > Pausing games has "Games not paused": every game with "Don't pause this game", and "Allow pausing all" (asks first). (minor; no new config key; compile-checked with Mono, NOT run on Windows)
+//   2.110.0 [Disclaimer Page] Settings > More > ABOUT has a Disclaimer button: one neat page, in plain words, that says GameLauncher is independent and provided as is, whose names and trademarks are mentioned, what it uses (Windows components, SteamGridDB, GitHub, Lossless Scaling, your launchers), what goes over the network, and which OPTIONAL files and settings are written outside the launcher folder: Start with Windows (one HKCU Run entry and the Windows startup delay), Xbox Mode (a registered package, Developer Mode for a moment, a spare copy in %LOCALAPPDATA%\GameLauncher) and Lossless Scaling (its own Settings.xml and two safety copies in %LOCALAPPDATA%\Lossless Scaling). The text was written from what the code really does (registry and file writes were searched for); nothing else leaves the folder. New class DisclaimerForm: a drawn reader card (no new controls but Close), scrolls with the wheel, the keys, the pad (D-pad, LB / RB, right stick) or a finger / mouse drag, follows the DPI scale and the text size of the screen, closes with Esc, B, A or Close, and changes no setting. REDUNDANCY REVIEW of Settings (every row, button and hint was read against the code): the Updates row no longer repeats the version that the About row already shows; About keeps one row for the version with the Disclaimer button and one row for Support, and the coffee button is still the last stop (Down / Tab / D-pad reach the end). Everything else that looked alike was checked and kept on purpose (the three log switches log different things, Updates and Rollback are different actions, Exit launcher in Settings is the only way out for a pad user while the main footer is covered). (minor; no new config key; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.109.2 [Shorter Notices] The Xbox Mode, Lossless Scaling and Restart as administrator notices are about half as long with the same points (independent tool and not endorsed, what changes, administrator permission, own risk and no warranty, "by turning it on, you accept this"). The button is "Turn on" instead of "I understand, turn on". (patch; no new config key)
+//   2.109.1 [Clean Build] The two compiler warnings (CS0649, Lbl.Card and Lbl.Warn never assigned) are gone: the unused card drawing and its two fields were removed with the Xbox Mode card; two Xbox Mode state lines are a little shorter so they never end in "...". (patch; no new config key; the v2.109.0 build log showed only those two warnings)
+//   2.109.0 [Notice First] Settings > More: the sensitive options show their information when you try to turn them on, not before. (1) XBOX MODE: the always-visible "About Xbox Mode" card is gone (the row keeps one short state line); pressing Turn on opens the notice at once: what it changes (Developer Mode for a moment, a registered package, the saved settings), that Windows asks for administrator permission, that GameLauncher is independent of and not endorsed by Microsoft or Xbox, use at your own risk, provided as is. (2) The three presses before Turn on (Xbox Mode and Lossless Scaling) are replaced by that notice, with Cancel selected and the button for it kept apart from Cancel; the countdown texts ("2 more...", "Keep pressing to turn on") and their timers are gone, so the button no longer changes under the pointer. A held key or a double click opens the notice once. (3) RESTART AS ADMINISTRATOR carries the same kind of notice (independent tool, as is, at your own risk, what changes while it runs as administrator). (4) Every confirmation card measures its text and grows to fit it (before, a long notice was cut off with "..." when the words did not fit at another text size or Windows scaling), and ignores a click on its first button for the first 0.6 s, so the click that opened it cannot accept it. (minor; no new config key; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.108.0 [All Open Games] On Home, in every layout (Immersive, Spotlight, Marquee), every pinned game AND every game that is running or suspended now has its card; nothing open is left out any more. The window of the row stays fixed by the layout (4 cards wide in Immersive, 6 in Spotlight and Marquee, so card size, gap and positions do not change); when more cards exist than the window holds, the row glides sideways with the selection (arrows, D-pad, mouse, click on a card peeking in at the edge), the cards outside the window are dimmed one by one (rounded, the background is not touched) and a slim position bar at the right end of the label line shows where the window is. The pinned games still come first and keep their places, the open ones follow in the order they were started, and the recent games only fill places that are still free in the window. (minor; no new config key; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.107.0 [Pinned Stay] In every layout the pinned games on Home keep their places: running or suspended games no longer push them out or move them. Running games that are not pinned take the free places after the pinned ones (the most recently started when more are open than fit; the rest are still in All), then the recent games fill what is left. Home still never has more cards than it is laid out for, so it scales as before. (patch; no new config key; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.106.0 [Uniform Logos] Marquee has no "Played ..." line. On Home every logo (Spotlight and Marquee) is drawn at the same height, whatever its shape, and the logo box is bigger (104 instead of 72 / 84), so the covers sit lower; a game with no logo shows its name at the same size. (minor; no new config key; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.105.0 [Marquee Layout] Third Layout choice "Marquee" (Settings > Look > Layout, between Immersive and Spotlight; both of those stay as they were): no big clock, the small clock is back in the header beside the battery, the covers sit lower, the selected game's logo (its name when it has none) is centred above them with a small "Played ..." line. Header icons (sort, refresh, add, search, Exit / Minimize / Settings) are centred by their visible shape. The game's Lossless Scaling page shows its whole list while "Use for this game" is Off (greyed) instead of a card with one switch. (minor; Layout= may now be Marquee; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.104.0 [Bigger Immersive] Immersive Home shows 3 pinned + 1 recent game (four covers, much bigger; Spotlight keeps 4 + 2). Spotlight: the logo is trimmed of its empty margin, sits on the bottom of its box with a fixed gap above the "Played ..." line and lines up with the first cover. The background carries more of the accent swatch (it was nearly black), and the dark shades behind the time, the name and under the row are lighter. (minor; no new config key; NOT compile-checked, NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.103.0 [Spotlight Layout] New Layout choice "Spotlight" (Settings > Look > Layout): on Home the time and date move to the top right, the selected game's logo (its name when it has none) and its "Played ..." line take the top left, the covers sit lower and the header bar is see-through. Immersive keeps the look it had. The Compact layout is gone: a saved Layout=Compact opens as Immersive. (minor; Layout= now holds Immersive or Spotlight; compile-checked with Mono mcs (DpiChanged / DeviceDpi stubbed), NOT run on Windows)
+//   2.102.0 [Home Source Tags] Home covers show which launcher a game comes from. Settings > Look > Battery percentage (PCs with a battery; off by default). (minor; new config key BatteryPercent=; compile-checked with Mono mcs as below, NOT run on Windows)
+//   2.101.3 [Default Turns Off] A game's "Back to default settings" also turns Lossless Scaling off for it, like the reset in Settings. (patch; no new config key; compile-checked with Mono mcs as below, NOT run on Windows)
+//   2.101.2 [Reset Turns Off] The reset in Settings > More > Lossless Scaling > Games using it now also turns Lossless Scaling off for every game. (patch; no new config key; compile-checked with Mono mcs as below, NOT run on Windows)
+//   2.101.1 [Quicker Scaling Rows] FSR style (with FSR), Scaling delay and Capture method are on the game's main Lossless Scaling page. (patch; no new config key; compile-checked with Mono mcs as below, NOT run on Windows)
+//   2.101.0 [Scaling Game List] Frame gen detail goes 25 to 100 % in steps of 5; more Target FPS values (100, 165, 180, 240). Settings > More > Lossless Scaling > Games using it: scrolling list and Reset all settings (asks first). "LS" tag on covers that use it. (minor; no new config key; "Other settings" left the per-game page; Settings has "Lossless Scaling app > Open" instead. compile-checked with Mono mcs without the WPF parts, NOT run on Windows)
+//   2.100.0 [Six Card Home] (minor; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it) Request: at Windows scaling 100 % the Home row ran through the edge of the screen; Home must look the same at any scaling, 6 covers at most (4 pinned + 2 recent); values of every button sorted; a change must not jump to the next option.
+//          (1) HOME HAS SIX CARDS AT MOST (AppInfo.HomeCards): up to 4 pinned (AppInfo.HomePins, was 5), then the games that are open, then at most 2 recently played (AppInfo.HomeRecent). MainForm.HomeSet() picks them; a game that is running or suspended always has its card. A fifth pin made with an older version stays pinned but is not shown while Home is full.
+//          (2) UNIFORM LAYOUT (TileGrid.ComputeLayout): the card size and the gap are fractions of the window WIDTH (six cards fill 88 % of it, 84 % in Compact), not of the Windows scaling; the height limits are the same at every scaling. The row never needs to glide sideways any more (it did at 100 % scaling: the window held fewer cards than Home had), so nothing runs under the edge.
+//          (3) VALUES SORTED: words alphabetical, numbers ascending, scales in their natural order (Small / Normal / Large; Light / Medium / Strong; Off, x2, x3, x4, Adaptive). Layout: Compact, Immersive. Display mode: Fullscreen, Windowed. After launching: Close, Keep open, Minimize. Button icons: Minimal, Nintendo, PlayStation, Xbox. Lossless Scaling: Off before On, upscalers A-Z after Off, Frame gen detail 50 / 75 / 100 %, frame generation version 1.1 / 2.3 / 3.1, LS1 mode Balanced / Performance. Stored values do not change (SegControl.Ordered keeps the stored index in SegControl.Val).
+//          (4) A CHANGE NEVER JUMPS TO THE NEXT VALUE: A / Enter / Space on a choice with more than two values no longer steps to the next one (and Left / Right stop at the ends instead of wrapping round). Left / Right (pad, keyboard) or a click on the value you want change it; on the Lossless Scaling pages a click on the right half of the row steps forward, the left half back. A choice with two values (a switch) still flips with A / Enter / click.
+//          Not changed: pinning order, how Home is drawn, pausing, Lossless Scaling logic, the config keys.
+//   2.99.6 [Settings Scroll Fix] (patch; no new config key) Found from the v2.99.5 log (96 pad presses in Settings, no scroll line): after the constructor built the five tabs, "content" (the tab being shown) still pointed at the last one, so on a fresh open every scroll (pad, wheel, stick, drag, scroll bar) moved the hidden More tab, and the first tab was never scrolled until a tab was switched. It now points at the first tab when the window opens. NOT compiled against Windows where it was written: please build and try it.
+//   2.99.5 [Stick Scroll] (patch; no new config key) The right stick scrolls Settings (up = up, faster the further it is pushed; the focus stays where it is), so the options below the first screen can be looked at without moving the focus down to them one by one (from the v2.99.4 log: on the first tab the d-pad only started to scroll at the 8th press). LT / RT still page through. NOT compiled against Windows where it was written: please build and try it.
+//   2.99.4 [Scroll Log] (patch; no new config key) With Detailed log on, every Settings scroll move writes one line (tab, focused control, scroll position of the maximum, view and content height), so a Settings tab that does not reach its last option can be read from log.txt. No other change. NOT compiled against Windows where it was written: please build and try it.
+//   2.99.3 [Even Spacing] (patch; no new config key) Home (Immersive and Compact) is centred between the header bar and the footer buttons with the same gap above the time and below the caption: the grid starts under the header, but the header height was taken off a second time (block about 48 px too low) and a 3 % lift was added on top. Settings with the pad: Up / Down now scroll after every move (not only on the focus event), keep a row and a bit of the next options in view, and go to the very top / bottom at the first / last option of a tab; every tab has a little more air under its last row. NOT compiled against Windows where it was written: please build and try it.
+//   2.99.2 [Home Aligned] (patch; no new config key) Compact Home now sits in the vertical middle between the header and the footer, exactly like Immersive (it used to start right under the header with empty space below, so switching layouts made Home jump and look off). Only the plain game grid keeps its top-aligned, scrolling layout. NOT compiled against Windows where it was written: please build and try it.
+//   2.99.1 [Centred Home] (patch; no new config key) Home is centred again in Immersive and Compact: the shelf window is now as many whole cards as fit the row (at most 88 % / 84 % of the width), not a fixed four / five, so five or six cards sit as one centred block and a longer row keeps equal air on both sides (before, a fifth card stood fully beside a four-card window: about 400 px of space on the left, 115 px on the right). Settings scrolls with every input: the mouse wheel works wherever the pointer is over the options, the scroll bar on the right edge can be dragged or tapped, an empty part of a tab can be dragged with a finger, PageUp / PageDown and the pad triggers (LT / RT) page through. NOT compiled against Windows where it was written: please build and try it.
+//   2.99.0 [Hook Watcher] Lossless Scaling is watched as long as the game is in front and nudged again whenever its scaling window is missing (first quietly via the desktop, then the taskbar; waits grow 6, 15, 60 s). Its settings window no longer counts as scaling. A game's own launcher is not nudged.
+//   2.98.0 [Bigger Covers] Immersive layout shows four larger covers on Home (a fifth scrolls in); Compact keeps five. Settings has one shorter height and longer tabs scroll. Menus are less see-through (99.8 %).
+//   2.97.0 [Tidier Settings] Pausing games and Hide launcher windows moved to Play, Fix double button presses to Input, Sound and intro to Look; Background darkness and Darken behind menus renamed.
+//   2.96.0 [Clearer Words] Plainer Settings labels and warnings; hints follow After launching; Restart as administrator is one dialog, waits for the launcher to close and reopens normally if refused; Lossless Scaling notice says it may restart your copy.
+//   2.95.1 [Clearer Settings] Request: Settings > More showed Lossless Scaling Off while game menus offered it; make the buttons clear. (patch; no new config key)
+//          (1) A change to Lossless Scaling that is not saved yet now says so ("Turns off when you save"), with a one-press Undo. (2) Turn off stays one press; a double click or held button after it no longer starts the three presses of Turn on. (3) Shorter Restart as administrator text (it was cut off); its button is no longer highlighted.
+//   2.95.0 [Scaling Defaults] Request: Lossless Scaling's real defaults are the ones in its own Default profile (Settings.xml sent by the user: frame generation Off, FPS counter on, performance mode off ...); move the options that are sensitive for end users to the More tab of Settings; three presses before Restart as administrator; make the game's Lossless Scaling page friendly and remove what is said twice. (minor; no new config key; library.json keys lsfg, lsfpsc, lssize, lscap and lsm added, lsx, lsadaptive, lsfps, lsperf and lswgc retired and moved over once per game; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and send back any build error)
+//          (1) ONE MODEL FOR EVERY OPTION. Every row of the page is now a field of Lossless Scaling's Settings.xml (the old basic rows had their own code and their own made-up defaults: frame generation LSFG 3.1 x2, FPS counter off, performance mode on, DXGI, no delay, always written). A game that chose nothing follows Lossless Scaling's own Default profile, read from its file (the values of a fresh install, LsFactory, only when the file or a field is missing). The launcher itself only forces AutoScale on.
+//          (2) NO MORE "Default (...)". A row shows the real value; a value that differs from Lossless Scaling's default is drawn in the accent colour; choosing the default value again clears the choice (and writes it back once, lsrevert). "Frame generation" is one row (Off, x2, x3, x4, Adaptive) instead of a multiplier row on the page plus a "Frame generation type" with its own Off in Advanced; Advanced keeps only "Frame generation version" (LSFG 3.1 / 2.3 / 1.1). Capture method and Scaling delay are ordinary options now. Scale factor offers x1 to x10 including Lossless Scaling's own 1.5; Sync mode has its "Default" value.
+//          (3) FRIENDLIER PAGE. Each row has its own icon (was the same gear everywhere) and a fixed help line at the bottom of the page says what the selected row does. Rows that mean nothing for the current choice are hidden (Target FPS only with Adaptive, Flow scale and Performance mode only with frame generation, Sharpness only for FSR / LS1, "Scaling options..." only with an upscaler). "Back to default settings" is greyed when nothing differs. The game menu shows what Lossless Scaling does for the game ("x2 \u00B7 FSR").
+//          (4) OLD GAMES KEEP WORKING. Once per game (lsm = 2): frame generation stays on with its multiplier (it was the whole feature before), every value the person chose stays; what the launcher used to write on its own goes back to Lossless Scaling's defaults the next time the profile is written.
+//          (5) SETTINGS. Games and launchers (Hide launcher windows, Block Steam Input double presses) and Pausing games moved from Play to More, together with Xbox Mode and Lossless Scaling, before Troubleshooting. Restart as administrator now needs three presses in a row ("2 more...", "1 more..."), like Turn on for Xbox Mode and Lossless Scaling (that one is unchanged: three presses, then the notice). Deep trace and Restart as administrator now tick and scroll into view when they get the focus.
+//          Not changed: how Lossless Scaling is found, closed, written and started, the hook and focus logic, the safety copies of Settings.xml.
+//   2.94.0 [Scaling Options] Request: with the LSProbe report (every control of Lossless Scaling and the Settings.xml field each one writes), put the options end users need on the game's existing Lossless Scaling page, easy and safe for people who know nothing about it. (minor; no new config key; library.json keys lsver, lsscale, lsfsr, lsls1q, lssharp, lssharp1, lsanime, lsvrs, lsfit, lsmode, lsfactor, lsresize, lsclip, lscuradj, lshide, lscurscale, lssync, lslat, lsqueue, lshdr, lsgsync, lsmulti, lsrevert; compile-checked with Mono mcs (only its 3 missing WinForms members, DpiChanged and DeviceDpi, stood in), NOT run on Windows)
+//          (1) The main page keeps its short list (Use for this game, Frame generation, Target FPS, Flow scale, FPS counter, Performance mode) and gets "Upscaling" (Off, LS1, FSR, NIS, SGSR, Bicubic CAS, Anime4K, xBR, Sharp Bilinear, Integer, Nearest Neighbor) with "Sharpness" under FSR (0 to 10) and LS1 (0 to 4), then "Scaling options...", "Advanced...", "Other settings..." and "Back to default settings". Scaling options (FSR style, LS1 mode, Anime4K size, VRS, Screen fit, Scaling mode, Scale factor and Resize before scaling, each shown only when it applies) and Advanced (Frame generation type LSFG 3.1 / 2.3 / 1.1 / Off, Scaling delay, the four Cursor switches, Sync mode, Max frame latency, Capture method, Queue target, HDR, G-Sync, Multi-display) open as pages of their own; Esc / B goes back to the main page. A row shows how many options were changed.
+//          (2) "Default" is the first stop of every new row and means: the launcher does not touch that field, the profile keeps what Lossless Scaling's own Default profile (and anything the person set in its own window) has; the row shows what that is, for example "Default (FSR)". A value the person chose is drawn in the accent colour. Going back to Default writes the Default profile's value once (lsrevert), so the old choice does not stay in the file. "Back to default settings" (with a Reset / Cancel card) puts every option of that game back and keeps "Use for this game".
+//          (3) Only values proven by the LSProbe report are offered, written with the exact words it showed (ScalingType BicubicCAS / XBR / SharpBilinear / Nearest, SyncMode OFF / VSYNC1 / VSYNC2 / VSYNC3, Anime4kType S / M / L / VL / UL, FSRType OPTIMIZED / ORIGINAL, LS1Type PERFORMANCE / BALANCED, ClipCursor / HdrSupport ... true / false). Ranges are the ones Lossless Scaling clamps to (Max frame latency 1 to 15, Queue target 0 to 2, Scale factor 1 to 10). Left out on purpose: Preferred GPU, Output display and Crop input (they depend on this PC and this game; "Other settings..." reaches them). Frame generation Off or LSFG 1.1 hides the rows that have no meaning there; LSFG 2.3 has no adaptive mode (the multiplier cycles x2 to x4 and writes LSFG2Mode).
+//          Not changed: how Lossless Scaling is closed, written and started, the focus and hook logic, the exit shortcut, the 3-press switch and notice in Settings. A field Lossless Scaling's Settings.xml does not have is left alone, so an older or newer version of the app cannot be broken by it.
+//   2.93.1 [Early Pause] Log of the v2.93.0 run (07:22 to 07:25, switches between Zelda, Parasite Eve 2 and Fire Emblem): the counter was missing on two Parasite Eve 2 switches (07:22:26 and 07:24:45) and on every Zelda one. (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written)
+//          (1) THE GAME STILL LOADING SLOWED LOSSLESS SCALING DOWN. Every Lossless Scaling start that came right after "Go to the launcher" on a still-loading Zelda (13 processes) took 3.3 to 5 s instead of about 1 s (07:22:22, 07:23:03, 07:24:40); every start without Zelda loading took about 1 s. The old game was only paused after Lossless Scaling had been restarted and the new game resumed (07:22:27, 07:24:45), so the pause landed in the middle of the hook (UI thread blocked 0.3 to 2.8 s, Lossless Scaling windows NOT-RESPONDING, Lossless Scaling then ended with 0xC000041D). Now the game(s) that are still open are paused as soon as the Launching card is up, BEFORE Lossless Scaling is closed and restarted.
+//          (2) THE START WAIT IS STRICTER. A Lossless Scaling that is up but has not tucked its main window away (minimized) is not counted as loaded any more, unless it has run 4.5 s; the wait is up to 6.9 s (was 3 s). A normal start still ends after about 1 s.
+//          (3) NO POINTLESS NUDGES. While a game that starts through its own launcher has no real game window yet (Zelda, 07:22:57 to 07:22:59), the quick hook check no longer sends the focus to the taskbar: Lossless Scaling has the profile for the real program, so there is nothing to scale. It checks again every 0.5 s and starts normally once the real window is up.
+//          Not changed: the freeze / thaw of the game being played, the profiles, how Lossless Scaling is closed and started, the exit shortcut, the slower 2 s retry.
+//   2.93.0 [Steady Hook] Log of the v2.92.2 run (07:09 to 07:10, 8 switches between Parasite Eve 2, Zelda and Tekken 6): every switch hooked, but two things were still wrong and one was only luck. (minor; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          (1) THE WAIT WAS STILL 3 s. Log 07:09:34 to 07:09:37: Lossless Scaling was loaded and tucked away 0.74 s after it started (07:09:35.2), and the launcher then did nothing for 2.7 s. The v2.92.1 early finish never fired: it required the main window to be 500 x 300 or bigger, and a minimized window reports 160 x 28. A minimized window now counts as the main window and the wait ends as soon as Lossless Scaling has run 1 s and nothing of it shows (the settle looks every 0.3 s; the full 3 s is still the limit for a slow start). Switching should take about 2 s instead of 4 s.
+//          (2) THE GAME'S OWN LAUNCHER WINDOW CAME FORWARD. 07:09:37.95 the game window and Longshot Launcher were restored together and the launcher took the focus at 07:09:38.01 ("Game window was not in front: LongshotLauncher had the focus"); the game was only brought back 0.3 s later, so for that moment a launcher window was in front and Lossless Scaling saw the wrong window. When the game's real window is known (a game that starts through its own launcher), only the real game window is restored and brought forward on a resume or switch; the game's launcher window stays minimized. Handoff also picks the real game window first now.
+//          (3) HOOKING IS NO LONGER LEFT TO A 2 S TIMER. A new quick hook check (ScalerHookTick) runs every 0.25 s for up to 15 s after a game comes to the front: it waits until the game window really is the one in front, and if Lossless Scaling has no scaling window up 0.9 s later (it is normally up in 0.26 s) it nudges the focus (taskbar and back, like Alt+Tab) at once, again 1.5 s later and once more, at most 3 times. If the game's launcher window has the focus instead, the real game window is brought forward (at most 4 times). A line "[hook] ..." says what it did and when Lossless Scaling was scaling. The v2.92.2 slower re-trigger stays as the backstop.
+//          Not changed: the freeze / thaw, the profiles, how Lossless Scaling is closed and started, the exit shortcut.
+//   2.92.2 [Scaling Nudge] Log of the v2.92.1 run (06:34 to 06:45): two of the three Zelda resumes ended with the game in front and Lossless Scaling never scaling (06:43:54 and 06:44:18: "Lossless Scaling windows: none" for the whole 8 s), Parasite Eve 2 was fine every time, and the third Zelda resume worked. (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Cause: Lossless Scaling only starts scaling when the window in front CHANGES after it has loaded. On the failing resumes the game was already in front when Lossless Scaling finished loading (no "bringing the game forward" line); on the one that worked the launcher had to bring the game forward and that change was what Lossless Scaling saw. The v2.81.3 re-trigger (focus to the taskbar and back, what Alt+Tab does) would have fixed it, but it only ran with After launch = Stay; this setup uses Minimize, so it never started ("Game is in front" is followed by nothing).
+//          (1) The re-trigger now runs with every After launch choice (Stay, Minimize), not only Stay. (2) It starts 1.5 s after the game is in front (was 2.5 s) and its second look comes 1 s later (was 2 s), so a missing scaling window is fixed about 2.5 s after the game came back instead of about 4.5 s. Same limits as before: only while Lossless Scaling has no window up over the game, at most 2 times per window, 6 s apart, never during a launch, card or pause.
+//   2.92.1 [Quick Switch] Log of the v2.92.0 run (06:06 to 06:21): every switch after the first two worked (game in front and Lossless Scaling scaling within 0.26 s of the game coming back), so this is about the wait and the two failures. (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          (1) A game that was still starting was frozen by "Go to the launcher" (Zelda / Longshot at 06:06:43: its own launcher had started the real game 14 s earlier and the real window was still hidden). After the thaw its window stayed hidden for 9 minutes (06:07:17 to 06:16:33, "No real game window" every 10 s), and Lossless Scaling had nothing to scale. Now a game of a launcher-style program (the learned program is not the shortcut's own program) whose real window has not shown yet is not frozen: it keeps running in the background, the same as "Don't pause this game", and the log says so. Once its real window has shown it is paused as usual.
+//          (2) The fixed 3 s wait after Lossless Scaling starts (6 x 0.5 s) is now as long as it needs to be: it ends once Lossless Scaling has run 1.5 s and its main window exists and is hidden (log: window created 0.5 s and hidden 1.0 s after start). A slow start still waits the full 3 s as before. Resuming a game is about 1.5 s quicker.
+//          (3) The [switch] block of a game that is paused, closed or replaced by another launch is ended on the spot. Before, it ran its 25 s timer on and wrote a false "NOT SCALED" (06:21:00, after the game was left at 06:20:55) and a stale block of the previous game hid the begin of the next (06:06:24). Log lines only; nothing about the focus changes.
+//          Not changed: the freeze / thaw calls, the profiles, how Lossless Scaling is closed and restarted, the focus checks. The 150 to 2000 ms UI stalls in the log come from the full trace itself (it reads Settings.xml and every process command line on the UI thread); they are not there with the trace off.
+//   2.92.0 [Full Trace] Request: log everything needed to pin down why Lossless Scaling does not follow the real game window, with a separate switch for what needs administrator rights. New log lines, all written while the detailed log, the startup self-check or the new Deep trace is on: "[why]" (every 10 s while the real game window is NOT found: the rule in use, and every window that was seen but not used, with the reason), "[switch]" (one block per launch / switch / resume: which window had the focus after how many seconds, when Lossless Scaling's scaling window appeared, and a RESULT line that says plainly whether the game was scaled), "[ls]" (is Lossless Scaling running, since when, with which rights, was Settings.xml written before or after it started, is the game's profile current in the file; when it ends: its exit code and how long it ran, and whether the launcher closed it), "[scale]" (every change of what the 2-second Lossless Scaling check sees) and "[track]" (every process added to or dropped from the tracked list). New Settings > Debug switch "Deep trace" (DeepTrace=1 in config.ini): adds window styles, hidden / tiny / owned windows of Lossless Scaling and of the game's folder, DWM "cloaked" state, 50 ms scanning, and per process the rights it runs with (admin / normal / denied) plus the command line it was started with; the rights and the command lines of programs that run as administrator can only be read when the launcher itself runs as administrator, so Settings has a "Restart as administrator" button (it asks Windows for permission; the launcher closes first). NOT compiled (no C# compiler was available where it was written) and NOT run on Windows: please build it and send back any build error.
+//   2.91.0 [Window Trace] Request: build the separate WindowTrace recorder into the launcher, so one normal play session is enough to see what happened. While the detailed log or the startup self-check is on (they are on by default in this setup), a background thread (class WinTrace, watch only: no hook, nothing is changed) writes "[win]" lines into log.txt with the same clock: every window that opens, changes (minimized / fullscreen / not responding) or goes (program, class, title, size), every change of the window in front, and every program that starts or ends with its parent program and path (noisy Windows helpers left out). Window titles are logged as they are: look at log.txt before sharing it. Compile-checked with Mono's mcs (two WinForms members stood in), NOT run on Windows.
+//   2.90.0 [Last Window Only] Request: Lossless Scaling and the focus must always go to the game's real, last window, never to its launcher or an earlier window (Zelda / Longshot kept showing the launcher on a switch). Log of v2.88.0 / v2.89.0: only LongshotLauncher was ever tracked (Exit game: 1 tracked process, Suspended: 1 process), so a switch or resume always brought the launcher forward and the 2 s guard counted the launcher in front as "the game in front". Now ONE resolver (RealGameWindow) decides the game window for every caller: any visible window of the program Lossless Scaling learned for the game (strict, from the first second, whatever started when), else a program in the tile's folder; the newest window of it wins. It is used by the focus steps, the resume / switch, the exit shortcut and the Lossless Scaling guard, adopts the real program into the watch even after the launcher ended, and every second brings the real window forward when the launcher's window has the focus (3 tries, then 20 s rest). The learned program is found again by file name after a game update moved it. New log lines: "Game window: ..." (what it follows), "had the focus while the real game window ... was up", "Game is in front (..., program X)". Compile-checked with Mono's mcs (two WinForms members stood in), NOT run on Windows.
+//   2.89.0 [Real Game Window] A game with its own launcher is followed to the program in the launcher's folder that has a window, even if it started long before. The settings window of a Lossless Scaling the launcher starts is hidden.
+//   2.88.0 [Live Scaling] The Lossless Scaling page applies each change at once (Apply / Cancel removed). Fixed: it stayed closed after a forced close (Kill was not waited for); it could be learned as a game's program; the real game is preferred over its own launcher. A 2 s guard restarts it if missing. One started by hand is now restarted too.
+//   2.87.7 [Newest Game Window] Request: a game that opens its own launcher first (Play button) must be followed to the window it makes, Lossless Scaling must treat that last window as the game, and the launcher must bring the last window forward no matter what. (1) Which window: the watch now remembers the order in which the game's processes (and windows) appeared; bringing the game forward goes to the NEWEST one (NewestGameWindow, watchLastWin), not to whichever window was on top or the largest. The game is no longer judged "in front" when only an older window of it (the launcher) is in front. A window that appears after the first one (the real game after Play) now brings itself forward too (before, only the first window did), and the check no longer gives up when the focus is on another program or while the Launching card is still up. (2) Finding the window (LateScan, every second while a game runs): any new big window of a program that is already tracked (the launcher showing the real game in the same process), and any new program with a window that lives in the folder of a tracked program, or that opens a window of 400 x 300 or more within 2 minutes of the last tracked one, is tracked as the game (the old code only looked at children of the tracked programs once the first window was found). (3) Lossless Scaling: the program it has to recognise is learned from the LAST window too (a sub-launcher's child did not call RememberScalerExe); the first window of a session never replaces a program that is already known, so the launcher's exe does not undo the real one; when the real program differs from what the profile was written for, the profile is rewritten and Lossless Scaling restarts (ScalerLearnedApply). (patch; no new config key; NOT compile-checked and NOT run)
+//   2.87.6 [Home Sizes] Screenshot of Home on a handheld (1920x1080, Windows scaling 150 %, Text size Normal): everything felt too big. The texts of Home followed the Text size but never the height of the view, only the clock did (ClockK). Now one factor, ViewV (the old clock factor), shrinks all the Home texts on a short view: the title, the line under it, the Launch button, the group label and the clock; on a view of 760 dp or more (a 1080p monitor at 100 %) it is 1 and the texts keep their size. The clock is also smaller: 46 pt (was 52), the date 16 pt (was 18), AM / PM 15 pt (was 17). The room the texts need (ClockBlockH, LabelBlockH, ShowcaseCaptionH) is made from the same numbers, so the layout and the drawing agree. The cards keep their size: on a view with Windows scaling of 125 % or more their height is at most 35 % of the view (the smaller texts would otherwise have made them about 8 % bigger). (patch; no new config key; NOT run)
+//   2.87.5 [No Card Dim] Screenshot of Home: the cards that are not selected were dimmed with a grey rounded overlay, and the cover's own rounded edge showed as a light rim around each one. Request: no dimming together with the others, the borders look odd. The dim is no longer drawn on Home (DrawShowcaseDim stays in the file, not called); the selected card is marked by its accent border alone (patch; no new config key; NOT run)\r
+//   2.87.4 [Clean Border] Screenshot of Home (4:01, HoloCure selected): light bleeds around the selected card (an accent glow 10 px wide plus a black shadow) and the card at the left end of the row is dimmed. Request: no effects, the border alone is better. On Home the selected card now has only its accent border (3 px, was 2.5 px); no glow, no shadow, and the cards at the ends of the row are no longer dimmed (DrawHomeEdgeFades stays in the file but is not called). The other tabs keep their glow and shadow (patch; no new config key; NOT run)\r
+//   2.87.3 [Edge Band Gone] Screenshot of the right edge (still there after v2.87.2): a dark band with hard top and bottom edges behind the row, to the right of the sixth card. The two edge fades were gradient RECTANGLES over the whole strip (card rows and the background between and beside them), so the background was darkened and the rectangle's edges showed. They are gone: the cards that stick out of the five-card window are now dimmed one by one with a rounded shape like the card (DrawHomeEdgeFades, up to alpha 110, more the further out); the background is never touched (patch; no new config key; NOT run)\r
+//   2.87.2 [Home Edge Search] Video and log of v2.86.0 (so v2.87.1 was not in it yet): (1) the dark fades at the ends of Home's row were nearly black (alpha 190 / 200, 150 px wide) and sat over the sixth card, which lies outside the five-card window; now 96 / 110 and 110 px wide, still growing with the distance the row has moved (v2.87.1). (2) A search typed on Home turned Home into the plain grid of every game (screenshot: Home tab, 9 covers, search \"f\"); a search on Home now filters only Home's own games and keeps the Home layout; All still searches every game (patch; no new config key; NOT run)\r
+//   2.87.1 [Edge Fade Smooth] Report: a shadow flickers at the right (and left) side of Home while moving the selection left and right. The dark fade at the two ends of Home's row (DrawHomeEdgeFades) was switched on at full strength as soon as the row had moved 1 px and off again at the end of the glide, so it popped in and out. Each fade now grows with the distance the row has moved (full after 48 px). Not seen live: this is the most likely cause found by reading the code, please say if a flicker is left (patch; no new config key; NOT run)\r
+//   2.87.0 [Scaling Page Redo] Log of the v2.86.0 run (20:33 to 20:37) and the person's request. (1) The game's Lossless Scaling page is a page of its own now (new ScalerPageForm): a row changes IN PLACE (click, Enter or A = next value, Left / Right or right click = previous / next), the page no longer closes and reopens on every change. It holds only what most people need: Use for this game, Frame generation (Target FPS appears under Adaptive), Flow scale, FPS counter, Performance mode, then \"Other settings\u2026\", then \"Apply changes\" and \"Cancel\" (always there, so nothing jumps; Apply greyed with \"No changes\" until something differs, a changed value is drawn in the accent colour). \"Use for this game\" is part of the same Apply / Cancel now. Capture method and Scaling delay left the page (a value set earlier is still written). (2) \"Other settings\u2026\" opens Lossless Scaling's own window (the game's profile carries the game's name); pending changes are applied first. (3) After Apply restarted Lossless Scaling its window came up over the launcher (log 20:33:57): its windows are now kept minimized for 3 s after that restart and the launcher takes the focus back. (4) Settings: the Lossless Scaling section moved from Play to More, after XBOX MODE and before ABOUT; like Xbox Mode its button must be pressed three times, then a notice (not affiliated with its developer, you need your own copy, the launcher only starts it and edits its settings file, at your own risk) must be accepted. Nothing turns on before that (minor; no new config key; NOT compile-checked and NOT run)\r
+//   2.86.0 [Apply Cancel] The person asked for Apply and Cancel buttons instead of the restart after every change. The Lossless Scaling page now shows "Apply changes" and "Cancel" rows as soon as a value differs from when the page was opened: Apply writes every profile and restarts Lossless Scaling (the v2.85.0 logic), Cancel, or closing the page with Esc / B, puts every value back. No restart happens while rows are cycled. "Use for this game" still acts at once (patch; no new config key; NOT compile-checked and NOT run)
+//   2.85.0 [Settings Apply Now] Log of the v2.84.0 run: settings changed on a game's Lossless Scaling page while Lossless Scaling was running (20:24 to 20:25) only applied at the next fresh start. Now, 1.2 s after the last change, Lossless Scaling that this launcher started is closed, every profile is written and it is started again (when a game that uses it is running); when it is not running the file is written at once; one started outside the launcher is left alone and the log says to close it once. Performance mode is On / Off only (no "Default"); a game that never chose is On, as its profile already is (patch; no new config key; NOT compile-checked and NOT run)
+//   2.84.0 [Performance Mode] A Settings.xml with LSFG 3.1 selected shows the Performance switch of Lossless Scaling is LSFGSize = PERFORMANCE (on) or BALANCED (off). The game's Lossless Scaling page has a "Performance mode" row (Default / On / Off); Default leaves the profile as Lossless Scaling's Default profile has it, so nothing changes for existing games. Kept in library.json as lsperf (1 = on, 2 = off, missing = Default) (feature; NOT compile-checked and NOT run)
+//   2.83.0 [Capture Method] A new Settings.xml of Lossless Scaling shows both words of its capture field (CaptureApi = DXGI or WGC). The game's Lossless Scaling page has a "Capture method" row (DXGI / WGC); kept in library.json as lswgc (a missing key = DXGI, what the launcher's profiles already had). Performance mode is NOT added: the only other word seen (LSFGSize = BALANCED) comes from a profile with LSFG2 selected, so it is not proven to be the off state for LSFG3 (feature; NOT compile-checked and NOT run)
+//   2.82.0 [Adaptive Frame Generation] A Settings.xml sent by the user shows Lossless Scaling stores adaptive frame generation as LSFG3Mode1 = ADAPTIVE with a target in LSFG3Target (75 by default). The "Frame generation" row on the game's Lossless Scaling page now cycles x2, x3, x4, Adaptive; with Adaptive a "Target FPS" row (60, 75, 90, 120, 144) appears. Kept in library.json as lsadaptive and lstarget (a missing key = fixed / 75). Performance mode and capture API are NOT added: that file only shows PERFORMANCE and DXGI (feature; NOT compile-checked and NOT run)
+//   2.81.9 [Scaling Delay Wait] Log of the v2.81.8 run (20:03 to 20:04): the Parasite Eve 2 profile had a 5 s scaling delay, yet the launcher switched focus to the taskbar 5 s after the game was in front, before Lossless Scaling's own delay was over (its window showed 8 s later). The focus watch now waits the game's scaling delay plus 3 s before it concludes that no scaling window is coming (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.8 [Scaling Menu Tidy] The game's Lossless Scaling page repeated itself: the title and the first row both said "Lossless Scaling", the first row changed its wording instead of showing a state, and the last row was a note that did nothing. Now: one row "Use for this game" with On / Off, rows "Frame generation", "Flow scale", "FPS counter" with their values, and no note row. The game menu entry also shows a flow scale below 100 %. New row "Scaling delay" (None, 3, 5, 10 s) writes Lossless Scaling's own AutoScaleDelay, so scaling can start a little after the game window opens (kept in library.json as lsdelay; a missing key = none) (patch; NOT compile-checked and NOT run)
+//   2.81.7 [Scaling Silent Start] Video of the v2.81.5 run (19:45:58): the Lossless Scaling window shows over the launcher for about a second while the card says "Starting Lossless Scaling"; that log was v2.81.5, so the TopMost cover of v2.81.6 was not in it yet. Now also: Lossless Scaling is started with a minimized window style when the launcher starts it directly, and its window is looked for every 0.12 s (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.6 [Scaling No Flicker] Lossless Scaling's window flashed over the screen for a moment on every start. While Lossless Scaling is being started or restarted the launcher is now on top of everything (TopMost) and is back to normal right before the game starts or resumes (also on cancel, and after one minute at the latest); its window is looked for every 0.25 s (was 0.5 s). The log also says once per game window when Lossless Scaling already has a window up (so no focus change was needed) (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.5 [Clean Build] Removed an unused flag (scalerPrunePending) that made the compiler warn (CS0414); nothing changes when it runs (patch; no new config key)
+//   2.81.4 [Scaling Real Window] The re-trigger watch now also follows a game that shows its own launcher first (Parasite Eve 2: the real game opens only after Play): it keeps looking for up to a minute while the launcher has ended and the real game is not tracked yet, and it counts any window of the program Lossless Scaling has the profile for as the game window, whichever process the watch tracks (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.3 [Scaling Retrigger] Log v2.81.2: the counter was still missing after every start and resume (Lossless Scaling had the focus right after it started, then the game was brought forward, and no scaling began until Alt+Tab). While a game that uses Lossless Scaling is in front, the launcher now checks every 2 s: when a window of the game (any process of its program, so a game launcher\'s real window counts) has been in front for two checks and Lossless Scaling has no scaling window up, focus goes to the taskbar and back after 0.4 s, like Alt+Tab; at most twice per window, 6 s apart. Logged as "Lossless Scaling had no scaling window up" (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.2 [Scaling Counter] The FPS counter vanished a few seconds after a game started: the launcher kept minimizing every LosslessScaling.exe window for up to 60 s, and the window that scales the game and draws the counter is one of them (log v2.81.1: "its window was minimized" 7 s and 10 s after the resume). Now Lossless Scaling windows are only minimized while the Launching card is up; afterwards only Steam's window is kept away (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.1 [Scaling Resume] Lossless Scaling that the launcher started is now closed when a game is paused with "Go to the launcher" and restarted fresh (profiles written, settle wait, then the game) every time a suspended game is resumed, and started again if it was closed meanwhile; before, a resume left it running and the scaling/FPS counter often did not come back (patch; no new config key; NOT compile-checked and NOT run)
+//   2.81.0 [Scaling Cleanup] (1) Lossless Scaling is found wherever it is installed (Steam library, a running copy, the Windows uninstall list, usual folders on every drive), not only through Steam's manifest; a copy outside Steam starts without Steam. (2) The profiles the launcher added to Lossless Scaling's Settings.xml are recorded in lossless-profiles.txt next to the launcher; when a game's Lossless Scaling is turned off, or the option is turned off in Settings, they are removed again (a profile that already existed is put back as it was) and the backup files are deleted, once Lossless Scaling is closed. (3) After a game that uses Lossless Scaling starts, the game window is kept in front (Lossless Scaling scales only the window in front), and after the last game ends no Lossless Scaling / Steam window is left in front. (patch-sized change, no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written)
+//   2.80.7 [Clean Build] Removed an unused flag that made the compiler warn (CS0414); nothing changes when it runs (patch; no new config key)
+//   2.80.6 [Scaling Ready Card] The Launching card now says what Lossless Scaling is doing ("Restarting / Starting / Getting Lossless Scaling ready"), a short pause after it closes, and a 3 s settle after it appears (was 1.5 s) before the game starts (patch; no new config key; NOT compile-checked and NOT run)
+//   2.80.5 [Scaling Fresh Start] A game that is started (not resumed) while a Lossless Scaling that the launcher started is still running now always gets a fresh Lossless Scaling: it is closed, every profile is written, and it is started again (patch; no new config key; NOT compile-checked and NOT run)
+//   2.80.4 [Scaling Game Switch] Every game that uses Lossless Scaling gets its profile into Lossless Scaling's file before it starts; when a game whose profile is not loaded yet is started or resumed, a Lossless Scaling that the launcher started is restarted once (closed, file written, started again); Steam is started silent (tray) when Lossless Scaling needs it (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//   2.80.3 [Scaling Tidy Exit] Lossless Scaling closes with the game, the launcher comes back, and Steam's window stays out of the way (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Log of v2.80.2 (18:44-18:46): the direct start worked (running after 500 ms, its window minimized, game started). With Steam closed the start through Steam took 15 s and Steam's own window opened over everything; when the game ended, "Keep open" mode (after-launch=Stay) brought nothing back, so Steam and Lossless Scaling stayed on screen and in memory.
+//          (1) A Lossless Scaling that this launcher started for a game is closed again when that game has ended (a close request first, ended after 4 s if it does not answer), unless another game is still open. One that was already running, started by the person, is never touched.
+//          (2) After such a game ends the launcher is brought forward even in Keep open mode (it was only done when the game was closed through the exit card).
+//          (3) When Steam itself had to be started for it, Steam's windows (steam, steamwebhelper) are minimized like Lossless Scaling's for up to 60 s, at most twice per window. Steam is left running: games, downloads and chat may need it.
+//   2.80.2 [Direct Scaler Start] Lossless Scaling is started from its own install folder when Steam is running (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request: start LosslessScaling.exe directly (it is only there if the person bought and installed it). Log of v2.80.0 (18:38): with Steam not running, the steam://rungameid request did not bring it up in the 46 s the session lasted (the launcher only waited 8 s then, the v2.80.1 wait is 25 s).
+//          (1) Steam running and LosslessScaling.exe found in the folder Steam's own manifest names for app 993090: that exe is started directly (working folder = its folder). Nothing is copied or changed there: it is the person's own installed copy, the same file Steam would start.
+//          (2) Not shown within 5 s: Steam is asked to start it (the v2.79.0 way), once. Steam not running, or the exe not found: only the Steam way, as before, with the 25 s wait.
+//   2.80.1 [Scaling Quiet Start] Lossless Scaling no longer pops up over the game, and a slow first start of Steam is waited for (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Log of v2.80.0 (18:30): the profile was written correctly ("profile ready ... flow scale 75%, auto scale on") but Lossless Scaling did not show up within 8 s on the first start (Steam was not running yet), so the game started without it; on the next start it was not running any more. Its own window opens maximized (WindowMaximized=true in its file) and covers the game; closing that window ends the app (CloseToTray=false), which is the likely reason it was gone.
+//          (1) Its window is minimized without taking the focus (Native.MinimizeWindowsOf, the same posted request as the launcher-window hiding, at most twice per window so a window you open yourself later is left alone) from the moment it is started until 12 s after it runs.
+//          (2) After it appears, the launch waits 1.5 s more so it has finished loading and its window is already minimized before the game starts.
+//          (3) The wait for it is 8 s as before while Steam is running, and up to 25 s when Steam has to start first (the card can be cancelled with B as always). Settings.xml is not touched by this change.
+//   2.80.0 [Scaling Profiles] Per game Lossless Scaling settings window: frame generation x2 / x3 / x4, flow scale, FPS counter, applied automatically at launch (minor; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request: once a game is set up in the launcher, Lossless Scaling should do the frame generation by itself, with a settings page per game like Lossless Scaling's own (the model is decky-lsfg-vk on SteamOS: the app owns a small profile per game and applies it at launch).
+//          (1) Game menu: "Lossless Scaling..." (replaces the v2.79.0 tick, same conditions) opens a second page: Use / Stop using, Frame generation (x2, x3, x4), Flow scale (100 / 75 / 50 %), Show FPS counter. Each row cycles on click and the page reopens. Kept in library.json as lsx, lsflow, lsfps (a missing key = the default x2 / 100 % / off).
+//          (2) Launch: when Lossless Scaling is not running, the launcher writes that game's profile into %LOCALAPPDATA%\Lossless Scaling\Settings.xml just before it starts Lossless Scaling, so the file is never changed while the app uses it. The profile is a copy of the user's own Default profile (nothing is invented), named after the game and tied to its exe (<Path>), with only FrameGeneration=LSFG3, LSFG3Mode1=FIXED, LSFG3Multiplier, LSFGFlowScale, AutoScale=true and DrawFps set. A profile that already exists for that exe is edited in place; every other profile and setting stays untouched.
+//          (3) Safety: the file is only edited when all those tags exist in the Default profile; the result is checked (profile count, closing tags) before it is written; Settings.xml.GameLauncher-original (first edit only) and Settings.xml.GameLauncher-last (every edit) are kept next to it; the written file is checked and the last copy is put back if it does not match. Any problem is logged and the game still starts, Lossless Scaling then uses its own settings.
+//          (4) The game's exe comes from: the exe the launcher saw while the game ran (lsexe in library.json, learned the first time), the target of a .lnk / .exe tile, or the only exe in a Steam game's install folder. If none of those is known yet, the first start has no profile and the next start does.
+//          Known limits, on purpose: if Lossless Scaling is already running when a game starts, its file is left alone (it would be overwritten when the app closes), so the new profile applies the next time Lossless Scaling starts fresh. Not offered because the real values of their tags have not been seen in a real Settings.xml yet: frame generation Off, performance mode off, scaling type / mode. Not touched: Linux lsfg-vk (a different, native program with its own config).
+//   2.79.0 [Lossless Scaling] Per game, Lossless Scaling can start with the game, for people who own it (minor; one new config key UseLosslessScaling=, off by default; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request: ask first whether the person owns it (a paid Steam app), integrate it properly and respectfully to its developer. Nothing of Lossless Scaling is included, copied, downloaded or taken apart: the launcher only starts the copy the person bought.
+//          (1) Settings > Play > LOSSLESS SCALING: "I own Lossless Scaling" (off by default). Its hint says whether Steam has it installed; if not, that it is a paid app on Steam and has to be bought and installed there first.
+//          (2) Game menu: "Use Lossless Scaling with this game" / "Stop using Lossless Scaling", only while the switch is on AND Steam has app 993090 installed, and never on the tile of Lossless Scaling or another helper app. Kept in library.json as "scaler".
+//          (3) Launch: when such a game is launched and Lossless Scaling is not running, it is started through Steam (steam://rungameid/993090, the way Steam itself starts it, so a not yet running Steam starts too), the Launching card waits for it at most 8 s, then the game starts, with or without it. It runs before the game's baseline is taken, so the watch never takes it for the game. Resuming a paused game does not start it.
+//          Not done on purpose: no scale hotkey or profile is sent (Lossless Scaling keeps its own per-game profiles and auto scale), and it is not closed when the game closes (it is a tray helper that other games may still use; Exit still offers to close what runs).
+//   2.78.3 [Pausing Settings] A Pausing games section in Settings > Play, and a last-resort limit for the Closing card (minor; one new config key AskBeforePause=; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Log of v2.78.2 (18:00): no failure; the exit with five games ended with "Exit: done, closing the launcher" 5 s after the question. Request: a way out if the Closing card ever gets stuck (Alt+Tab and the Windows keys are ignored while it is up, on purpose), and a place in Settings for the pause options.
+//          (1) The exit safety net now fires after 30 s instead of 45 s (the closing itself needs about 15 s at most), and a second, independent limit (ForceExitAfter, a System.Threading.Timer, so it works with a stuck UI thread) ends the launcher after 45 s if the exit has not finished, and 15 s after "done, closing the launcher" if Close() did not end the process. Both write "Exit watchdog: ..." to log.txt. It is switched off while the "Couldn't close everything" question is on screen, so reading it never costs you the launcher.
+//          (2) Settings > Play > PAUSING GAMES: "Pause the game when I leave it" (moved here from BEHAVIOR, same key PauseOnLeave=) and the new "Ask before pausing another game" (AskBeforePause=1 by default): off = starting a game while another is open pauses the open one without the question. The "still opening" question is always asked. The per-game "Don't pause this game" stays in the game's menu, named in the hint.
+//   2.78.2 [Clearer Card] The question when you start a game while another is open now says what happens in plain words (patch; text only, no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request (screenshot of v2.78.0; log_1.txt shows no failure): the card was a mess for users. Its answers were cut off ("Freezes it so Fire Emblem Fortune's Weave - Copy (17) ca..."), the long name of the new game was repeated in the answer, the title said "still running" for a game that is simply open, and Cancel promised "Keep playing X" although you are in the launcher. Now: the title names the open game ("X is still open", or "N games are still open"), the answers are short ("Pause it and start" / "Cancel", "Start anyway" / "Keep waiting") and each says what happens in one short line. Which answer is chosen by default, the order of the answers and everything the card does are unchanged.
+//   2.78.1 [Steadier Switching] Two rough edges of the v2.76.1 / v2.78.0 logs: a game that runs as two processes of one program is no longer pulled forward again and again, and a first refused hold is no longer reported as a warning (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Log of v2.78.0 (17:46 - 17:48): no failure; every launch, pause, resume and close PASS. Two older entries (v2.76.1) looked at: (1) 15:38 "The game window could not be kept in front (focus: fefw-launcher [Tauri Window]; game window: Tauri Window)": the window in front was the game's own, but another process of it than the tracked one, so the launcher kept insisting for eleven tries. SecureGameFocus now also counts a window of the same program (SameProgramInFront; never this launcher, Windows' shells or the helper programs).
+//          (2) 15:52 WARN "could not be paused at once (running as administrator?)": the hold was refused once, the pause that follows one second later froze both processes. That line is now INFO and says so; a pause that really fails is still reported by the pause itself. Nothing else changed: the hold, the pause rule, Home and the tab strip are as in v2.78.0.
+//   2.78.0 [Home Recent] Home fills its free places with the games you played last, Y closes the selected open game on Home, and the whole Home block sits a little higher (minor; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request: the safest of the suggested Home ideas, and move the items up a bit (the screenshot at 1920 x 1080 shows the clock-to-caption block about 30 px below the middle between the header and the footer).
+//          (1) Home: after the pinned games and the open (running / paused) ones, the games played most recently fill the free places up to five cards (AppInfo.HomePins) under a new label, Recent. MainForm.HomeRecents() reads the "last played" time that is already stored; nothing new is saved. Pinning a game or starting one pushes the last recent card out. Not pinned and not open = a Recent card still starts with A as before. The top left count (3 / 5), the tab's green open number and the Home jump read only running games, so they are unchanged.
+//          (2) Y on Home closes the selected game when it is running or paused: the same Close game card as the game menu (Yes / No first). On a card that is not open Y does nothing. The pad hint bar shows Y  Close on Home only while a game is open.
+//          (3) The pin toast says Unpinned (the game may stay on Home as a Recent card).
+//          (4) Position: the Home block (clock, label, cards, caption) is centred 3 % of the window height higher than before (topOffset in ComputeLayout, Home only). Other tabs and the compact layout are not touched.
+//          Not changed: pausing, resuming, the taskbar, Settings, the tab strip, the Playing / Open numbers.
+//   2.77.1 [Tab Strip Fix] Tab names are never drawn behind the LB / RB badges any more (patch; no new config key; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request: no text behind LB and RB or any buttons. CategoryTabs.DoLayout used to clip a long tab line at the badges, so a name like Ubisoft was cut mid-letter. Now, when the tabs do not fit (after the Home count is dropped and the padding is at its minimum), only whole tabs are drawn: the shown run (firstVis..lastVis) moves one tab at a time to keep the active tab in it, the RB badge sits right after the last shown tab, and hit-testing ignores the tabs that are not shown. When everything fits nothing changes. Not touched: the search box, the title, tab keys, LB / RB behaviour.
+//   2.77.0 [Pause Simplified] One rule for pausing: going to the launcher pauses the game, with one Settings switch and one tick per game instead of hidden config keys (minor; one new config key PauseOnLeave=, two old ones removed; NOT compile-checked and NOT run: no C# compiler was available where this was written, please build it and try it)
+//          Request: simplify the pause for end users, nothing that learns by itself, no conflicts; Home is not sorted; decide what the taskbar does.
+//          (1) Settings > Play > BEHAVIOR: "Pause the game when I leave it" (on by default). Off = holding Back / Ctrl + Alt + Q only minimizes the game and it keeps running. Config key PauseOnLeave= replaces GoToLauncherSuspends= (an old config.ini with GoToLauncherSuspends=0 is still read once, so nobody's choice changes) and PauseGameOnCard= (removed: the game is always paused before the launcher takes the focus, the safe order that was already the default).
+//          (2) Game menu: "Don't pause this game" / "Allow pausing this game" (only shown while the switch above is on), kept in library.json as "nopause". For online / anti-cheat games. Nothing is detected or changed by itself.
+//          (3) One function, MainForm.PausesGame(file), now decides every automatic pause: the hold, starting another game while one runs, a game found running outside the launcher, and the games left running in the background. A game that is not paused is minimized and keeps running; the question when another game starts no longer offers to pause it. Pause game in the game menu is still always available.
+//          (4) Home: Y (and the Sort button) does nothing there, the hint bar no longer shows Y Sort on Home (it never sorted; Home keeps the pinned order).
+//          (5) Taskbar: unchanged on purpose. Bringing the launcher forward yourself (taskbar, Alt+Tab) leaves the game running; only the hold / Ctrl + Alt + Q (or Pause game) pauses.
+//          Not done: the tab strip fix (LB / RB badges). Not touched: suspended.txt, resume, the taskbar guard, Close game, Xbox Mode.
 //   2.76.1 [Taskbar Exit Polish] Cancelling the taskbar Exit card puts everything back as it was, and the card no longer moves you around the launcher (patch; no new config key; compile-checked with Mono's mcs against the .NET 4 libraries, NOT run on Windows: please build it and try the cases below).
 //          Log of v2.76.0 (14:13): the card opened on every taskbar close and Exit worked; three of the four close requests ended with Exit card: None (cancelled). Nothing failed. Reading the code for what a cancel leaves behind, three things could get in the way of normal use:
 //          (1) Navigation: bringing the launcher forward for the card counted as "coming back from another program" (OnActivated, v2.70.0) and jumped to the Home tab and the running game's card. The jump is now skipped while the taskbar card is on screen (suppressHomeJump), so the tab, the selection and the scroll stay where they were.
@@ -985,7 +1177,7 @@
 //          (3) The exit-game hold (Back + Start, or Ctrl + Alt + Q) is now 1.5 s instead of 2 s (AppInfo.ExitHoldMs).
 //   2.10.0 Accent-colour background and a first-run setup. (1) With no background picture the launcher no longer paints a flat dark
 //          colour: the background is now a dark gradient tinted with the selected accent colour (Backdrop.DrawAccent), with a soft glow. It
-//          follows the accent live, and "Background dimming" (Light / Medium / Strong) also sets how strong the tint is. The Settings
+//          follows the accent live, and "Background darkness" (Light / Medium / Strong) also sets how strong the tint is. The Settings
 //          background preview shows it too. (2) New setup wizard (SetupForm, six short pages: Look, Cover art / API key, Background,
 //          Sound and intro, Behavior, All set). It opens by itself on the first start (no config.ini yet), and also when an older config
 //          has no API key. Existing setups that already have a key are marked done silently. It works with mouse, keyboard and pad, shows a
@@ -1102,16 +1294,20 @@ using WinTimer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("GameLauncher")]
 [assembly: AssemblyProduct("GameLauncher")]
-[assembly: AssemblyVersion("2.76.1.0")]
-[assembly: AssemblyFileVersion("2.76.1.0")]
+[assembly: AssemblyVersion("2.125.0.0")]
+[assembly: AssemblyFileVersion("2.125.0.0")]
 
 namespace GameLauncher
 {
     // The version of this build. Bump it (and the header comment + CHANGELOG at the top of the file) with every change.
     static class AppInfo
     {
-        public const string Version = "2.76.1";
-        public const int HomePins = 5;            // v2.71.0: how many games can be pinned to Home
+        public const string Version = "2.125.0";
+        public const int HomePins = 4;            // v2.100.0: how many games can be pinned to Home (was 5)
+        public const int HomeRecent = 2;          // v2.100.0: at most this many recently played games fill the free places of Home
+        public static int LayoutIndex(string s) { return s == "Spotlight" ? 1 : (s == "Marquee" ? 2 : 0); }   // v2.105.0: stored numbers of the Layout choice
+        public static string LayoutName(int i) { return i == 1 ? "Spotlight" : (i == 2 ? "Marquee" : "Immersive"); }
+        public const int HomeCards = 6;           // v2.100.0: Home never shows more cards than this (4 pinned + 2 recent), at any Windows scaling, so the row always fits
         public const int GuideHoldMs = 1500;      // v2.60.0: how long L3 + R3 (both stick buttons) must be held on the launcher to open the controls guide
         public const int ExitHoldMs = 1500;       // how long Back (Select) / Ctrl + Alt + Q must be held to ask "exit the game?"
         public const string Channel = "Stable";   // label shown after the version; only the user decides when it changes
@@ -2043,8 +2239,8 @@ namespace GameLauncher
                 l.Dock = DockStyle.Fill;
                 l.TextAlign = ContentAlignment.MiddleCenter;
                 l.ForeColor = Color.White;
-                l.Font = new Font("Segoe UI", 12f);
-                l.Text = "Putting your settings back\u2026";
+                l.Font = AppFont.Make(AppFont.Regular, 12f);
+                l.Text = "Putting your settings back";
                 f.Controls.Add(l);
                 f.Show();
                 Thread t = new Thread(delegate() { ResumeError = Restore(); });
@@ -2238,6 +2434,7 @@ namespace GameLauncher
         public static bool Verbose;   // Debug=1 in config.ini: also log pad buttons and other chatty events
 
         public static bool TestOn;    // TestLog=1 in config.ini (Function test log): [check] PASS / WARN / FAIL lines plus [test] details
+        public static bool Deep;      // v2.92.0: DeepTrace=1 in config.ini (Settings > Debug > Deep trace): window styles, hidden windows, rights and command lines in the [win] / [deep] lines
 
         public static void Test(string msg)
         {
@@ -2416,6 +2613,29 @@ namespace GameLauncher
 
     static class Theme
     {
+        // v2.122.0: one soft, short shadow behind text that sits on the background: dark under light text, light under dark text.
+        public static bool TextShadow = true;
+        public static Color ShadowFor(Color text, float a)
+        {
+            a = Math.Max(0f, Math.Min(1f, a));
+            return text.GetBrightness() > 0.45f ? Color.FromArgb((int)(120 * a), 0, 0, 0) : Color.FromArgb((int)(140 * a), 255, 255, 255);
+        }
+        public static float ShadowStep(float sc) { return Math.Max(1f, 1.25f * sc); }
+        public static void Shade(Graphics g, string s, Font f, Color text, RectangleF r, StringFormat sf, float sc, float a)
+        {
+            if (!TextShadow) return;
+            float d = ShadowStep(sc);
+            using (SolidBrush b = new SolidBrush(ShadowFor(text, a)))
+                g.DrawString(s, f, b, new RectangleF(r.X + d * 0.5f, r.Y + d, r.Width, r.Height), sf);
+        }
+        public static void Shade(Graphics g, string s, Font f, Color text, float x, float y, StringFormat sf, float sc, float a)
+        {
+            if (!TextShadow) return;
+            float d = ShadowStep(sc);
+            using (SolidBrush b = new SolidBrush(ShadowFor(text, a)))
+                g.DrawString(s, f, b, x + d * 0.5f, y + d, sf);
+        }
+
         // v2.28.0: Facebook-style palettes. Bg = the page, Surface = cards / header / dialogs, Surface2 = raised things (buttons, fields, hover).
         // These are plain fields that ApplyMode() rewrites (Dark / Light); every control reads them when it paints, so nothing else is cached.
         public static bool Light = false;
@@ -2445,6 +2665,42 @@ namespace GameLauncher
             }
             catch { }
             return "Segoe MDL2 Assets";
+        }
+
+        // v2.105.0: draws an icon-font glyph so that its VISIBLE shape is centred in the box. DrawString centres the font's line box (ascent + descent + padding),
+        // which sits a little off for most icons; this measures the glyph's outline and centres that.
+        public static void DrawGlyph(Graphics g, string glyph, Font f, Brush b, RectangleF box)
+        {
+            try
+            {
+                using (GraphicsPath gp = new GraphicsPath())
+                using (StringFormat tf = new StringFormat(StringFormat.GenericTypographic))
+                {
+                    float em = f.SizeInPoints * g.DpiY / 72f;
+                    gp.AddString(glyph, f.FontFamily, (int)f.Style, em, new PointF(0f, 0f), tf);
+                    RectangleF bb = gp.GetBounds();
+                    if (bb.Width >= 1f && bb.Height >= 1f)
+                    {
+                        using (System.Drawing.Drawing2D.Matrix m = new System.Drawing.Drawing2D.Matrix())
+                        {
+                            m.Translate(box.X + (box.Width - bb.Width) / 2f - bb.X, box.Y + (box.Height - bb.Height) / 2f - bb.Y);
+                            gp.Transform(m);
+                        }
+                        SmoothingMode old = g.SmoothingMode;
+                        g.SmoothingMode = SmoothingMode.AntiAlias;
+                        g.FillPath(b, gp);
+                        g.SmoothingMode = old;
+                        return;
+                    }
+                }
+            }
+            catch (Exception) { }
+            using (StringFormat sf = new StringFormat())
+            {
+                sf.Alignment = StringAlignment.Center;
+                sf.LineAlignment = StringAlignment.Center;
+                g.DrawString(glyph, f, b, box, sf);
+            }
         }
 
         // The Windows "app mode" (Settings > Personalization > Colors): true when apps should be light. Dark when it cannot be read.
@@ -2700,7 +2956,7 @@ namespace GameLauncher
             float k = dim <= 0 ? 1.25f : (dim == 1 ? 1.0f : 0.7f);
             float tint = Theme.Light ? 0.05f : AccentTint;
             Color c1 = Theme.Mix(Theme.Bg, accent, Math.Min(0.5f, tint * k));
-            Color c2 = Theme.Mix(Theme.Bg, accent, Math.Min(0.5f, tint * 0.3f * k));
+            Color c2 = Theme.Mix(Theme.Bg, accent, Math.Min(0.5f, tint * (Theme.Light ? 0.3f : 0.5f) * k));
             using (LinearGradientBrush lb = new LinearGradientBrush(r, c1, c2, 55f))
                 g.FillRectangle(lb, r);
             // a soft glow from the top, so the colour does not look like a flat fill
@@ -2709,7 +2965,7 @@ namespace GameLauncher
                 gp.AddEllipse(r.X - r.Width * 0.2f, r.Y - r.Height * 0.7f, r.Width * 1.4f, r.Height * 1.5f);
                 using (PathGradientBrush pb = new PathGradientBrush(gp))
                 {
-                    pb.CenterColor = Color.FromArgb(Math.Min(255, (int)((Theme.Light ? 16 : 34) * k)), accent);
+                    pb.CenterColor = Color.FromArgb(Math.Min(255, (int)((Theme.Light ? 16 : 60) * k)), accent);
                     pb.SurroundColors = new Color[] { Color.FromArgb(0, accent) };
                     g.FillPath(pb, gp);
                 }
@@ -2717,7 +2973,7 @@ namespace GameLauncher
         }
 
         // How strongly the accent colour tints the background when there is no picture (0 = plain dark, 0.5 = very colourful).
-        const float AccentTint = 0.10f;   // v2.28.0: was 0.40; the Facebook-style page is a calm grey with only a hint of the accent
+        const float AccentTint = 0.28f;   // v2.104.0: 0.28 (was 0.10): the page was nearly black; now it carries the accent swatch (v2.28.0: was 0.40)
         static int builtAccent;
         static bool builtLight;
 
@@ -2745,7 +3001,7 @@ namespace GameLauncher
                 if (sa > da) { float w = src.Height * da; r = new RectangleF((src.Width - w) / 2f, 0, w, src.Height); }
                 else { float h = src.Width / da; r = new RectangleF(0, (src.Height - h) / 2f, src.Width, h); }
                 g.DrawImage(src, new RectangleF(0, 0, sz.Width, sz.Height), r, GraphicsUnit.Pixel);
-                int a = Dim <= 0 ? 140 : (Dim == 1 ? 188 : 226);
+                int a = Dim < 0 ? 0 : (Dim == 0 ? 140 : (Dim == 1 ? 188 : 226));
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(a, Theme.Bg))) g.FillRectangle(b, 0, 0, sz.Width, sz.Height);
             }
         }
@@ -2848,6 +3104,34 @@ namespace GameLauncher
 
         // Paint() and then the solid header bar over the part of this control that lies in the top HeaderPx of the window: Surface colour and one thin
         // line on its bottom edge. The header buttons, search box and tabs call this instead of Paint() so they sit on the bar, not on the page.
+        public static bool BarClear;   // v2.103.0: Spotlight layout: no solid bar, the buttons, search and tabs sit straight on the background
+
+        // v2.123.9: the side margin the header and the footer share (the footer, the hint bar and the message pill had 36, the header 28, so their edges did not line up).
+        public const int EdgePx = 36;
+
+        // v2.123.9: the colour of the quiet header text (count, clock, battery, tabs). On the solid bar it is the usual Muted; on the see-through bar (Spotlight, Marquee) it is the full
+        // text colour, because Muted washed out on a bright wallpaper.
+        public static Color BarText { get { return BarClear ? Theme.Text : Theme.Muted; } }
+
+        // v2.123.9: a soft shade behind the see-through header, strongest at the top and gone at the header's bottom edge (where the grid starts, so there is no seam). It is part of
+        // PaintBar, so the form and every header control (tabs, search, buttons), which each repaint the wallpaper themselves, draw exactly the same shade for their slice of it.
+        // oy = where this control starts inside the window; hh = the header height.
+        static void PaintScrim(Graphics g, int w, int h, int oy, int hh)
+        {
+            if (w < 1 || h < 1 || hh < 2) return;
+            Color baseCol = Theme.Light ? Color.White : Color.Black;
+            int a0 = Theme.Light ? 150 : 130;
+            RectangleF br = new RectangleF(0f, -oy, w, hh);
+            using (LinearGradientBrush lb = new LinearGradientBrush(br, Color.FromArgb(a0, baseCol), Color.FromArgb(0, baseCol), 90f))
+            {
+                ColorBlend cb = new ColorBlend(4);
+                cb.Positions = new float[] { 0f, 0.45f, 0.8f, 1f };
+                cb.Colors = new Color[] { Color.FromArgb(a0, baseCol), Color.FromArgb(a0 * 80 / 100, baseCol), Color.FromArgb(a0 * 30 / 100, baseCol), Color.FromArgb(0, baseCol) };
+                lb.InterpolationColors = cb;
+                g.FillRectangle(lb, 0, 0, w, h);
+            }
+        }
+
         public static void PaintBar(Graphics g, Control c)
         {
             Paint(g, c);
@@ -2858,6 +3142,7 @@ namespace GameLauncher
             int oy = (c == f) ? 0 : f.PointToClient(c.PointToScreen(Point.Empty)).Y;
             int h = Math.Min(hh - oy, c.Height);
             if (h <= 0) return;
+            if (BarClear) { PaintScrim(g, c.Width, h, oy, hh); return; }   // v2.123.9: no solid bar, but a soft shade so the text stays readable
             using (SolidBrush b = new SolidBrush(Theme.Surface)) g.FillRectangle(b, 0, 0, c.Width, h);
             int ly = hh - oy - 1;
             if (ly >= 0 && ly < c.Height)
@@ -2895,6 +3180,7 @@ namespace GameLauncher
     {
         public static bool Enabled = false;
         static System.Media.SoundPlayer nav, ok, back, edge;
+        static System.Media.SoundPlayer hooked;   // v2.123.0: the Lossless Scaling "it hooked" chime; it has its own switch and does not need Enabled
         static bool ready;
 
         static byte[] Wav(double f1, double f2, int durMs, double vol)
@@ -2927,6 +3213,68 @@ namespace GameLauncher
                 w.Flush();
                 return ms.ToArray();
             }
+        }
+
+        // v2.123.7: ONE soft note (G6, 120 ms, quiet, a short fade) in a 16-bit mono wave held in memory (the two notes of v2.123.0 were heard as two chimes)
+        static byte[] ChimeWav()
+        {
+            int rate = 22050, per = rate * 120 / 1000, n = per, dataLen = n * 2;
+            double[] f = { 1568.0 };
+            using (MemoryStream ms = new MemoryStream())
+            using (BinaryWriter w = new BinaryWriter(ms))
+            {
+                w.Write(Encoding.ASCII.GetBytes("RIFF"));
+                w.Write(36 + dataLen);
+                w.Write(Encoding.ASCII.GetBytes("WAVE"));
+                w.Write(Encoding.ASCII.GetBytes("fmt "));
+                w.Write(16);
+                w.Write((short)1);
+                w.Write((short)1);
+                w.Write(rate);
+                w.Write(rate * 2);
+                w.Write((short)2);
+                w.Write((short)16);
+                w.Write(Encoding.ASCII.GetBytes("data"));
+                w.Write(dataLen);
+                for (int k = 0; k < f.Length; k++)
+                {
+                    double phase = 0;
+                    for (int i = 0; i < per; i++)
+                    {
+                        double p = i / (double)per;
+                        phase += 2 * Math.PI * f[k] / rate;
+                        double env = Math.Min(1.0, i / (rate * 0.004)) * Math.Pow(1.0 - p, 1.6);
+                        w.Write((short)(Math.Sin(phase) * env * 0.16 * 32767));
+                    }
+                }
+                w.Flush();
+                return ms.ToArray();
+            }
+        }
+
+        // v2.123.0: plays the chime (from the thread pool, like the other one-shot sounds). Never throws; does nothing when the sound device is missing.
+        public static void Hooked()
+        {
+            try
+            {
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    try
+                    {
+                        lock (tickLock)
+                        {
+                            if (hooked == null)
+                            {
+                                hooked = new System.Media.SoundPlayer(new MemoryStream(ChimeWav()));
+                                hooked.Load();
+                            }
+                        }
+                        hooked.Play();
+                    }
+                    catch (Exception) { }
+                });
+            }
+            catch (Exception) { }
         }
 
         static System.Media.SoundPlayer Make(double f1, double f2, int ms, double vol)
@@ -3004,6 +3352,88 @@ namespace GameLauncher
         public static void Edge() { Warm(); PlayOff(edge); }   // soft low thud: you are at the start / end of the list
     }
 
+    // v2.116.0: the interface font. v2.120.0: the font choice is gone (Geist / Inter, Settings > Look > Font, the Fonts folder): the interface always uses the
+    // Windows font, Segoe UI Variable, the Windows 11 system font. It has optical sizes, so Make() takes the Display cut for big text (15 pt and up: clock, game
+    // title) and the Text cut below. Each role (regular / semibold) falls back on its own to classic Segoe UI when a face is missing (Windows 10 has no
+    // Segoe UI Variable). Nothing is shipped or loaded. A Font= line left in an old config.ini is ignored.
+    static class AppFont
+    {
+        public static readonly string Regular = "Segoe UI";
+        public static readonly string Semibold = "Segoe UI Semibold";
+        public static readonly string Light = "Segoe UI";
+        public static readonly string State = "Segoe UI";
+
+        // the faces for small (Text) and big (Display) text; null = use classic Segoe UI for that role
+        static readonly string varTextR, varTextS, varDispR, varDispS;
+
+        static AppFont()
+        {
+            try
+            {
+                // Segoe UI Variable when this Windows has it (GDI shortens face names to 31 characters, so both spellings are tried)
+                varTextR = FirstInstalled("Segoe UI Variable Text");
+                varTextS = FirstInstalled("Segoe UI Variable Text Semibold", "Segoe UI Variable Text Semibol");
+                varDispR = FirstInstalled("Segoe UI Variable Display");
+                varDispS = FirstInstalled("Segoe UI Variable Display Semibold", "Segoe UI Variable Display Semib");
+                if (varTextR != null) { Regular = varTextR; Light = varTextR; }
+                if (varTextS != null) Semibold = varTextS;
+                State = varTextR == null ? "Segoe UI (this Windows has no Segoe UI Variable)"
+                    : "Segoe UI Variable (Text " + (varTextS != null ? "regular + semibold" : "regular, semibold from Segoe UI") + ", Display "
+                      + (varDispR != null ? (varDispS != null ? "regular + semibold" : "regular, semibold from Text") : "not found, Text used") + ")";
+            }
+            catch (Exception ex) { State = "Segoe UI (" + ex.Message + ")"; }
+        }
+
+        static string FirstInstalled(params string[] names)
+        {
+            foreach (string n in names)
+            {
+                try { using (FontFamily ff = new FontFamily(n)) if (string.Equals(ff.Name, n, StringComparison.OrdinalIgnoreCase) && ff.IsStyleAvailable(FontStyle.Regular)) return n; }
+                catch (Exception) { }
+            }
+            return null;
+        }
+
+        static bool Is(string a, string b) { return a != null && b != null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
+
+        // the one way the interface makes a font from Regular / Semibold / Light (same arguments as new Font). A style the face does not have,
+        // or any failure, gives the matching classic Segoe UI face: never an exception and never Microsoft Sans Serif.
+        public static Font Make(string name, float size) { return Make(name, size, FontStyle.Regular, GraphicsUnit.Point); }
+        public static Font Make(string name, float size, GraphicsUnit unit) { return Make(name, size, FontStyle.Regular, unit); }
+        public static Font Make(string name, float size, FontStyle style, GraphicsUnit unit)
+        {
+            bool semi = Is(name, Semibold) && !Is(name, Regular);
+            bool role = semi || Is(name, Regular) || Is(name, Light);
+            string classic = semi ? "Segoe UI Semibold" : (role ? "Segoe UI" : name);
+            try
+            {
+                if (role && varTextR != null)
+                {
+                    float pt = unit == GraphicsUnit.Pixel ? size * 0.75f : (unit == GraphicsUnit.Point ? size : 12f);
+                    bool big = pt >= 15f && varDispR != null;
+                    string face = semi ? (big ? (varDispS ?? varTextS) : varTextS) : (big ? varDispR : varTextR);
+                    if (face != null) return new Font(face, size, style, unit);
+                }
+            }
+            catch (Exception) { }
+            return new Font(classic, size, style, unit);
+        }
+
+        // another size / style of an existing font (Bold is taken from the Semibold face when the family has no Bold)
+        public static Font Derive(Font basis, float size, FontStyle style)
+        {
+            try { if (basis.FontFamily.IsStyleAvailable(style)) return new Font(basis.FontFamily, size, style); }
+            catch (Exception) { }
+            try
+            {
+                FontStyle rest = style & ~FontStyle.Bold;
+                if ((style & FontStyle.Bold) != 0) return Make(Semibold, size, rest, GraphicsUnit.Point);
+            }
+            catch (Exception) { }
+            return new Font("Segoe UI", size, style);
+        }
+    }
+
     static class Native
     {
         [DllImport("user32.dll")]
@@ -3047,6 +3477,18 @@ namespace GameLauncher
         }
 
         public static bool IsForeground(IntPtr h) { return h != IntPtr.Zero && GetForegroundWindow() == h; }
+
+        // v2.87.0: shows a window that is minimized and brings it forward (Lossless Scaling's own window, from "Other settings")
+        public static void RestoreAndFront(IntPtr h)
+        {
+            try
+            {
+                if (h == IntPtr.Zero) return;
+                if (IsIconic(h)) ShowWindow(h, 9);
+                SetForegroundWindow(h);
+            }
+            catch (Exception) { }
+        }
 
         // v2.54.0: does the window answer? A quick WM_NULL with SMTO_ABORTIFHUNG: it returns at once for a window Windows already calls "Not responding" and otherwise
         // waits at most ms. True when it answered (or when this cannot be asked). Used before asking a game that is still loading for the focus.
@@ -3117,6 +3559,37 @@ namespace GameLauncher
             return hit.Count == 0 ? null : string.Join(", ", hit.ToArray());
         }
 
+        // v2.81.3: the classes of every visible, not minimized top-level window of the named programs (empty when there is none).
+        // Used to see whether Lossless Scaling has a scaling window up: its own main window is kept minimized, so any other visible window of it is the scaling window.
+        public static List<string> VisibleWindowsOf(HashSet<string> names, Dictionary<uint, string> seen, int selfPid)
+        {
+            List<string> res = new List<string>();
+            if (seen.Count > 400) seen.Clear();
+            EnumWindows(delegate(IntPtr h, IntPtr l)
+            {
+                try
+                {
+                    if (!IsWindowVisible(h) || IsIconic(h)) return true;
+                    uint pid;
+                    GetWindowPid(h, out pid);
+                    if (pid == 0 || pid == (uint)selfPid) return true;
+                    string name;
+                    if (!seen.TryGetValue(pid, out name))
+                    {
+                        name = null;
+                        try { using (Process p = Process.GetProcessById((int)pid)) name = p.ProcessName; }
+                        catch (Exception) { }
+                        seen[pid] = name;
+                    }
+                    if (name == null || !names.Contains(name)) return true;
+                    res.Add(GameFreeze.ClassOf(h));
+                }
+                catch (Exception) { }
+                return true;
+            }, IntPtr.Zero);
+            return res;
+        }
+
         // Windows refuses a plain SetForegroundWindow from a window that is not already in front (e.g. right after the intro
         // video closed). Briefly sharing the input queue of the current foreground window is the standard way around that.
         // v2.49.5: NEVER waits for a frozen (suspended) or hung program. Attaching to the input queue of a frozen game's thread, or a synchronous
@@ -3140,11 +3613,30 @@ namespace GameLauncher
             catch (Exception) { }
         }
 
+        // v2.118.0: a key chord with hardware scan codes (what a person typing sends), held ~50 ms, released in reverse. Used only for Lossless Scaling's own scale hotkey,
+        // and only after the game window was checked to be the one in front.
+        [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint mapType);
+        public static bool SendHotkey(int[] vks)
+        {
+            try
+            {
+                if (vks == null || vks.Length == 0) return false;
+                foreach (int vk in vks) keybd_event((byte)vk, (byte)MapVirtualKey((uint)vk, 0), 8, UIntPtr.Zero);   // KEYEVENTF_SCANCODE down
+                Thread.Sleep(50);
+                for (int i = vks.Length - 1; i >= 0; i--) keybd_event((byte)vks[i], (byte)MapVirtualKey((uint)vks[i], 0), 8 | 2, UIntPtr.Zero);   // up
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
         static void AltTap()
         {
             try { keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); }   // VK_MENU down, up
             catch (Exception) { }
         }
+
+        // v2.99.0: moves the focus only; nothing is raised, so the desktop stays under the game
+        public static void FocusOnly(IntPtr h) { AltTap(); SetForegroundWindow(h); }
 
         public static bool ForceForeground(IntPtr h)
         {
@@ -3370,7 +3862,7 @@ namespace GameLauncher
         public static string ExitHint(int style) { return ExitHint(style, ExitLetter); }
         public static string ExitHint(int style, string letter)
         {
-            return "Hold " + Text("Back", style) + ", or Ctrl + Alt + " + letter + " (type a letter to change), 1.5 s";
+            return "Hold " + Text("Back", style) + " or Ctrl+Alt+" + letter + " for 1.5 s. Type to change " + letter;
         }
 
         // Face-button colour for the sets that have colours (Xbox, PlayStation). key is the logical (Xbox) name.
@@ -3638,6 +4130,7 @@ namespace GameLauncher
         public bool Enabled = true;
         public Func<bool> Gate;
         public event Action<PadBtn> Pressed;
+        public event Action<int> RightStick;   // v2.99.5: the right stick's vertical value (about +/-9000 to 32767) on every tick while it is pushed and the launcher is the active window
         public event Action<bool> ConnectionChanged;
         public event Action ExitHold;   // Back (Select) held on its own for 1.5 s (v2.44.0; also raised while a game has focus)
         public event Action GuideHold;  // v2.60.0: L3 + R3 (both stick buttons) held together for 1.5 s while the launcher is the active window (the controls guide)
@@ -3658,6 +4151,7 @@ namespace GameLauncher
         uint prev;
 
         public bool Connected { get { return slot >= 0; } }
+        public bool HoldingBack { get { return slot >= 0 && holdTick != 0 && !holdFired; } }   // v2.121.2: the exit-game hold is under way
 
         int anyDownTick;
 
@@ -3824,6 +4318,7 @@ namespace GameLauncher
                 return;
             }
             ignoredCount = 0;
+            if (RightStick != null && Math.Abs((int)st.Pad.RY) > 9000) RightStick(st.Pad.RY);   // v2.99.5
 
             int now = Environment.TickCount;
             uint fired = 0;
@@ -4006,22 +4501,29 @@ namespace GameLauncher
         public string DisplayMode = "Windowed";   // Windowed | Fullscreen
         public bool Gamepad = true;
         public string TextSize = "Medium";        // Small | Medium | Large  (v2.66.0: Medium is called "Normal" on screen and is the default)
-        public string Layout = "Immersive";       // Immersive | Compact
+        public string Layout = "Immersive";       // Immersive | Spotlight | Marquee (v2.105.0: Marquee; v2.103.0: "Compact" was removed and is read as Immersive)
         public string Background = "";            // file name next to the exe, empty = none
-        public int BgDim = 1;                     // 0 light, 1 medium, 2 strong
+        public int BgDim = 1;                     // -1 off (v2.122.0), 0 light, 1 medium, 2 strong (an older version reads -1 as light)
+        public bool TextShadow = true;            // TextShadow=0 (v2.122.0): no soft shadow behind text that sits on the background
+        public bool PauseNavOnFetch = true;       // PauseNavOnFetch=0 (v2.123.1): moving the selection / view is not paused while artwork downloads
+        public bool ScalerChime = false;          // ScalerChime=1 (v2.123.0): one soft chime when Lossless Scaling's scaling window comes up on the game (to know it hooked with the FPS counter off)
         public bool Sounds = true;                // Sounds=0: no UI sounds in Settings
         public string ExitKey = "Q";              // ExitKey=A..Z: the letter of Ctrl + Alt + letter (v2.68.0)
         public bool ExitCombo = true;             // ExitCombo=0: no exit-game card (hold Back / Ctrl + Alt + Q)
         public string BackgroundApps = "";        // BackgroundApps=name1, name2 (v2.45.0): extra programs that must keep running in the background (never frozen), on top of the built-in list (Lossless Scaling ...)
-        public bool GoToLauncherSuspends = true;  // GoToLauncherSuspends=0 (v2.46.0): holding Back (go to the launcher) leaves the game running instead of pausing it
-        public bool PauseGameOnCard = true;       // PauseGameOnCard=0 (v2.44.0): do not freeze the game at once when holding Back (it is only minimized until it is parked)
+        public bool UseScaler = false;            // UseLosslessScaling=1 (v2.79.0): off until the person says they own Lossless Scaling (a paid Steam app); then a game's menu offers "Use Lossless Scaling with this game"
+        public bool AskBeforePause = true;        // AskBeforePause=0 (v2.78.3): starting a game while another is open asks "Pause it and start?" first; 0 = the open game is paused without asking
+        public bool PauseOnLeave = true;          // PauseOnLeave=0 (v2.77.0, replaces GoToLauncherSuspends= and PauseGameOnCard=): going to the launcher (hold Back / Ctrl+Alt+Q) pauses the game; 0 = it keeps running in the background. Per game: "Don't pause this game" (library.json "nopause")
         public bool Debug = false;                // Debug=1: verbose log
         public bool Perf = false;                 // PerfLog=1: frame-timing lines in log.txt (off by default; Settings > Debug)
         public bool TestLog = false;              // TestLog=1: Function test log, a pass / fail checklist in log.txt (Settings > Debug)
+        public bool DeepTrace = false;            // DeepTrace=1 (v2.92.0): the most detailed window / process trace in log.txt; the rights part needs the launcher to run as administrator
         public int ReturnDelay = 2;               // seconds to wait after the game closes before the launcher returns
         public string IntroVideo = "";            // custom video file name next to the exe; empty = the built-in default intro (intro.mp4)
         public bool IntroEnabled = true;          // IntroEnabled=0: no intro video at start
         public string LastGame = "";              // shortcut file name of the game that was selected last (the launcher opens on it)
+        public string ScalerHotkey = "Auto";      // ScalerHotkey=Auto | Off | Ctrl+Alt+S (v2.118.0): the key chord the launcher may send once to Lossless Scaling when automatic scaling did not start
+        public bool BatteryPercent = false;       // BatteryPercent=1 (v2.102.0): the battery level as a number beside the icon
         public bool HideCursor = true;            // HideCursor=0: keep the mouse pointer visible while using the pad / keyboard
         public bool OpenOnHome = true;            // OpenOnHome=0 (v2.71.0): open on the tab used last instead of Home (config.ini only)
         public bool SmoothScroll = true;          // SmoothScroll=0: the frame loop sleeps for one refresh instead of waiting for the monitor's refresh (only if that wait misbehaves)
@@ -4036,6 +4538,23 @@ namespace GameLauncher
         public long LastUpdateCheck = 0;          // LastUpdateCheck=: UTC ticks of the last automatic check that reached GitHub (saved without counting as a Settings change)
         public string UpdateSeen = "";            // UpdateSeen=: the newest release tag the last automatic check found ("" = none), so the dot shows again after a restart without asking GitHub
         public string SkipUpdate = "";            // SkipUpdateVersion=: the release tag (e.g. v2.38.0) the person asked not to be reminded about; "" = remind
+
+        // v2.125.0: the choices a brand new folder (no config.ini yet) starts with; the setup wizard then shows them. An existing config.ini is never touched by this.
+        public void ApplyNewUserDefaults()
+        {
+            AfterLaunch = "Minimize";
+            FadeMenus = true;
+            DimDialogs = true;
+            DisplayMode = "Fullscreen";
+            Layout = "Immersive";
+            PauseOnLeave = true;
+            TextShadow = true;
+            ScalerChime = true;
+            BgDim = 0;
+            TestLog = true;
+            AutoBackupOn = true;
+            TextSize = "Medium";
+        }
 
         static int ToInt(string v, int def)
         {
@@ -4067,6 +4586,8 @@ namespace GameLauncher
                         case "sort": if (v == "Name" || v == "Recent" || v == "Favorites") s.Sort = v; break;
                         case "category": if (CategoryTabs.Valid(v) && v != CategoryTabs.PlayingKey) s.Category = v; break;
                         case "lastgame": s.LastGame = v; break;
+                        case "scalerhotkey": if (v.Length > 0 && v.Length <= 40) s.ScalerHotkey = v; break;
+                        case "batterypercent": s.BatteryPercent = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "hidecursor": s.HideCursor = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "openonhome": s.OpenOnHome = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "smoothscroll": s.SmoothScroll = !(v == "0" || v.ToLowerInvariant() == "false"); break;
@@ -4086,7 +4607,7 @@ namespace GameLauncher
                         case "accent": s.Accent = string.Equals(v, "Windows", StringComparison.OrdinalIgnoreCase) ? "Wallpaper" : v; break;
                         case "displaymode": if (v == "Windowed" || v == "Fullscreen") s.DisplayMode = v; break;
                         case "textsize": if (v == "Small" || v == "Medium" || v == "Large") s.TextSize = v; else if (v == "Normal") s.TextSize = "Medium"; break;   // v2.66.0: "Medium" is shown as "Normal"; the file keeps the word Medium, so older copies still read it
-                        case "layout": if (v == "Immersive" || v == "Compact") s.Layout = v; break;
+                        case "layout": if (v == "Immersive" || v == "Spotlight" || v == "Marquee") s.Layout = v; else if (v == "Compact") s.Layout = "Immersive"; break;   // v2.103.0: Compact is gone
                         case "background": s.Background = v; break;
                         case "introvideo": s.IntroVideo = v; break;
                         case "introenabled": s.IntroEnabled = !(v == "0" || v.ToLowerInvariant() == "false"); break;
@@ -4094,12 +4615,19 @@ namespace GameLauncher
                         case "exitkey": if (v.Length == 1 && char.ToUpperInvariant(v[0]) >= 'A' && char.ToUpperInvariant(v[0]) <= 'Z') s.ExitKey = v.ToUpperInvariant(); Glyphs.ExitLetter = s.ExitKey; break;
                         case "exitcombo": s.ExitCombo = !(v == "0" || v.ToLowerInvariant() == "false"); break;
                         case "backgroundapps": s.BackgroundApps = v; break;
-                        case "gotolaunchersuspends": s.GoToLauncherSuspends = !(v == "0" || v.ToLowerInvariant() == "false"); break;
-                        case "pausegameoncard": s.PauseGameOnCard = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "uselosslessscaling": s.UseScaler = (v == "1" || v.ToLowerInvariant() == "true"); break;
+                        case "askbeforepause": s.AskBeforePause = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "pauseonleave": s.PauseOnLeave = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "gotolaunchersuspends": s.PauseOnLeave = !(v == "0" || v.ToLowerInvariant() == "false"); break;   // v2.77.0: the old key still counts once (it is not written again)
+                        case "pausegameoncard": break;   // v2.77.0: gone (the game is always paused before the launcher takes the focus)
                         case "debug": s.Debug = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "perflog": s.Perf = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "testlog": case "selfcheck": s.TestLog = (v == "1" || v.ToLowerInvariant() == "true"); break;
-                        case "bgdim": s.BgDim = Math.Max(0, Math.Min(2, ToInt(v, 1))); break;
+                        case "deeptrace": s.DeepTrace = (v == "1" || v.ToLowerInvariant() == "true"); break;
+                        case "bgdim": s.BgDim = Math.Max(-1, Math.Min(2, ToInt(v, 1))); break;
+                        case "textshadow": s.TextShadow = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "pausenavonfetch": s.PauseNavOnFetch = !(v == "0" || v.ToLowerInvariant() == "false"); break;
+                        case "scalerchime": s.ScalerChime = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "returndelay": s.ReturnDelay = Math.Max(1, Math.Min(15, ToInt(v, 2))); break;
                         case "gamepad": s.Gamepad = (v == "1" || v.ToLowerInvariant() == "true"); break;
                         case "x": s.WinX = ToInt(v, int.MinValue); break;
@@ -4130,6 +4658,8 @@ namespace GameLauncher
             sb.AppendLine("Sort=" + Sort);
             sb.AppendLine("Category=" + Category);
             sb.AppendLine("LastGame=" + LastGame);
+            sb.AppendLine("ScalerHotkey=" + ScalerHotkey);
+            sb.AppendLine("BatteryPercent=" + (BatteryPercent ? "1" : "0"));
             sb.AppendLine("HideCursor=" + (HideCursor ? "1" : "0"));
             sb.AppendLine("OpenOnHome=" + (OpenOnHome ? "1" : "0"));
             sb.AppendLine("SmoothScroll=" + (SmoothScroll ? "1" : "0"));
@@ -4152,15 +4682,20 @@ namespace GameLauncher
             sb.AppendLine("ExitKey=" + ExitKey);
             sb.AppendLine("ExitCombo=" + (ExitCombo ? "1" : "0"));
             sb.AppendLine("BackgroundApps=" + BackgroundApps);
-            sb.AppendLine("GoToLauncherSuspends=" + (GoToLauncherSuspends ? "1" : "0"));
-            sb.AppendLine("PauseGameOnCard=" + (PauseGameOnCard ? "1" : "0"));
+            sb.AppendLine("PauseOnLeave=" + (PauseOnLeave ? "1" : "0"));
+            sb.AppendLine("AskBeforePause=" + (AskBeforePause ? "1" : "0"));
+            sb.AppendLine("UseLosslessScaling=" + (UseScaler ? "1" : "0"));
             sb.AppendLine("Debug=" + (Debug ? "1" : "0"));
             sb.AppendLine("PerfLog=" + (Perf ? "1" : "0"));
             sb.AppendLine("TestLog=" + (TestLog ? "1" : "0"));
+            sb.AppendLine("DeepTrace=" + (DeepTrace ? "1" : "0"));
             sb.AppendLine("Background=" + Background);
             sb.AppendLine("IntroVideo=" + IntroVideo);
             sb.AppendLine("IntroEnabled=" + (IntroEnabled ? "1" : "0"));
             sb.AppendLine("BgDim=" + BgDim.ToString(CultureInfo.InvariantCulture));
+            sb.AppendLine("TextShadow=" + (TextShadow ? "1" : "0"));
+            sb.AppendLine("ScalerChime=" + (ScalerChime ? "1" : "0"));
+            sb.AppendLine("PauseNavOnFetch=" + (PauseNavOnFetch ? "1" : "0"));
             sb.AppendLine("ReturnDelay=" + ReturnDelay.ToString(CultureInfo.InvariantCulture));
             sb.AppendLine("AutoBackup=" + (AutoBackupOn ? "1" : "0"));
             sb.AppendLine("AutoUpdateCheck=" + (AutoUpdateCheck ? "1" : "0"));
@@ -4195,6 +4730,46 @@ namespace GameLauncher
         readonly Dictionary<string, Dictionary<string, object>> map =
             new Dictionary<string, Dictionary<string, object>>(StringComparer.OrdinalIgnoreCase);
         public bool Dirty;
+
+        // v2.122.0: every layout has its own pinned list. PinKey is the library.json name of the layout now shown.
+        public string PinKey = "pin_imm";
+        public static string PinKeyFor(string layout) { return layout == "Spotlight" ? "pin_spot" : (layout == "Marquee" ? "pin_marq" : "pin_imm"); }
+
+        // Copies the old shared pins ("pin") into each layout's list, in their order and only as many as that layout holds. Runs once per game ("pinv");
+        // "pin" itself is left in place so a rollback to an older version still finds the pins. A shortcut that is missing today waits until it is back.
+        public void MigratePins(Predicate<string> present)
+        {
+            lock (map)
+            {
+                List<KeyValuePair<long, string>> old = new List<KeyValuePair<long, string>>();
+                foreach (string k in map.Keys)
+                {
+                    long pin = GetLong(k, "pin", 0);
+                    if (pin > 0 && GetLong(k, "pinv", 0) == 0 && present(k)) old.Add(new KeyValuePair<long, string>(pin, k));
+                }
+                if (old.Count == 0) return;
+                old.Sort(delegate(KeyValuePair<long, string> a, KeyValuePair<long, string> b)
+                {
+                    int c = a.Key.CompareTo(b.Key);
+                    return c != 0 ? c : string.Compare(a.Value, b.Value, StringComparison.OrdinalIgnoreCase);
+                });
+                string[] keys = { "pin_imm", "pin_spot", "pin_marq" };
+                int[] caps = { AppInfo.HomePins - 1, AppInfo.HomePins, AppInfo.HomePins };
+                int[] used = new int[3];
+                for (int i = 0; i < 3; i++)
+                    foreach (string k in map.Keys)
+                        if (GetLong(k, keys[i], 0) > 0 && present(k)) used[i]++;
+                foreach (KeyValuePair<long, string> kv in old)
+                {
+                    Dictionary<string, object> e = map[kv.Value];
+                    for (int i = 0; i < 3; i++)
+                        if (used[i] < caps[i]) { e[keys[i]] = kv.Key; used[i]++; }
+                    e["pinv"] = 1L;
+                }
+                Dirty = true;
+                Log.Write("Pins: " + old.Count.ToString(CultureInfo.InvariantCulture) + " pinned game(s) copied to the per-layout lists");
+            }
+        }
 
         public void Load()
         {
@@ -4311,6 +4886,27 @@ namespace GameLauncher
         public int H;
     }
 
+    // v2.124.0: Settings > Library > DELETE SHORTCUTS. What the launcher counts and what it did, passed between the main window and Settings.
+    class DeleteInfo
+    {
+        public int Total;       // shortcut files that can be deleted (.lnk / .url)
+        public int Real;        // programs (.exe / .bat / .cmd / .appref-ms) in the list: only ever hidden
+        public int Dups;        // extra shortcuts of a game that is listed more than once
+        public bool DupsReady;  // false while the shortcut targets are still being read
+        public int Hidden;      // programs hidden earlier
+        public List<KeyValuePair<string, int>> Tabs = new List<KeyValuePair<string, int>>();   // launcher tab -> games
+    }
+
+    class DeleteResult
+    {
+        public int Removed;   // shortcut files deleted
+        public int Hidden;    // programs hidden
+        public int Shown;     // hidden programs put back in the list
+        public int Failed;    // could not be deleted
+        public int Kept;      // running or suspended games, left alone
+        public int Total { get { return Removed + Hidden + Shown; } }
+    }
+
     class Game
     {
         public string FullPath;
@@ -4367,6 +4963,52 @@ namespace GameLauncher
     }
 
     // ------------------------------------------------------------------ shortcut kinds / Steam library
+
+    // v2.112.0: mainstream online games. Such a game is not paused on its own until the person has chosen to. The list is NOT complete.
+    static class OnlineGames
+    {
+        // names as compared: lower case, letters and digits only, edition words at the end left out (see Plain)
+        static readonly HashSet<string> Names = new HashSet<string>(("counterstrike counterstrike2 cs2 csgo counterstrikeglobaloffensive valorant warzone fortnite apexlegends apex " +
+            "pubg pubgbattlegrounds playerunknownsbattlegrounds overwatch overwatch2 rainbowsixsiege rainbowsixsiegex r6siege marvelrivals finals thefinals teamfortress2 destiny2 " +
+            "battlefield6 battlefield2042 escapefromtarkov leagueoflegends dota2 rocketleague streetfighter6 tekken8 fc24 fc25 fc26 fc27 " +
+            "worldofwarcraft finalfantasyxiv finalfantasyxivonline finalfantasy14 ffxiv elderscrollsonline theelderscrollsonline oldschoolrunescape runescape lostark blackdesert blackdesertonline " +
+            "warframe pathofexile pathofexile2 diablo4 diabloiv diabloimmortal rust dayz grandtheftautov grandtheftauto5 gtav gta5 gtaonline grandtheftautoonline " +
+            "reddeadredemption2 rdr2 reddeadonline helldivers2 deadbydaylight seaofthieves genshinimpact roblox " +
+            "crossfire pointblank specialforce suddenattack combatarms blackshot zula deltaforce narakabladepoint arenabreakoutinfinite arcraiders huntshowdown huntshowdown1896 squad hellletloose insurgencysandstorm enlisted warthunder worldoftanks worldofwarships worldofwarplanes crossout paladins splitgate splitgate2 xdefiant fragpunk strinova thefirstdescendant onceuman marauders darkanddarker " +
+            "smite smite2 deadlock heroesofthestorm heroesofnewerth predecessor starcraft starcraft2 starcraftii starcraftremastered teamfighttactics hearthstone marvelsnap fconline fifaonline4 efootball nba2k25 nba2k26 nba2k27 freestyle freestyle2 audition auditiononline mortalkombat1 guiltygearstrive 2xko brawlhalla fallguys amongus " +
+            "maplestory dragonnest ragnarokonline ragnarokorigin muonline lineage lineage2 aion aion2 bladeandsoul bladesoul throneandliberty archeage tera vindictus mabinogi elsword closers flyff cabalonline silkroadonline metin2 knightonline conqueroronline perfectworld swordsman moonlightblade justice newworld newworldaeternum guildwars2 starwarstheoldrepublic startrekonline thelordoftheringsonline eveonline albiononline tibia dofus wakfu phantasystaronline2 phantasystaronline2newgenesis tarisland nightcrows mir4 stalcraft stalcraftx wherewindsmeet " +
+            "arksurvivalevolved arksurvivalascended conanexiles theisle unturned scum projectzomboid valheim palworld vrchat recroom secondlife minecraft fivem redm ragemp multitheftauto samp grandtheftautosanandreasmultiplayer phasmophobia monsterhunterwilds eldenringnightreign diabloiii diablo3 diablo2resurrected diabloiiresurrected lastepoch zenlesszonezero honkaistarrail wutheringwaves towerofavantasy infinitynikki").Split(' '), StringComparer.Ordinal);
+
+        static readonly HashSet<int> SteamIds = new HashSet<int> { 730, 570, 578080, 440, 359550, 1172470, 2357570, 2767030, 2073850, 1085660, 2807960, 3932890, 1938090, 252950,
+            1364780, 1778820, 39210, 306130, 1343370, 1599340, 582660, 230410, 238960, 2694490, 2344520, 252490, 221100, 271590, 3240220, 1174180, 553850, 381210, 1172620, 3405690 };
+
+        static readonly HashSet<string> Exes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "cs2.exe", "dota2.exe", "valorant.exe", "VALORANT-Win64-Shipping.exe", "League of Legends.exe",
+            "LeagueClient.exe", "FortniteLauncher.exe", "FortniteClient-Win64-Shipping.exe", "r5apex.exe", "r5apex_dx12.exe", "TslGame.exe", "RainbowSix.exe", "Marvel-Win64-Shipping.exe", "RocketLeague.exe",
+            "Wow.exe", "ffxiv_dx11.exe", "RustClient.exe", "DayZ_x64.exe", "GTA5.exe", "GTA5_Enhanced.exe", "helldivers2.exe", "EscapeFromTarkov.exe", "GenshinImpact.exe", "RobloxPlayerBeta.exe",
+            "destiny2.exe", "bf6.exe", "Warframe.x64.exe", "PathOfExile.exe" };
+
+        static readonly HashSet<string> Extra = new HashSet<string> { "edition", "enhanced", "legacy", "definitive", "ultimate", "standard", "deluxe", "gold", "premium", "launcher", "goty" };
+
+        // "Counter - Strike 2", "COUNTERSTRIKE2" and "Counter-Strike(TM) 2" all become counterstrike2. Whole names only, so "Trust" is not "Rust".
+        static string Plain(string name)
+        {
+            List<string> words = new List<string>();
+            foreach (Match m in Regex.Matches((name ?? "").ToLowerInvariant().Replace("'", "").Replace("\u2019", ""), @"[\p{L}\p{Nd}]+")) words.Add(m.Value);
+            if (words.Count > 1 && words[0] == "tom" && words[1] == "clancys") words.RemoveRange(0, 2);
+            while (words.Count > 1 && Extra.Contains(words[words.Count - 1])) words.RemoveAt(words.Count - 1);
+            return string.Join("", words.ToArray());
+        }
+
+        public static bool ByName(string name)
+        {
+            string p = Plain(name);
+            return Names.Contains(p) || p.StartsWith("callofduty", StringComparison.Ordinal) || p.StartsWith("easportsfc", StringComparison.Ordinal);
+        }
+
+        public static bool BySteamId(int id) { return SteamIds.Contains(id); }
+
+        public static bool ByExe(string path) { return !string.IsNullOrEmpty(path) && Exes.Contains(Path.GetFileName(path)); }
+    }
 
     static class ShortcutKinds
     {
@@ -4463,6 +5105,151 @@ namespace GameLauncher
     }
 
     // Finds Steam and lists the installed games from Steam's own files (no login, no API key).
+    // v2.81.0: finds LosslessScaling.exe wherever it is: Steam's own record, a running copy, the Windows uninstall list, then the usual folders on every drive.
+    static class ScalerLocator
+    {
+        static string cached;
+
+        public static void Forget() { cached = null; }
+
+        public static bool InSteam(string exe)
+        {
+            return !string.IsNullOrEmpty(exe) && exe.IndexOf("\\steamapps\\", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        public static string Find()
+        {
+            try
+            {
+                if (cached != null && File.Exists(cached)) return cached;
+                cached = null;
+                string r = FromSteam() ?? FromRunning() ?? FromRegistry() ?? FromFolders();
+                cached = r;
+                return r;
+            }
+            catch (Exception) { return null; }
+        }
+
+        static string Check(string dir)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(dir)) return null;
+                string e = Path.Combine(dir.Trim().Trim('"'), "LosslessScaling.exe");
+                return File.Exists(e) ? e : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        static string FromSteam()
+        {
+            try { return Check(SteamLib.InstallFolder(SteamLib.LosslessScalingAppId)); }
+            catch (Exception) { return null; }
+        }
+
+        static string FromRunning()
+        {
+            try
+            {
+                string res = null;
+                Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                foreach (Process p in ps)
+                {
+                    if (res == null)
+                    {
+                        string e = ProcPath.Of(p.Id);
+                        if (!string.IsNullOrEmpty(e) && File.Exists(e)) res = e;
+                    }
+                    p.Dispose();
+                }
+                return res;
+            }
+            catch (Exception) { return null; }
+        }
+
+        static string FromRegistry()
+        {
+            try
+            {
+                Microsoft.Win32.RegistryKey[] roots = new Microsoft.Win32.RegistryKey[] { Microsoft.Win32.Registry.LocalMachine, Microsoft.Win32.Registry.CurrentUser };
+                string[] subs = new string[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" };
+                foreach (Microsoft.Win32.RegistryKey root in roots)
+                    foreach (string sub in subs)
+                    {
+                        try
+                        {
+                            using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(sub))
+                            {
+                                if (k == null) continue;
+                                foreach (string name in k.GetSubKeyNames())
+                                {
+                                    try
+                                    {
+                                        using (Microsoft.Win32.RegistryKey a = k.OpenSubKey(name))
+                                        {
+                                            if (a == null) continue;
+                                            string dn = a.GetValue("DisplayName") as string;
+                                            if (name != "Steam App 993090" && (dn == null || dn.IndexOf("Lossless Scaling", StringComparison.OrdinalIgnoreCase) < 0)) continue;
+                                            string r = Check(a.GetValue("InstallLocation") as string);
+                                            if (r != null) return r;
+                                            string icon = a.GetValue("DisplayIcon") as string;
+                                            if (!string.IsNullOrEmpty(icon))
+                                            {
+                                                int comma = icon.LastIndexOf(',');
+                                                if (comma > 3) icon = icon.Substring(0, comma);
+                                                icon = icon.Trim().Trim('"');
+                                                if (icon.EndsWith("LosslessScaling.exe", StringComparison.OrdinalIgnoreCase) && File.Exists(icon)) return icon;
+                                            }
+                                        }
+                                    }
+                                    catch (Exception) { }
+                                }
+                            }
+                        }
+                        catch (Exception) { }
+                    }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        static string FromFolders()
+        {
+            try
+            {
+                List<string> dirs = new List<string>();
+                string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+                string la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                foreach (string b in new string[] { pf, pf86 })
+                {
+                    if (string.IsNullOrEmpty(b)) continue;
+                    dirs.Add(Path.Combine(b, "Lossless Scaling"));
+                    dirs.Add(Path.Combine(b, "Steam\\steamapps\\common\\Lossless Scaling"));
+                }
+                if (!string.IsNullOrEmpty(la)) dirs.Add(Path.Combine(la, "Programs\\Lossless Scaling"));
+                foreach (DriveInfo d in DriveInfo.GetDrives())
+                {
+                    try
+                    {
+                        if (d.DriveType != DriveType.Fixed || !d.IsReady) continue;
+                        string root = d.RootDirectory.FullName;
+                        foreach (string rel in new string[] { "Lossless Scaling", "Games\\Lossless Scaling", "SteamLibrary\\steamapps\\common\\Lossless Scaling", "Steam\\steamapps\\common\\Lossless Scaling", "Games\\Steam\\steamapps\\common\\Lossless Scaling", "Games\\SteamLibrary\\steamapps\\common\\Lossless Scaling" })
+                            dirs.Add(Path.Combine(root, rel));
+                    }
+                    catch (Exception) { }
+                }
+                foreach (string d in dirs)
+                {
+                    string r = Check(d);
+                    if (r != null) return r;
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+    }
+
     static class SteamLib
     {
         static readonly Regex PathKey = new Regex("\"path\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -4482,6 +5269,17 @@ namespace GameLauncher
         }
 
         static readonly Dictionary<int, string> installCache = new Dictionary<int, string>();
+
+        // v2.79.0: a lookup that found nothing is asked again the next time (Settings shows whether Lossless Scaling has been installed meanwhile).
+        public static void Forget(int appId) { installCache.Remove(appId); if (appId == LosslessScalingAppId) ScalerLocator.Forget(); }
+
+        // v2.79.0: Lossless Scaling (a paid Steam app) installed through this PC's Steam? Used by Settings and by the main window.
+        public const int LosslessScalingAppId = 993090;
+        public static bool LosslessScalingInstalled()
+        {
+            try { return ScalerLocator.Find() != null; }   // v2.81.0: anywhere, not only Steam
+            catch (Exception) { return false; }
+        }
 
         // v2.49.3: the folder a Steam game's programs run from (steamapps\common\<installdir>), or null when its manifest cannot be found.
         public static string InstallFolder(int appId)
@@ -5817,6 +6615,46 @@ namespace GameLauncher
             }
         }
 
+        // v2.104.0: cuts the (nearly) transparent margin off a logo, so it lines up with the covers and the gap under it is the real gap. Returns the same bitmap when nothing can be cut.
+        public static Bitmap TrimTransparent(Bitmap b)
+        {
+            try
+            {
+                int w = b.Width, h = b.Height;
+                if (w < 2 || h < 2) return b;
+                int minX = w, minY = h, maxX = -1, maxY = -1;
+                BitmapData d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppPArgb);
+                try
+                {
+                    int stride = d.Stride;
+                    byte[] buf = new byte[Math.Abs(stride) * h];
+                    Marshal.Copy(d.Scan0, buf, 0, buf.Length);
+                    for (int y = 0; y < h; y++)
+                    {
+                        int row = y * stride;
+                        for (int x = 0; x < w; x++)
+                            if (buf[row + x * 4 + 3] > 16)
+                            {
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                    }
+                }
+                finally { b.UnlockBits(d); }
+                if (maxX < minX || maxY < minY) return b;
+                if (minX == 0 && minY == 0 && maxX == w - 1 && maxY == h - 1) return b;
+                Rectangle r = new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1);
+                Bitmap t = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppPArgb);
+                using (Graphics g = Graphics.FromImage(t))
+                    g.DrawImage(b, new Rectangle(0, 0, r.Width, r.Height), r, GraphicsUnit.Pixel);
+                b.Dispose();
+                return t;
+            }
+            catch (Exception) { return b; }
+        }
+
         [ThreadStatic] static byte[] readBuf;   // only the single art-decoder thread uses LoadScaled
 
         // Load a cached cover scaled down for display (premultiplied alpha = fastest to draw).
@@ -6743,13 +7581,8 @@ namespace GameLauncher
                     using (Pen pen = new Pen(Theme.Accent, 2f)) g.DrawPath(pen, p);
             }
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using (StringFormat sf = new StringFormat())
             using (SolidBrush tb = new SolidBrush((hover || nav) ? Theme.Text : Theme.Muted))
-            {
-                sf.Alignment = StringAlignment.Center;
-                sf.LineAlignment = StringAlignment.Center;
-                g.DrawString(Glyph, iconFont, tb, new RectangleF(0, 0, Width, Height), sf);
-            }
+                Theme.DrawGlyph(g, Glyph, iconFont, tb, r);   // v2.105.0: the visible symbol is centred in the circle
         }
 
         protected override void Dispose(bool disposing)
@@ -6798,7 +7631,7 @@ namespace GameLauncher
     {
         public readonly TextBox Box = new TextBox();
         readonly Font iconFont = new Font(Theme.IconFont, 11f);
-        Font hintFont = new Font("Segoe UI", 11f);
+        Font hintFont = AppFont.Make(AppFont.Regular, 11f);
 
         public SearchBox()
         {
@@ -6806,7 +7639,7 @@ namespace GameLauncher
             Box.BorderStyle = BorderStyle.None;
             Box.BackColor = Theme.Field;
             Box.ForeColor = Theme.Text;
-            Box.Font = new Font("Segoe UI", 11f);
+            Box.Font = AppFont.Make(AppFont.Regular, 11f);
             Controls.Add(Box);
             TextBoxKeys.Attach(Box);   // v2.57.4
             Box.HandleCreated += delegate { SetCue(); };
@@ -6842,9 +7675,9 @@ namespace GameLauncher
         public void ApplyTextScale()
         {
             hintFont.Dispose();
-            hintFont = new Font("Segoe UI", 11f * Theme.TextScale);
+            hintFont = AppFont.Make(AppFont.Regular, 11f * Theme.TextScale);
             Font oldBoxFont = Box.Font;
-            Font newBoxFont = new Font("Segoe UI", 11f * Theme.TextScale);
+            Font newBoxFont = AppFont.Make(AppFont.Regular, 11f * Theme.TextScale);
             Box.Font = newBoxFont;
             // v2.57.3: a text box keeps its OLD font object when the new font is equal to it (Small text is scale 1.0, so the new font is the same as
             // the one the box was built with). Disposing the old one then left the box holding a disposed font, and creating its window failed.
@@ -6876,12 +7709,8 @@ namespace GameLauncher
                 using (Pen pen = new Pen((f || nav) ? Theme.Accent : Theme.Wash(0), (f || nav) ? 1.8f : 1f)) g.DrawPath(pen, p);
             }
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            using (StringFormat sf = new StringFormat())
-            {
-                sf.LineAlignment = StringAlignment.Center;
-                using (SolidBrush ib = new SolidBrush(Box.Focused ? Theme.Accent : Theme.Muted))
-                    g.DrawString("\uE721", iconFont, ib, new RectangleF(14 * Sc, 0, 26 * Sc, Height), sf);
-            }
+            using (SolidBrush ib = new SolidBrush(Box.Focused ? Theme.Accent : Theme.Muted))
+                Theme.DrawGlyph(g, "\uE721", iconFont, ib, new RectangleF(14 * Sc, 0, 20 * Sc, Height));   // v2.105.0
         }
 
         protected override void Dispose(bool disposing)
@@ -6900,6 +7729,7 @@ namespace GameLauncher
         public static bool Valid(string k) { return k == "All" || k == PlayingKey || Array.IndexOf(Order, k) >= 0; }
 
         public event Action<string> Picked;
+        public Func<bool> Locked;   // v2.123.1: true while moving is paused (artwork downloads): a click on a tab does nothing
         readonly List<string> keys = new List<string>();
         string current = "All";
         bool nav;
@@ -6908,6 +7738,8 @@ namespace GameLauncher
         float fontSize;
         Rectangle[] rects = new Rectangle[0];
         int offset;
+        int visFrom;                      // v2.77.1: the first shown tab last time, so the run does not jump back
+        int firstVis = 0, lastVis = -1;   // v2.77.1: the tabs that are drawn when the line does not fit: whole tabs only, nothing is cut at the LB / RB badges
         int inset;          // room kept free at both ends for the LB / RB badges (0 when no controller is connected)
         int badgeW, badgeH; // v2.70.0: the badge size, measured from its text so it grows with Text size
         bool padHints;
@@ -7030,10 +7862,10 @@ namespace GameLauncher
             if (font == null || Math.Abs(fs - fontSize) > 0.01f)
             {
                 if (font != null) font.Dispose();
-                font = new Font("Segoe UI Semibold", fs);
+                font = AppFont.Make(AppFont.Semibold, fs);
                 fontSize = fs;
                 if (badgeFont != null) badgeFont.Dispose();
-                badgeFont = new Font("Segoe UI Semibold", fs * 0.8f);
+                badgeFont = AppFont.Make(AppFont.Semibold, fs * 0.8f);
             }
             // v2.70.0: the badges are as big as their text needs (Text size, button style), and the tabs keep a gap after them
             badgeW = (int)(30 * sc);
@@ -7075,11 +7907,22 @@ namespace GameLauncher
                 rects[i] = new Rectangle(x, 0, w, Height);
                 x += w;
             }
-            // when the whole line still does not fit, slide it so the active tab stays whole and visible
+            // v2.77.1: when the whole line does not fit, show whole tabs only (never a tab cut in half behind a badge). The shown run moves one tab at a time to keep the active tab in it.
             offset = 0;
-            int ci = keys.IndexOf(current);
-            int viewR = Width - inset;
-            if (x > viewR && ci >= 0) offset = Math.Max(0, Math.Min(rects[ci].Right - viewR, rects[ci].X - inset));
+            firstVis = 0;
+            lastVis = n - 1;
+            if (n > 0 && x - inset > avail)
+            {
+                int ci = Math.Max(0, keys.IndexOf(current));
+                firstVis = Math.Max(0, Math.Min(visFrom, n - 1));
+                if (ci < firstVis) firstVis = ci;
+                while (firstVis < ci && rects[ci].Right - rects[firstVis].X > avail) firstVis++;
+                lastVis = firstVis;
+                while (lastVis + 1 < n && rects[lastVis + 1].Right - rects[firstVis].X <= avail) lastVis++;
+                visFrom = firstVis;
+                offset = rects[firstVis].X - inset;
+            }
+            else visFrom = 0;
         }
 
         protected override void OnResize(EventArgs e)
@@ -7090,7 +7933,7 @@ namespace GameLauncher
 
         int HitTest(Point p)
         {
-            for (int i = 0; i < rects.Length; i++)
+            for (int i = Math.Max(0, firstVis); i < rects.Length && i <= lastVis; i++)
             {
                 Rectangle r = rects[i];
                 r.X -= offset;
@@ -7115,7 +7958,12 @@ namespace GameLauncher
         protected override void OnMouseDown(MouseEventArgs e)
         {
             int h = HitTest(e.Location);
-            if (h >= 0 && h < keys.Count && e.Button == MouseButtons.Left) Pick(keys[h]);
+            if (h >= 0 && h < keys.Count && e.Button == MouseButtons.Left)
+            {
+                Func<bool> lk = Locked;
+                if (lk != null && lk()) Sfx.Edge();   // v2.123.1
+                else Pick(keys[h]);
+            }
             base.OnMouseDown(e);
         }
 
@@ -7128,7 +7976,7 @@ namespace GameLauncher
             float sc = Sc;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (inset > 0) g.SetClip(new Rectangle(inset, 0, Math.Max(0, Width - inset * 2), Height));
-            for (int i = 0; i < keys.Count && i < rects.Length; i++)
+            for (int i = Math.Max(0, firstVis); i < keys.Count && i < rects.Length && i <= lastVis; i++)   // v2.77.1: only the whole tabs that fit
             {
                 Rectangle r = rects[i];
                 r.X -= offset;
@@ -7151,7 +7999,7 @@ namespace GameLauncher
                         using (Pen pen = new Pen(Theme.Accent, 2f)) g.DrawPath(pen, p);
                     }
                 }
-                Color c = sel ? (nav ? Theme.Text : Theme.Accent) : (i == hover ? Theme.Text : (keys[i] == PlayingKey && playingCount > 0 ? Theme.Accent : Theme.Muted));   // v2.61.0: a "Playing" tab with running games stays in the accent colour, so they are noticed (v2.71.0: an idle Home is a normal tab)
+                Color c = sel ? (nav ? Theme.Text : Theme.Accent) : (i == hover ? Theme.Text : (keys[i] == PlayingKey && playingCount > 0 ? Theme.Accent : Backdrop.BarText));   // v2.61.0: a "Playing" tab with running games stays in the accent colour, so they are noticed (v2.71.0: an idle Home is a normal tab)
                 int badgeExtra = CountBadgeW(keys[i], sc);
                 if (badgeExtra > 0)   // v2.75.0: "Home" and, beside it, a small green number: how many games are open
                 {
@@ -7160,7 +8008,11 @@ namespace GameLauncher
                     TextRenderer.DrawText(g, LabelOf(keys[i]), font, new Rectangle(x0, r.Y, lbl.Width, r.Height), c, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
                     DrawCountBadge(g, new Point(x0 + lbl.Width + (int)(7 * sc), r.Y + r.Height / 2), sc);
                 }
-                else TextRenderer.DrawText(g, LabelOf(keys[i]), font, r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                else
+                {
+                    // v2.123.9: the hard 1 px offset shadow that used to be drawn here made the labels look doubled (and Home with its green number had none): the header shade now carries the contrast
+                    TextRenderer.DrawText(g, LabelOf(keys[i]), font, r, c, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                }
                 if (sel && !nav)
                 {
                     // v2.28.0: the active tab is underlined on the bottom edge of the header bar (this control is as tall as the bar)
@@ -7174,7 +8026,7 @@ namespace GameLauncher
             {
                 g.ResetClip();
                 int bw = badgeW;
-                int lastRight = rects.Length > 0 ? rects[rects.Length - 1].Right - offset : Width - inset;
+                int lastRight = rects.Length > 0 ? rects[Math.Min(rects.Length - 1, Math.Max(0, lastVis))].Right - offset : Width - inset;
                 int rx = Math.Min(Width - bw, lastRight + (int)(6 * sc));
                 DrawBadge(g, "LB", 0, sc, flashSide < 0);
                 DrawBadge(g, "RB", Math.Max(inset, rx), sc, flashSide > 0);
@@ -7192,7 +8044,7 @@ namespace GameLauncher
                 using (SolidBrush b = new SolidBrush(lit ? Color.FromArgb(235, Theme.Accent) : Color.FromArgb(150, Theme.Surface2))) g.FillPath(b, p);
                 using (Pen pen = new Pen(lit ? Color.FromArgb(235, Theme.Accent) : Theme.Wash(70), 1f)) g.DrawPath(pen, p);
             }
-            TextRenderer.DrawText(g, Glyphs.Display(t, Glyphs.Style), badgeFont, r, lit ? Theme.OnAccent : Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            TextRenderer.DrawText(g, Glyphs.Display(t, Glyphs.Style), badgeFont, r, lit ? Theme.OnAccent : Backdrop.BarText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
         }
 
         protected override void Dispose(bool disposing)
@@ -7407,6 +8259,8 @@ namespace GameLauncher
         float scFontK, badgePt;
         Font scClockFont, scDateFont;       // v2.71.0: the big time and the date on Home (made with the other showcase fonts)
         float scClockK;
+        float scNameEmPx;                   // v2.106.0: the em (px) scNameFont was made for
+        Font scNameFont;                    // v2.103.0: the game name on Home in the Spotlight layout (when there is no logo)
         Font scAmFont, scLabelFont;         // v2.72.0: the small AM / PM beside the time, and the group labels (Pinned / Also open)
         // v2.72.0: Home as one shelf. homeLeft / homeViewW = the window the shelf is read through (the time, date, labels and caption keep to it, the cards glide behind it);
         // homeShift = how far the row has glided to the left (only with more than five cards), homeShiftTarget = where it is going, homeMaxShift = the end of the row.
@@ -7416,7 +8270,11 @@ namespace GameLauncher
         public string HomeLine1, HomeLine2; // v2.71.0: what an empty Home says (set by the launcher: nothing pinned yet, or no games at all)
         // v2.71.0: true while Home shows its big time and date (the games in the showcase layout, or an empty Home); the header then leaves out its small clock.
         public bool HomeOn { get { if (!Showcase || Width <= 0 || Height <= 0) return false; ComputeLayout(); return showcaseOn || Items.Count == 0; } }
-        public bool Compact;                // Compact layout: smaller tiles, tighter gaps, rows scroll normally instead of centring
+        public bool Compact { get { return false; } }   // v2.103.0: the Compact layout was removed (always false; the old branches below are dormant)
+        public int HomeSlots = AppInfo.HomeCards;   // v2.104.0: how many cards Home is laid out for (6 in Spotlight, 4 in Immersive: bigger covers)
+        public bool Marquee;                // v2.105.0: Marquee layout: no big clock; the game's logo (its name) is centred above the covers with a small "Played ..." line; the small clock stays in the header
+        bool Lowered { get { return Spotlight || Marquee; } }   // both layouts put a block above the covers and only the Launch button under them
+        public bool Spotlight;              // v2.103.0: Spotlight layout: on Home the game's logo / name is at the top left, the time and date at the top right, the covers lower
 
         float FadeH { get { return (Compact ? 36f : 44f) * Sc; } }    // soft fade at the list edges
         float BandH { get { return 80f * Sc; } }                       // clean band behind the footer pills
@@ -7424,6 +8282,28 @@ namespace GameLauncher
         public string Banner;
         public bool BannerClickable;
         public string StatusText;
+        bool hoverPaused;
+        // v2.123.0: true while artwork downloads: the pointer no longer lifts a cover or moves the selection (clicks, wheel, scroll bar, buttons, keys and pad are unchanged)
+        public bool HoverPaused
+        {
+            get { return hoverPaused; }
+            set
+            {
+                if (hoverPaused == value) return;
+                hoverPaused = value;
+                if (value && hoverIndex != -1) { hoverIndex = -1; StartAnim(); }   // a cover that was lifted settles back; the selection stays
+            }
+        }
+        public bool NavPaused { get { return hoverPaused; } }   // v2.123.1: the same flag: while it is set nothing moves the selection or the view
+        // v2.123.1: a move was refused: the soft end-of-list thud, at most every 0.45 s
+        public void NavRefused()
+        {
+            int now = Environment.TickCount;
+            if (unchecked(now - lastBump) < 450) return;
+            lastBump = now;
+            Sfx.Edge();
+        }
+        public bool MouseUsed { get { return mouseSeen; } }   // v2.123.0: the download line only mentions the paused hover once a mouse has been used
         public string HintText;
         public string HintShort;            // shorter hint used when the full one does not fit next to the footer buttons
         public string HintHeader;           // hint while the header buttons have the selection (pad only)
@@ -7489,11 +8369,11 @@ namespace GameLauncher
         struct PeekMsg { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public int ptX, ptY; }
         [DllImport("user32.dll")] static extern bool PeekMessage(out PeekMsg msg, IntPtr hWnd, uint filterMin, uint filterMax, uint remove);
         [DllImport("dwmapi.dll")] static extern int DwmFlush();
-        Font titleFont = new Font("Segoe UI Semibold", 10.5f);
-        Font smallFont = new Font("Segoe UI", 9f);
-        Font bannerFont = new Font("Segoe UI", 10.5f);
-        Font emptyFont = new Font("Segoe UI Semibold", 15f);
-        Font hintBold = new Font("Segoe UI Semibold", 8.5f);   // the letters inside the hint bar's button pills
+        Font titleFont = AppFont.Make(AppFont.Semibold, 10.5f);
+        Font smallFont = AppFont.Make(AppFont.Regular, 9f);
+        Font bannerFont = AppFont.Make(AppFont.Regular, 10.5f);
+        Font emptyFont = AppFont.Make(AppFont.Semibold, 15f);
+        Font hintBold = AppFont.Make(AppFont.Semibold, 8.5f);   // the letters inside the hint bar's button pills
 
         FrameSurface surface;                                   // v2.27.2: the grid's own frame buffer (null = WinForms' buffer is used)
         bool surfaceOk;
@@ -7537,22 +8417,24 @@ namespace GameLauncher
                 // the title, the state and the button. The size follows the view, so it holds at any screen size, DPI and text size; a view too small for it keeps the normal grid.
                 int n = Items.Count;
                 int margin = (int)((Compact ? 24 : 36) * sc);
-                int sgap = (int)((Compact ? 18 : 26) * sc);
                 float capH = ShowcaseCaptionH(sc);
                 float hdrH = ShowcaseHeaderH(sc);
-                int maxRow = Math.Min(avail, (int)(ClientSize.Width * 0.84f));   // v2.64.0: the row never runs edge to edge, there is always air on both sides
-                int slots = AppInfo.HomePins;   // v2.72.0: the cards always have the size of five, so a card never changes size when a game is pinned, unpinned, started or closed
-                int tw = Math.Min((int)(want * 1.9f), (maxRow - sgap * (slots - 1)) / slots);
+                int maxRow = Math.Min(avail, (int)(ClientSize.Width * (Compact ? 0.84f : 0.88f)));   // v2.64.0: the row never runs edge to edge, there is always air on both sides
+                int slots = Math.Max(1, Math.Min(AppInfo.HomeCards, HomeSlots));   // v2.104.0: 4 in Immersive, 6 in Spotlight; v2.100.0: six cards (4 pinned + 2 recent) at most, always laid out as six, so a card never changes size and the row always fits (v2.72.0: the size of five)
+                int sgap = Math.Max(8, (int)(maxRow * (Compact ? 0.016f : 0.02f)));   // v2.100.0: the gap is a share of the width, not of the Windows scaling, so Home looks the same at 100 %, 125 %, 150 %...
+                int tw = (maxRow - sgap * (slots - 1)) / slots;
                 tw = Math.Min(tw, (int)(Height * 0.54f / 1.5f));   // v2.66.0: the games are the point of the screen: up to 54 % of the height
                 tw = Math.Min(tw, (int)((Height - capH - hdrH - (Backdrop.HeaderPx + 72 + 32) * sc) / 1.5f));   // v2.72.0: what is left between the header bar and the footer band, with a little air
+                if (Lowered || slots > 4) tw = Math.Min(tw, (int)(Height * (Compact ? 0.35f : 0.42f) / 1.5f));   // v2.104.0: not with four cards: Immersive covers may grow to the 54 % and the space limits above   // v2.100.0: the same height limit at every Windows scaling (v2.87.6 only applied it from 125 %)
                 if (tw > 0 && tw >= (int)(want * 0.45f))   // v2.71.0: a view too small for cards of at least 45 % of a normal tile keeps the normal grid
                 {
                     cols = n;
                     tileW = tw;
                     gap = sgap;
                     int rowFull = n * tw + (n - 1) * sgap;
-                    int viewW = slots * tw + (slots - 1) * sgap;   // the five-card window
-                    if (rowFull <= viewW)   // up to five games: one centred block
+                    int fit = slots;   // v2.100.0: the window is always six cards wide and Home never has more than six, so the row never glides and never runs under an edge
+                    int viewW = fit * tw + (fit - 1) * sgap;
+                    if (rowFull <= viewW)   // every game fits the window: one centred block
                     {
                         padX = margin + Math.Max(0, avail - rowFull) / 2;
                         homeLeft = padX;
@@ -7584,7 +8466,7 @@ namespace GameLauncher
             int rows = Math.Max(1, (Items.Count + cols - 1) / cols);
             int hdr = showcaseOn ? (int)ShowcaseHeaderH(sc) : 0;   // v2.64.0: the headline above the row is part of the block too, so headline, games and caption are centred as one piece
             int block = rows * rowH - gap + (showcaseOn ? (int)ShowcaseCaptionH(sc) : 0) + hdr;
-            if (Compact)
+            if (Compact && !showcaseOn)   // v2.99.2: Home (the showcase) is centred in Compact too; only the plain grid starts at the top and scrolls
             {
                 // rows start at the top and scroll normally; the bottom keeps room for the footer fade + band
                 topOffset = (int)((string.IsNullOrEmpty(Banner) ? 18 : 76) * sc) + hdr;
@@ -7593,8 +8475,9 @@ namespace GameLauncher
             }
             int minTop = (int)((string.IsNullOrEmpty(Banner) ? 34 : 76) * sc);
             fitsView = block + minTop * 2 <= Height;
-            int hp = showcaseOn ? (int)(Backdrop.HeaderPx * sc) : 0;   // v2.72.0: Home is centred between the header bar and the footer band (the grid also lies under the header)
-            if (fitsView) topOffset = Math.Max(minTop, hp + (Height - hp - (showcaseOn ? (int)(60 * sc) : 0) - block) / 2) + hdr;   // v2.75.0: 60 = the top of the pad hint bar (screen edge - 20 - 40): the edge you see, so the air above and below is equal (was 72)   // v2.65.0: the footer band is not free space: the showcase is centred in what is left
+            // v2.99.3: the grid starts BELOW the header bar (MainForm: grid.SetBounds(0, hh, ...)), so its own top is already the header's bottom: the block is centred between the
+            // top of the grid and the footer buttons (60 dp from the bottom), with no header height taken off a second time and no 3 % lift. Same gap above the time and below the caption.
+            if (fitsView) topOffset = Math.Max(minTop, (Height - (showcaseOn ? (int)(60 * sc) : 0) - block) / 2) + hdr;
             else topOffset = minTop + hdr;   // a long list starts at the top, like a short one (the selected row is centred only once you scroll)
         }
 
@@ -7602,26 +8485,40 @@ namespace GameLauncher
         // v2.64.0: title + state line under the row, with an even gap (it is the same number the caption is drawn from, so layout and drawing cannot disagree).
         // v2.75.0: from the bottom of the cards to the baseline of the line under the title (plus a little for descenders): 24 px to the capital top of the title, then the title
         // and the line under it. Measured on the visible letters (Segoe UI: capital 0.70 em, ascent 1.079 em, line 1.33 em), the same numbers DrawShowcase draws from.
-        float ShowcaseCaptionH(float sc) { return sc * (32f + 45.2f * Theme.TextScale); }
+        float ShowcaseCaptionH(float sc)
+        {
+            if (Lowered) return sc * (20f + Math.Max(40f, 18f + 20.4f * Theme.TextScale * ViewV(sc)));   // v2.103.0: only the Launch button is left under the covers (gap + button, the button is DrawShowcasePill's height)
+            return sc * (32f + 45.2f * Theme.TextScale * ViewV(sc));
+        }   // v2.87.6: the texts follow the view (ViewV)
         // v2.71.0: the room above the row for the big time and the date. The clock keeps to Normal size even with Large text, and shrinks a little on a short view,
         // so the cards always keep their share. ClockK is the one number both the layout and the fonts are made from, so they cannot disagree.
         float ClockK(float sc)
         {
-            float k = Math.Min(Theme.TextScale, 1.4f);
+            return Math.Min(Theme.TextScale, 1.4f) * ViewV(sc);
+        }
+        // v2.87.6: the share of its size a Home text keeps on a short view (1 from 760 dp of height up, down to 0.72). It was only the clock's; now the title, the line under it,
+        // the button and the group label use it too, so on a 720 dp handheld screen nothing on Home is out of proportion.
+        float ViewV(float sc)
+        {
             float v = Height / (sc * 760f);
             if (v > 1f) v = 1f;
             if (v < 0.72f) v = 0.72f;
-            v = (float)Math.Round(v * 25f) / 25f;   // steps, so dragging the window edge does not make the fonts again at every pixel
-            return k * v;
+            return (float)Math.Round(v * 25f) / 25f;   // steps, so dragging the window edge does not make the fonts again at every pixel
         }
         // v2.72.0: the room above the row, from the top: the time and the date (ClockBlockH: the time's baseline, one step, the date), one gap, the group labels and their step to the cards.
         // The numbers are the font metrics of Segoe UI (ascent 1.079 em, line 1.33 em) at the sizes EnsureShowcaseFonts makes, so the estimate and the drawing agree.
         // v2.75.0: all three are measured on the visible letters. ClockBlockH: the top of the digits down to the date's baseline (digits 0.70 em of 52 pt, 18 px, date capitals 0.70 em of 18 pt).
         // LabelBlockH: the capital top of the group label down to the cards (0.70 em of 11.5 pt, then 16 px). ClockGap: the date's baseline up to the label's capital top.
-        float ClockBlockH(float sc) { return sc * (18f + 65.33f * ClockK(sc)); }
-        float LabelBlockH(float sc) { return sc * (16f + 10.73f * Math.Min(Theme.TextScale, 1.4f)); }
+        float ClockBlockH(float sc) { return sc * (18f + 57.87f * ClockK(sc)); }   // v2.87.6: 57.87 = 0.70 em of the 46 pt time + 0.70 em of the 16 pt date (was 65.33 for 52 / 18)
+        float LabelBlockH(float sc) { return sc * (16f + 10.73f * Math.Min(Theme.TextScale, 1.4f) * ViewV(sc)); }
         float ClockGap(float sc) { return 32f * sc; }
-        float ShowcaseHeaderH(float sc) { return ClockBlockH(sc) + ClockGap(sc) + LabelBlockH(sc); }
+        // v2.103.0 (Spotlight): the top block holds, on the left, the logo / name box (InfoBoxH) with the "Played ..." line under it, and on the right the time and date. Both end on one
+        // baseline (the date's and the state line's), so the block is as tall as the taller of the two. Everything follows ClockK / ViewV / Text size, so it holds at any scaling.
+        float InfoBoxH(float sc) { return 104f * sc * ClockK(sc); }   // v2.106.0: ONE logo height for every game, in Spotlight and Marquee (was 72 / 84): bigger, and the covers move down to make room. //   // v2.105.0: Marquee's logo is the centrepiece, a little taller
+        float InfoBlockH(float sc) { return Marquee ? InfoBoxH(sc) : InfoBoxH(sc) + InfoGap(sc) + sc * (11.2f * Theme.TextScale * ViewV(sc)); }   // v2.106.0: Marquee has no "Played ..." line, only the logo
+        float InfoGap(float sc) { return 16f * sc * ViewV(sc); }   // v2.104.0: the room between the bottom of the logo / name and the "Played ..." line (was 10 px and the logo floated in its box)   // box, 10 px, then the capital top of the state line down to its baseline (0.70 em of 12 pt)
+        float HomeBlockH(float sc) { return Spotlight ? Math.Max(ClockBlockH(sc), InfoBlockH(sc)) : (Marquee ? InfoBlockH(sc) : ClockBlockH(sc)); }
+        float ShowcaseHeaderH(float sc) { return HomeBlockH(sc) + ClockGap(sc) + LabelBlockH(sc); }
 
         int MaxScroll()
         {
@@ -7692,14 +8589,14 @@ namespace GameLauncher
         {
             titleFont.Dispose(); smallFont.Dispose(); bannerFont.Dispose(); emptyFont.Dispose(); hintBold.Dispose();
             float k = Theme.TextScale;
-            hintBold = new Font("Segoe UI Semibold", 8.5f * k);
+            hintBold = AppFont.Make(AppFont.Semibold, 8.5f * k);
             scFontK = 0f;   // v2.63.0: the showcase fonts are made again at the next draw
             hintCache.Clear();
             InvalidateFocusCache();
-            titleFont = new Font("Segoe UI Semibold", 10.5f * k * (Compact ? 0.85f : 1f));
-            smallFont = new Font("Segoe UI", 9f * k);
-            bannerFont = new Font("Segoe UI", 10.5f * k);
-            emptyFont = new Font("Segoe UI Semibold", 15f * k);
+            titleFont = AppFont.Make(AppFont.Semibold, 10.5f * k * (Compact ? 0.85f : 1f));
+            smallFont = AppFont.Make(AppFont.Regular, 9f * k);
+            bannerFont = AppFont.Make(AppFont.Regular, 10.5f * k);
+            emptyFont = AppFont.Make(AppFont.Semibold, 15f * k);
             Invalidate();
         }
 
@@ -7855,7 +8752,14 @@ namespace GameLauncher
                 if (job == null) { Thread.Sleep(10); heldMs += 10; continue; }
                 long t0 = Stopwatch.GetTimestamp();
                 try { RunDecode(job); }
-                catch (Exception ex) { Log.Write("Art decoder: " + ex.Message); }
+                catch (Exception ex)
+                {
+                    Log.Write("Art decoder: " + ex.Message);
+                    // v2.123.11: Decoding stayed set after an exception, so that game was never asked for again and its tile stayed blank for the whole session
+                    Game failed = job.Gm;
+                    try { BeginInvoke(new MethodInvoker(delegate { failed.Decoding = false; if (!failed.Removed) failed.State = ArtState.Error; Invalidate(); })); }
+                    catch { failed.Decoding = false; }
+                }
                 Interlocked.Increment(ref stDecoded);
                 Interlocked.Add(ref stDecodeTicks, Stopwatch.GetTimestamp() - t0);
                 Thread.Sleep(ImageUtil.WpfWorked ? 1 : (Travelling ? 12 : 2));   // v2.55.12: let the UI thread take the GDI+ lock between two covers (v2.55.16: only while the list moves; v2.55.17: shorter when WPF does the decoding)
@@ -7878,8 +8782,10 @@ namespace GameLauncher
             bool outdated = gm.Removed || job.Ver != gm.ArtVersion;
             if (outdated || row < viewFirst || row > viewLast)
             {
-                // not needed any more: skip the decode; EnsureImages asks again if the row comes back into range
-                try { BeginInvoke(new MethodInvoker(delegate { gm.Decoding = false; if (outdated && !gm.Removed) EnsureImages(); })); }
+                // not needed any more: skip the decode. v2.123.11: EnsureImages ALWAYS asks again (it was only done for an outdated job). The row above is worked out from the
+                // index the job was queued with, which belongs to the list as it was then; after a quick tab change that row can look out of range while the same game now
+                // sits in the visible rows of the new tab, and with Decoding still set EnsureImages had skipped it: nobody asked again and the tile stayed blank.
+                try { BeginInvoke(new MethodInvoker(delegate { gm.Decoding = false; if (!gm.Removed) EnsureImages(); })); }
                 catch { gm.Decoding = false; }
                 return;
             }
@@ -7895,8 +8801,12 @@ namespace GameLauncher
                 {
                     gm.Decoding = false;
                     if (b == null) { gm.State = ArtState.Error; Invalidate(); return; }
-                    int jobRow = job.Index / Math.Max(1, cols);
-                    bool stillThere = job.Index >= 0 && job.Index < Items.Count && object.ReferenceEquals(Items[job.Index], gm)
+                    // v2.123.11: after a quick tab / sort / search change the game may still be in the list, just at another place: find it, so a finished cover is kept
+                    // instead of thrown away and decoded again (that second decode is what made covers late when the tabs are switched fast)
+                    int curIdx = job.Index;
+                    if (!(curIdx >= 0 && curIdx < Items.Count && object.ReferenceEquals(Items[curIdx], gm))) curIdx = Items.IndexOf(gm);
+                    int jobRow = curIdx / Math.Max(1, cols);
+                    bool stillThere = curIdx >= 0
                         && jobRow >= viewFirst - 3 && jobRow <= viewLast + 3;   // v2.27.1: the list or the view changed while it was decoding: do not keep a cover nobody asked for
                     if (gm.Removed || job.Ver != gm.ArtVersion || !stillThere)
                     {
@@ -8144,7 +9054,8 @@ namespace GameLauncher
         {
             int idx = HitTest(p);
             bool onBanner = BannerClickable && bannerRect.Contains(p);
-            Cursor = (idx >= 0 || onBanner) ? Cursors.Hand : Cursors.Default;
+            Cursor = (idx >= 0 || onBanner) ? Cursors.Hand : Cursors.Default;   // a click still works while hover is paused, so the hand stays
+            if (hoverPaused) return;   // v2.123.0: artwork is downloading: no lift, no selection change from the pointer
             if (idx != hoverIndex)
             {
                 hoverIndex = idx;
@@ -8220,6 +9131,8 @@ namespace GameLauncher
             {
                 if (Showcase) DrawHomeEmpty(g, sc);   // v2.71.0: an empty Home still shows the clock
                 else DrawEmpty(g, sc);
+                if (FooterIndex >= 0 || NavAway) DrawHints(g, sc);   // v2.124.2: the list hint ("A  Select") means nothing with no games; the footer and header hints still do
+                DrawFooter(g, sc);   // v2.124.2: Exit / Minimize / Settings must stay visible with no games (they were only hidden, still hit-tested)
                 DrawStatus(g, sc);
                 return;
             }
@@ -8237,8 +9150,10 @@ namespace GameLauncher
                     if (i >= count) break;
                     if (i == FocusIndex) continue;   // drawn last so the enlarged tile sits on top
                     DrawTileAuto(g, i, sc, budgetEnd);
-                    if (showcaseOn) DrawShowcaseDim(g, i, sc);   // v2.63.0
+                    // v2.87.5: the other cards on Home are no longer dimmed (the dim shape left a light rim around each cover); the selected card is marked by its border alone
                     if (Items[i].RunState != 0) DrawRunBadge(g, i, sc);
+                    if (ScalerMark != null && ScalerMark(Items[i])) DrawScalerBadge(g, i, sc);
+                    if (showcaseOn) DrawSourceBadge(g, i, sc);
                 }
             }
             if (FocusIndex >= 0 && FocusIndex < count)
@@ -8247,8 +9162,10 @@ namespace GameLauncher
                 if (hr >= first && hr <= last)
                 {
                     DrawTileAuto(g, FocusIndex, sc, budgetEnd);
-                    if (showcaseOn) DrawShowcaseDim(g, FocusIndex, sc);   // v2.63.0
+                    // v2.87.5: no dim on Home (see above)
                     if (Items[FocusIndex].RunState != 0) DrawRunBadge(g, FocusIndex, sc);
+                    if (ScalerMark != null && ScalerMark(Items[FocusIndex])) DrawScalerBadge(g, FocusIndex, sc);
+                    if (showcaseOn) DrawSourceBadge(g, FocusIndex, sc);
                 }
             }
             if (showcaseOn) DrawShowcase(g, sc);   // v2.62.0
@@ -8858,7 +9775,7 @@ namespace GameLauncher
             if (badgeFont == null || badgePt != pt)
             {
                 if (badgeFont != null) badgeFont.Dispose();
-                badgeFont = new Font("Segoe UI Semibold", pt);
+                badgeFont = AppFont.Make(AppFont.Semibold, pt);
                 badgePt = pt;
             }
             return badgeFont;
@@ -8868,29 +9785,27 @@ namespace GameLauncher
         {
             float k = Theme.TextScale;
             float ck = ClockK(Sc);
+            float vv = ViewV(Sc);
             if (scTitleFont != null && scFontK == k && scClockK == ck) return;
             if (scClockFont != null) scClockFont.Dispose();
             if (scDateFont != null) scDateFont.Dispose();
             if (scAmFont != null) scAmFont.Dispose();
             if (scLabelFont != null) scLabelFont.Dispose();
-            scClockFont = new Font("Segoe UI Light", 52f * ck);   // v2.75.0: 52 pt (v2.74.0: 42)
-            if (!string.Equals(scClockFont.Name, "Segoe UI Light", StringComparison.OrdinalIgnoreCase))   // a PC without that face: the regular one
-            {
-                scClockFont.Dispose();
-                scClockFont = new Font("Segoe UI", 52f * ck);
-            }
-            scDateFont = new Font("Segoe UI", 18f * ck);   // v2.75.0: 18 pt (was 15)
-            scAmFont = new Font("Segoe UI Semibold", 17f * ck);   // v2.75.0: 17 pt (was 14)
-            scLabelFont = new Font("Segoe UI Semibold", 11.5f * Math.Min(k, 1.4f));   // v2.74.0: 11.5 pt (v2.72.0: 9.5)
+            if (scNameFont != null) scNameFont.Dispose();
+            scNameFont = AppFont.Make(AppFont.Semibold, 28f * ck); scNameEmPx = 0f;   // v2.103.0: 0.52 of the logo box (72 px * ClockK) as the em, so a name and a logo have the same weight
+            scClockFont = AppFont.Make(AppFont.Regular, 46f * ck);   // v2.87.6: 46 pt (v2.75.0: 52); v2.119.0: regular weight (Light looked thin)
+            scDateFont = AppFont.Make(AppFont.Regular, 16f * ck);   // v2.87.6: 16 pt (v2.75.0: 18)
+            scAmFont = AppFont.Make(AppFont.Semibold, 15f * ck);   // v2.87.6: 15 pt (v2.75.0: 17)
+            scLabelFont = AppFont.Make(AppFont.Semibold, 11.5f * Math.Min(k, 1.4f) * vv);   // v2.87.6: follows the view (ViewV)   // v2.74.0: 11.5 pt (v2.72.0: 9.5)
             scClockK = ck;
             if (scHeadFont != null) scHeadFont.Dispose();
             if (scTitleFont != null) scTitleFont.Dispose();
             if (scStateFont != null) scStateFont.Dispose();
             if (scPillFont != null) scPillFont.Dispose();
-            scHeadFont = new Font("Segoe UI Semibold", 13f * k);
-            scTitleFont = new Font("Segoe UI Semibold", 22f * k);
-            scStateFont = new Font("Segoe UI", 12f * k);
-            scPillFont = new Font("Segoe UI Semibold", 11.5f * k);
+            scHeadFont = AppFont.Make(AppFont.Semibold, 13f * k);
+            scTitleFont = AppFont.Make(AppFont.Semibold, 22f * k * vv);   // v2.87.6: follows the view (ViewV)
+            scStateFont = AppFont.Make(AppFont.Regular, 12f * k * vv);
+            scPillFont = AppFont.Make(AppFont.Semibold, 11.5f * k * vv);
             scFontK = k;
         }
 
@@ -8918,18 +9833,25 @@ namespace GameLauncher
                 float top = topOffset - (float)Math.Round(scrollY);
                 if (!Theme.Light && top >= ShowcaseHeaderH(sc) - 1f)   // v2.72.0: a soft shade behind the time and date, so they read on a bright part of the wallpaper
                 {
-                    float cH = ClockBlockH(sc);
+                    float cH = HomeBlockH(sc);
                     float cmy = top - LabelBlockH(sc) - ClockGap(sc) - cH / 2f;
-                    float scx = homeViewW >= 560f * sc ? homeLeft + 240f * sc : homeLeft + homeViewW / 2f;
-                    float srw = 620f * sc, srh = cH / 2f + 96f * sc;
-                    using (GraphicsPath scrimPath = new GraphicsPath())
+                    float[] scxs;   // v2.103.0: Spotlight has two blocks (the name on the left, the time on the right), so two shades
+                    if (Marquee) scxs = new float[] { homeLeft + homeViewW / 2f };
+                    else if (Spotlight) scxs = homeViewW >= 560f * sc ? new float[] { homeLeft + 260f * sc, homeLeft + homeViewW - 200f * sc } : new float[] { homeLeft + homeViewW / 2f };
+                    else scxs = new float[] { homeViewW >= 560f * sc ? homeLeft + 240f * sc : homeLeft + homeViewW / 2f };
+                    for (int si = 0; si < scxs.Length; si++)
                     {
-                        scrimPath.AddEllipse(new RectangleF(scx - srw / 2f, cmy - srh, srw, srh * 2f));
-                        using (PathGradientBrush scrim = new PathGradientBrush(scrimPath))
+                        float scx = scxs[si];
+                        float srw = (Spotlight ? 520f : (Marquee ? 640f : 620f)) * sc, srh = cH / 2f + 96f * sc;
+                        using (GraphicsPath scrimPath = new GraphicsPath())
                         {
-                            scrim.CenterColor = Color.FromArgb(100, 0, 0, 0);
-                            scrim.SurroundColors = new Color[] { Color.FromArgb(0, 0, 0, 0) };
-                            g.FillPath(scrim, scrimPath);
+                            scrimPath.AddEllipse(new RectangleF(scx - srw / 2f, cmy - srh, srw, srh * 2f));
+                            using (PathGradientBrush scrim = new PathGradientBrush(scrimPath))
+                            {
+                                scrim.CenterColor = Color.FromArgb(50, 0, 0, 0);   // v2.104.0: 50 (was 100), the page is lighter now
+                                scrim.SurroundColors = new Color[] { Color.FromArgb(0, 0, 0, 0) };
+                                g.FillPath(scrim, scrimPath);
+                            }
                         }
                     }
                 }
@@ -8945,7 +9867,7 @@ namespace GameLauncher
                 if (floorY < Height - 2)
                 {
                     RectangleF fr = new RectangleF(0f, floorY, Width, Height - floorY);
-                    using (LinearGradientBrush fb = new LinearGradientBrush(fr, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(Theme.Light ? 110 : 150, 0, 0, 0), 90f))
+                    using (LinearGradientBrush fb = new LinearGradientBrush(fr, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(Theme.Light ? 70 : 80, 0, 0, 0), 90f))
                     {
                         fb.WrapMode = WrapMode.TileFlipXY;
                         g.FillRectangle(fb, fr);
@@ -8961,7 +9883,7 @@ namespace GameLauncher
                         gp.AddEllipse(er);
                         using (PathGradientBrush pg = new PathGradientBrush(gp))
                         {
-                            pg.CenterColor = Color.FromArgb(Theme.Light ? 20 : 26, Theme.Accent);
+                            pg.CenterColor = Color.FromArgb(Theme.Light ? 20 : 46, Theme.Accent);
                             pg.SurroundColors = new Color[] { Color.FromArgb(0, Theme.Accent) };
                             g.FillPath(pg, gp);
                         }
@@ -9018,12 +9940,16 @@ namespace GameLauncher
                 float cx = left + rowW / 2f;
                 bool wideBar = rowW >= 560f * sc;
                 float hdrH = ShowcaseHeaderH(sc);
-                if (homeOverflow) DrawHomeEdgeFades(g, sc, top);
+                // v2.87.4: no dimming of the cards at the ends of the row (DrawHomeEdgeFades is no longer called)
+                if (homeOverflow) DrawHomeEdgeFades(g, sc, top);   // v2.108.0: only a row longer than its window has cards outside it; they are dimmed one by one so nothing ends in a hard edge
                 DrawHomeGroups(g, sc, top);
+                if (homeOverflow) DrawHomePosition(g, sc, top);    // v2.108.0
+                if (Spotlight) { DrawSpotlight(g, sc, top, left, rowW, wideBar); return; }   // v2.103.0
+                if (Marquee) { DrawMarquee(g, sc, top, left, rowW, wideBar); return; }       // v2.105.0
                 if (top >= hdrH - 1f)
                 {
                     // v2.75.0: the top of the digits stands exactly one header (clock block + gap + label block) above the cards; all three are measured on the visible letters
-                    DrawHomeClock(g, sc, top - hdrH, left, cx, wideBar);
+                    DrawHomeClock(g, sc, top - hdrH, left, cx, wideBar ? 1 : 0, 0f);
                 }
                 if (FocusIndex < 0 || FocusIndex >= count) return;
                 float titleH = scTitleFont.GetHeight(g), stateH = scStateFont.GetHeight(g);
@@ -9051,6 +9977,194 @@ namespace GameLauncher
                 g.TextRenderingHint = oldHint;
                 g.SmoothingMode = oldMode;
             }
+        }
+
+        // ---------------------------------------------------------------------------------------------------------------------------------------------
+        // v2.103.0 SPOTLIGHT (Home only). Top block, left: the logo of the selected game (its name when there is no logo) with the "Played ..." line under it. Right: the time
+        // and the date, ending on the right edge of the last cover. The two blocks end on one baseline (the date's and the state line's). Under the covers only the Launch button
+        // is left, on the same right edge. Everything is measured from ClockK / ViewV / Text size and the window width, so it is centred between the header and the footer at any
+        // scaling; the name shrinks (to 60 %) and then ends in an ellipsis rather than meeting the time.
+        void DrawSpotlight(Graphics g, float sc, float top, float left, float rowW, bool wideBar)
+        {
+            int count = Items.Count;
+            float hdrH = ShowcaseHeaderH(sc);
+            float baseB = top - hdrH + HomeBlockH(sc);   // the shared baseline of the date and of the state line
+            float right = left + rowW;
+            bool room = top >= hdrH - 1f;
+            float clockW = 0f;
+            if (room) clockW = DrawHomeClock(g, sc, baseB - ClockBlockH(sc), left, left + rowW / 2f, 2, right);
+            for (int i = 0; i < count; i++) { bool pend; HomeLogo(Items[i], out pend); }   // start loading every logo of Home now, so a move to the next cover never waits for one
+            if (FocusIndex < 0 || FocusIndex >= count) return;
+            if (room)
+            {
+                float boxH = InfoBoxH(sc);
+                float boxTop = baseB - InfoBlockH(sc);
+                float w = rowW - clockW - 40f * sc;
+                float stateY = baseB - AscentPx(g, scStateFont);
+                for (int pass = 0; pass < 2; pass++)   // the game fading out first, the selected one on top: together they cross-fade
+                    for (int i = 0; i < count; i++)
+                    {
+                        if ((i == FocusIndex) != (pass == 1)) continue;
+                        float a = ShowcaseLit(i);
+                        if (a > 0.02f) DrawSpotlightInfo(g, Items[i], sc, left, w, boxTop, boxH, stateY, a, false);
+                    }
+            }
+            float pillH = (float)Math.Round(Math.Max(40f * sc, scPillFont.GetHeight(g) + 18f * sc));
+            float midY = top + tileH + 20f * sc + pillH / 2f;
+            if (wideBar && midY + 24f * sc <= Height - 72f * sc) DrawShowcasePill(g, Items[FocusIndex], sc, right, midY);
+        }
+
+        // v2.105.0 MARQUEE (Home only). No big clock (the small one is in the header, beside the battery). The selected game's logo (its name when it has none) is centred above
+        // the covers with a small "Played ..." line under it; the covers sit lower and the Launch button is under them on the right edge. Same measuring as Spotlight (ClockK /
+        // ViewV / Text size), so the block is centred between the header and the footer at any scaling.
+        void DrawMarquee(Graphics g, float sc, float top, float left, float rowW, bool wideBar)
+        {
+            int count = Items.Count;
+            float hdrH = ShowcaseHeaderH(sc);
+            float baseB = top - hdrH + HomeBlockH(sc);
+            float right = left + rowW;
+            bool room = top >= hdrH - 1f;
+            for (int i = 0; i < count; i++) { bool pend; HomeLogo(Items[i], out pend); }
+            if (FocusIndex < 0 || FocusIndex >= count) return;
+            if (room)
+            {
+                float boxH = InfoBoxH(sc);
+                float boxTop = baseB - InfoBlockH(sc);
+                float w = Math.Min(rowW - 80f * sc, Math.Max(360f * sc, rowW * 0.6f));
+                float x = left + (rowW - w) / 2f;
+                float stateY = baseB - AscentPx(g, scStateFont);
+                for (int pass = 0; pass < 2; pass++)
+                    for (int i = 0; i < count; i++)
+                    {
+                        if ((i == FocusIndex) != (pass == 1)) continue;
+                        float a = ShowcaseLit(i);
+                        if (a > 0.02f) DrawSpotlightInfo(g, Items[i], sc, x, w, boxTop, boxH, stateY, a, true);
+                    }
+            }
+            float pillH = (float)Math.Round(Math.Max(40f * sc, scPillFont.GetHeight(g) + 18f * sc));
+            float midY = top + tileH + 20f * sc + pillH / 2f;
+            if (wideBar && midY + 24f * sc <= Height - 72f * sc) DrawShowcasePill(g, Items[FocusIndex], sc, right, midY);
+        }
+
+        void DrawSpotlightInfo(Graphics g, Game gm, float sc, float x, float w, float boxTop, float boxH, float stateY, float a, bool center)
+        {
+            if (w < 8f * sc) return;
+            int al = (int)(255f * a);
+            if (al < 1) return;
+            string detail = gm.RunState == 2 ? "Paused " + AgoText(gm.RunSince) : (gm.RunState == 1 ? "Running now" : PlayedText(gm));   // the same line the caption had
+            bool pending;
+            Bitmap logo = HomeLogo(gm, out pending);
+            if (logo != null && logo.Width > 0 && logo.Height > 0)
+            {
+                float s = boxH / logo.Height;   // v2.106.0: every logo has the same height (the box), whatever its shape; only one wider than the room shrinks to fit
+                if (logo.Width * s > w) s = w / logo.Width;
+                float lx = center ? x + (w - logo.Width * s) / 2f : x;   // v2.105.0: Marquee centres it
+                RectangleF dr = new RectangleF(lx, boxTop + boxH - logo.Height * s, logo.Width * s, logo.Height * s);   // v2.104.0: the bottom of the logo sits on the bottom of the box, so the gap to the "Played" line is always the same
+                InterpolationMode oldIm = g.InterpolationMode;
+                PixelOffsetMode oldPo = g.PixelOffsetMode;
+                try
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    if (al >= 254) g.DrawImage(logo, dr);
+                    else
+                        using (ImageAttributes ia = new ImageAttributes())
+                        {
+                            ColorMatrix cm = new ColorMatrix();
+                            cm.Matrix33 = a;
+                            ia.SetColorMatrix(cm);
+                            g.DrawImage(logo, Rectangle.Round(dr), 0, 0, logo.Width, logo.Height, GraphicsUnit.Pixel, ia);
+                        }
+                }
+                finally { g.InterpolationMode = oldIm; g.PixelOffsetMode = oldPo; }
+            }
+            else if (!pending)   // no logo (none found, none yet, or an unreadable file): the name
+            {
+                float wantEm = 0.5f * boxH;   // v2.106.0: a name is as big as a logo box allows, the same at every scaling
+                if (scNameFont == null || Math.Abs(scNameEmPx - wantEm) > 0.5f)
+                {
+                    if (scNameFont != null) scNameFont.Dispose();
+                    scNameFont = AppFont.Make(AppFont.Semibold, wantEm * 72f / g.DpiY);
+                    scNameEmPx = wantEm;
+                }
+                Font nf = scNameFont;
+                bool ownFont = false;
+                float nameW = TextW(g, gm.Name, scNameFont);
+                if (nameW > w)
+                {
+                    float shrink = Math.Max(0.6f, (w - 2f * sc) / nameW);
+                    nf = new Font(scNameFont.FontFamily, scNameFont.SizeInPoints * shrink, scNameFont.Style);
+                    ownFont = true;
+                }
+                try
+                {
+                    float baseline = boxTop + boxH - 0.22f * EmPx(g, nf);   // v2.104.0: the descenders end on the bottom of the box, like the bottom of a logo
+                    RectangleF tr = new RectangleF(x, baseline - AscentPx(g, nf), w, nf.GetHeight(g) + 4f * sc);
+                    using (StringFormat cf = new StringFormat(StringFormat.GenericTypographic))
+                    {
+                        cf.FormatFlags |= StringFormatFlags.NoWrap;
+                        cf.Trimming = StringTrimming.EllipsisCharacter;
+                        cf.Alignment = center ? StringAlignment.Center : StringAlignment.Near;
+                        cf.LineAlignment = StringAlignment.Near;
+                        Theme.Shade(g, gm.Name, nf, Theme.Text, tr, cf, sc, a);
+                        using (SolidBrush tb = new SolidBrush(Color.FromArgb(al, Theme.Text)))
+                            g.DrawString(gm.Name, nf, tb, tr, cf);
+                    }
+                }
+                finally { if (ownFont) nf.Dispose(); }
+            }
+            if (detail.Length > 0 && !center)   // v2.106.0: Marquee (centred) shows no "Played ..." line
+                using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
+                {
+                    sf.FormatFlags |= StringFormatFlags.NoWrap;
+                    sf.Trimming = StringTrimming.EllipsisCharacter;
+                    sf.Alignment = center ? StringAlignment.Center : StringAlignment.Near;
+                    sf.LineAlignment = StringAlignment.Near;
+                    RectangleF dr2 = new RectangleF(x, stateY, w, scStateFont.GetHeight(g) + 4f * sc);
+                    Theme.Shade(g, detail, scStateFont, Theme.Muted, dr2, sf, sc, a);
+                    using (SolidBrush mb = new SolidBrush(Color.FromArgb((int)(Theme.Muted.A * a), Theme.Muted)))
+                        g.DrawString(detail, scStateFont, mb, dr2, sf);
+                }
+        }
+
+        // v2.103.0: the title logos of the games on Home (UI thread only). A logo is read from its cached PNG off the UI thread, once, and kept (24 at most); the key holds the file's
+        // time, so a logo that was chosen again is read again. pending = the file is there and is being read (nothing is drawn for that moment, so a name never flashes before a logo);
+        // a null with pending = false means: draw the name. Bitmaps are never disposed while they may be in use; a full cache is just let go and the GC takes them.
+        readonly Dictionary<string, Bitmap> homeLogos = new Dictionary<string, Bitmap>();
+        readonly HashSet<string> homeLogoBusy = new HashSet<string>();
+
+        Bitmap HomeLogo(Game gm, out bool pending)
+        {
+            pending = false;
+            try
+            {
+                string p = gm.LogoPath;
+                if (string.IsNullOrEmpty(p) || gm.LogoState != ArtState.Ready) return null;
+                string key = p + "|" + File.GetLastWriteTimeUtc(p).Ticks.ToString(CultureInfo.InvariantCulture);
+                Bitmap b;
+                if (homeLogos.TryGetValue(key, out b)) return b;
+                pending = true;
+                if (homeLogoBusy.Contains(key)) return null;
+                if (homeLogos.Count > 24) homeLogos.Clear();
+                homeLogoBusy.Add(key);
+                ThreadPool.QueueUserWorkItem(delegate(object o)
+                {
+                    Bitmap loaded = null;
+                    try { loaded = ImageUtil.LoadLogo(p); if (loaded != null) loaded = ImageUtil.TrimTransparent(loaded); } catch (Exception) { }   // v2.104.0: empty margins are cut off, so the logo's edge is its real edge
+                    try
+                    {
+                        BeginInvoke(new Action(delegate
+                        {
+                            homeLogoBusy.Remove(key);
+                            homeLogos[key] = loaded;
+                            Invalidate();
+                        }));
+                    }
+                    catch (Exception) { }   // the window is gone
+                });
+            }
+            catch (Exception) { pending = false; }
+            return null;
         }
 
         // v2.72.0: the pixel height from the top of a line to its baseline, for any font (cell ascent over line spacing, times the line height the Graphics gives).
@@ -9101,17 +10215,54 @@ namespace GameLauncher
             if (count == 0 || tileH <= 0 || scLabelFont == null) return;
             int sp = 0;
             while (sp < count && Items[sp].Pin > 0) sp++;
+            int mp = sp;
+            while (mp < count && Items[mp].RunState != 0) mp++;   // v2.78.0: then the open games that are not pinned; whatever follows is a recently played game
             float step = tileW + gap;
             float ly = top - 16f * sc - AscentPx(g, scLabelFont);   // v2.75.0: the baseline of the label is 16 px above the cards
             if (sp > 0) DrawGroupLabel(g, sc, "Pinned", padX, padX + sp * step - gap, ly, FocusIndex >= 0 && FocusIndex < sp);   // v2.75.0: no counts (the total is in the 1 / 5 at the top left)
-            if (sp < count) DrawGroupLabel(g, sc, "Open", padX + sp * step, padX + count * step - gap, ly, FocusIndex >= sp);
-            if (sp > 0 && sp < count)
+            if (mp > sp) DrawGroupLabel(g, sc, "Open", padX + sp * step, padX + mp * step - gap, ly, FocusIndex >= sp && FocusIndex < mp);
+            if (mp < count) DrawGroupLabel(g, sc, "Recent", padX + mp * step, padX + count * step - gap, ly, FocusIndex >= mp);
+            int[] cuts = new int[] { sp, mp };
+            for (int ci = 0; ci < cuts.Length; ci++)
             {
-                float dx = padX + sp * step - gap / 2f;
+                int cut = cuts[ci];
+                if (cut <= 0 || cut >= count || (ci == 1 && cut == sp)) continue;   // a line only between two groups that both have cards
+                float dx = padX + cut * step - gap / 2f;
                 if (dx > 0f && dx < Width)
                     using (Pen lp = new Pen(Color.FromArgb(Theme.Light ? 60 : 52, Theme.Light ? Color.Black : Color.White), Math.Max(1f, sc)))
                         g.DrawLine(lp, dx, ly, dx, top + tileH);
             }
+        }
+
+        // v2.108.0: a slim bar at the right end of the label line, shown only when the row is longer than its window: the track is the whole row, the lit part is the window,
+        // so it is clear that more cards wait to the left or right. Sized from sc (DPI) and kept inside the window, so it scales with everything else on Home.
+        void DrawHomePosition(Graphics g, float sc, float top)
+        {
+            SmoothingMode oldMode = g.SmoothingMode;
+            try
+            {
+                if (!homeOverflow || scLabelFont == null || homeViewW <= 0 || tileW <= 0) return;
+                float rowFull = Items.Count * (float)tileW + (Items.Count - 1) * (float)gap;
+                if (rowFull <= homeViewW + 1f) return;
+                float trackW = Math.Min(72f * sc, homeViewW * 0.2f), trackH = Math.Max(3f, 3f * sc);
+                float right = homeLeft + homeViewW;
+                float em = EmPx(g, scLabelFont);
+                float cy = top - 16f * sc - 0.35f * em;   // the middle of the capital letters of the label, which stand 16 px above the cards
+                RectangleF track = new RectangleF(right - trackW, cy - trackH / 2f, trackW, trackH);
+                float frac = Math.Max(0.12f, Math.Min(1f, homeViewW / rowFull));
+                float thumbW = Math.Max(trackH * 2f, trackW * frac);
+                float pos = homeMaxShift > 0.5f ? Math.Max(0f, Math.Min(1f, homeShift / homeMaxShift)) : 0f;
+                RectangleF thumb = new RectangleF(track.X + (trackW - thumbW) * pos, track.Y, thumbW, trackH);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath tp = Theme.Round(track, trackH / 2f))
+                using (SolidBrush tb = new SolidBrush(Color.FromArgb(Theme.Light ? 50 : 56, Theme.Light ? Color.Black : Color.White)))
+                    g.FillPath(tb, tp);
+                using (GraphicsPath hp = Theme.Round(thumb, trackH / 2f))
+                using (SolidBrush hb = new SolidBrush(Color.FromArgb(215, Theme.Accent)))
+                    g.FillPath(hb, hp);
+            }
+            catch (Exception) { }
+            finally { g.SmoothingMode = oldMode; }
         }
 
         void DrawGroupLabel(Graphics g, float sc, string text, float gx0, float gx1, float y, bool active)
@@ -9122,46 +10273,51 @@ namespace GameLauncher
             float x = Math.Max(gx0, (float)homeLeft);
             if (x > gx1 - w) x = gx1 - w;
             if (x < gx0) x = gx0;
-            if (!Theme.Light)   // a soft shadow so the label reads on a bright part of the wallpaper
-                using (SolidBrush sb = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
-                    DrawTracked(g, text, scLabelFont, sb, x, y + 1.5f * sc, track);
+            if (Theme.TextShadow)   // so the label reads on a busy or bright part of the wallpaper
+                using (SolidBrush sb = new SolidBrush(Theme.ShadowFor(Theme.Text, 1f)))
+                    DrawTracked(g, text, scLabelFont, sb, x, y + Theme.ShadowStep(sc), track);
             using (SolidBrush lb = new SolidBrush(active ? Theme.Text : Color.FromArgb(185, Theme.Text)))
                 DrawTracked(g, text, scLabelFont, lb, x, y, track);
         }
 
         // v2.72.0: with more than five cards the cards that glide out at the screen edge fade away, so nothing is cut by a hard edge; no fade on a side where the row has ended.
+        // v2.87.3: the cards that stick out of the five-card window are dimmed card by card (rounded, like DrawShowcaseDim), the more the further out they are.
+        // The v2.86.0 - v2.87.2 fades were two gradient rectangles over the whole strip, which also darkened the background and showed hard top and bottom edges
+        // (a dark band at the right edge, as in the person's screenshots).
         void DrawHomeEdgeFades(Graphics g, float sc, float top)
         {
-            float w = Math.Min((float)homeLeft, 150f * sc);
-            if (w < 8f) return;
-            Color c = Theme.Light ? Color.FromArgb(244, 246, 248) : Color.FromArgb(6, 8, 12);
-            int a = Theme.Light ? 200 : 190;
-            float y0 = top - 6f * sc, h = tileH + 12f * sc;
-            if (homeShift > 1f)
+            SmoothingMode oldMode = g.SmoothingMode;
+            try
             {
-                RectangleF r = new RectangleF(0f, y0, w, h);
-                using (LinearGradientBrush b = new LinearGradientBrush(r, Color.FromArgb(a, c), Color.FromArgb(0, c), 0f))
+                int count = Items.Count;
+                if (count == 0 || tileW <= 0) return;
+                float winL = homeLeft, winR = homeLeft + homeViewW;
+                int a = Theme.Light ? 120 : 110;
+                Color c = Theme.Light ? Color.FromArgb(244, 246, 248) : Color.FromArgb(6, 8, 12);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                for (int i = 0; i < count; i++)
                 {
-                    b.WrapMode = WrapMode.TileFlipXY;
-                    g.FillRectangle(b, r);
+                    float x = padX + i * (tileW + gap);
+                    float outside = Math.Max(0f, winL - x) + Math.Max(0f, x + tileW - winR);
+                    if (outside <= 0.5f) continue;
+                    float f = Math.Min(1f, outside / (tileW * 0.6f));
+                    int al = (int)(a * f);
+                    if (al < 3) continue;
+                    RectangleF r = new RectangleF(x + 0.5f, top + 0.5f, tileW - 1f, tileH - 1f);
+                    using (GraphicsPath p = Theme.Round(r, 12 * sc))
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(al, c)))
+                        g.FillPath(b, p);
                 }
             }
-            if (homeShift < homeMaxShift - 1f)
-            {
-                RectangleF r = new RectangleF(Width - w, y0, w, h);
-                using (LinearGradientBrush b = new LinearGradientBrush(r, Color.FromArgb(0, c), Color.FromArgb(a, c), 0f))
-                {
-                    b.WrapMode = WrapMode.TileFlipXY;
-                    g.FillRectangle(b, r);
-                }
-            }
+            catch (Exception) { }
+            finally { g.SmoothingMode = oldMode; }
         }
 
         // v2.71.0: the time (large, light) and under it the date, from the top of the block. Left-aligned on the first card's edge, or centred (a narrow row, an empty Home).
         // v2.72.0: the AM / PM is set small beside the time on the same baseline, the date hangs from that baseline, and on a dark theme the text has a soft shadow.
         // Theme colours, not the fixed light ones: the top of the screen has no dark floor behind it, so the text has to follow Dark / Light.
         // v2.75.0: inkTop = where the top of the digits is. The time's baseline is 0.70 em below it, the date's capital top 18 px under that baseline, so the block is exactly ClockBlockH high.
-        void DrawHomeClock(Graphics g, float sc, float inkTop, float left, float cx, bool leftAlign)
+        float DrawHomeClock(Graphics g, float sc, float inkTop, float left, float cx, int align, float right)   // v2.103.0: align 0 = centred on cx, 1 = left edge, 2 = right edge; returns the width used
         {
             DateTime now = DateTime.Now;
             DateTimeFormatInfo dtf = CultureInfo.CurrentCulture.DateTimeFormat;
@@ -9183,8 +10339,10 @@ namespace GameLauncher
             float y0 = baseY - AscentPx(g, scClockFont);
             float amY = baseY - AscentPx(g, scAmFont);
             float dateY = baseY + 18f * sc + 0.70f * EmPx(g, scDateFont) - AscentPx(g, scDateFont);
-            float tx = leftAlign ? left - 0.04f * cEm : cx - totalW / 2f;   // v2.75.0: the digit's own side bearing (about 0.04 em) is taken off so it lines up with the label and the title
-            float dx = leftAlign ? left : cx - TextW(g, date, scDateFont) / 2f;
+            float dateW = TextW(g, date, scDateFont);
+            float tx = align == 1 ? left - 0.04f * cEm : cx - totalW / 2f;   // v2.75.0: the digit's own side bearing (about 0.04 em) is taken off so it lines up with the label and the title
+            float dx = align == 1 ? left : cx - dateW / 2f;
+            if (align == 2) { tx = right - totalW; dx = right - dateW; }   // v2.103.0: Spotlight: both end on the right edge of the last cover
             using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
             using (SolidBrush tb = new SolidBrush(Theme.Text))
             using (SolidBrush db = new SolidBrush(Theme.Muted))
@@ -9192,22 +10350,14 @@ namespace GameLauncher
                 sf.FormatFlags |= StringFormatFlags.NoWrap;
                 sf.Alignment = StringAlignment.Near;
                 sf.LineAlignment = StringAlignment.Near;
-                if (!Theme.Light)
-                {
-                    float[] so = new float[] { 3f * sc, 1.5f * sc };
-                    int[] sa = new int[] { 38, 70 };
-                    for (int i = 0; i < so.Length; i++)
-                        using (SolidBrush shb = new SolidBrush(Color.FromArgb(sa[i], 0, 0, 0)))
-                        {
-                            g.DrawString(time, scClockFont, shb, tx, y0 + so[i], sf);
-                            if (suffix.Length > 0) g.DrawString(suffix, scAmFont, shb, tx + tw + amGap, amY + so[i], sf);
-                            g.DrawString(date, scDateFont, shb, dx, dateY + so[i], sf);
-                        }
-                }
+                Theme.Shade(g, time, scClockFont, Theme.Text, tx, y0, sf, sc, 1f);
+                if (suffix.Length > 0) Theme.Shade(g, suffix, scAmFont, Theme.Muted, tx + tw + amGap, amY, sf, sc, 1f);
+                Theme.Shade(g, date, scDateFont, Theme.Muted, dx, dateY, sf, sc, 1f);
                 g.DrawString(time, scClockFont, tb, tx, y0, sf);
                 if (suffix.Length > 0) g.DrawString(suffix, scAmFont, db, tx + tw + amGap, amY, sf);
                 g.DrawString(date, scDateFont, db, dx, dateY, sf);
             }
+            return Math.Max(totalW, dateW);
         }
 
         // v2.71.0: Home with nothing pinned and nothing running: the clock and a short line on how to pin a game (or how to add games when there are none).
@@ -9227,7 +10377,7 @@ namespace GameLauncher
                 float hp = Backdrop.HeaderPx * sc;   // v2.72.0: centred between the header bar and the footer band
                 float minY = string.IsNullOrEmpty(Banner) ? hp + 16f * sc : 76f * sc;
                 float y0 = Math.Max(minY, hp + (Height - hp - 60f * sc - (hdrH + msgH)) / 2f);   // v2.75.0: 60 like Home
-                DrawHomeClock(g, sc, y0, 0f, Width / 2f, false);
+                DrawHomeClock(g, sc, y0, 0f, Width / 2f, 0, 0f);
                 float w = Math.Min(Width - 96f * sc, 760f * sc);
                 float x = (Width - w) / 2f;
                 float y = y0 + hdrH;
@@ -9235,6 +10385,8 @@ namespace GameLauncher
                 {
                     sf.Alignment = StringAlignment.Center;
                     sf.LineAlignment = StringAlignment.Near;
+                    if (l1.Length > 0) Theme.Shade(g, l1, emptyFont, Theme.Text, new RectangleF(x, y, w, h1 + 4f * sc), sf, sc, 1f);
+                    if (l2.Length > 0) Theme.Shade(g, l2, bannerFont, Theme.Muted, new RectangleF(x, y + h1 + 8f * sc, w, h2 * 2f + 4f * sc), sf, sc, 1f);
                     if (l1.Length > 0)
                         using (SolidBrush b1 = new SolidBrush(Theme.Text)) g.DrawString(l1, emptyFont, b1, new RectangleF(x, y, w, h1 + 4f * sc), sf);
                     if (l2.Length > 0)
@@ -9285,14 +10437,19 @@ namespace GameLauncher
                 {
                     float tHn = tfont.GetHeight(g);
                     RectangleF tr = new RectangleF(x, titleY + (scTitleFont.GetHeight(g) - tHn) / 2f, w, tHn + 4f * sc);
+                    Theme.Shade(g, gm.Name, tfont, Theme.OnDark, tr, cf, sc, a);
                     using (SolidBrush tb = new SolidBrush(Color.FromArgb((int)(255 * a), Theme.OnDark)))
                         g.DrawString(gm.Name, tfont, tb, tr, cf);
                 }
                 finally { if (ownFont) tfont.Dispose(); }
 
                 if (detail.Length > 0)
+                {
+                    RectangleF dr = new RectangleF(x, stateY, w, scStateFont.GetHeight(g) + 4f * sc);
+                    Theme.Shade(g, detail, scStateFont, Color.FromArgb(214, 220, 228), dr, cf, sc, a);
                     using (SolidBrush mb = new SolidBrush(Color.FromArgb((int)(225 * a), 214, 220, 228)))
-                        g.DrawString(detail, scStateFont, mb, new RectangleF(x, stateY, w, scStateFont.GetHeight(g) + 4f * sc), cf);
+                        g.DrawString(detail, scStateFont, mb, dr, cf);
+                }
             }
         }
 
@@ -9337,6 +10494,92 @@ namespace GameLauncher
                 float optical = 0.06f * EmPx(g, scPillFont);   // the middle of the text box sits a little under the middle of the capitals
                 g.DrawString(label, scPillFont, lb, new RectangleF(r.X + inset + kw + gapT, r.Y - optical, lw + 12f * sc, h), sf);
             }
+        }
+
+        // v2.101.0: a small "LS" tag in the bottom-right corner. Drawn once into a bitmap, then only copied, so scrolling costs next to nothing.
+        public Func<Game, bool> ScalerMark;
+        Bitmap lsTag;
+        float lsTagSc;
+
+        void DrawScalerBadge(Graphics g, int i, float sc)
+        {
+            try
+            {
+                if (lsTag == null || lsTagSc != sc)
+                {
+                    if (lsTag != null) lsTag.Dispose();
+                    lsTagSc = sc;
+                    lsTag = new Bitmap((int)Math.Ceiling(26 * sc), (int)Math.Ceiling(18 * sc), PixelFormat.Format32bppPArgb);
+                    using (Graphics b = Graphics.FromImage(lsTag))
+                    using (GraphicsPath p = Theme.Round(new RectangleF(0, 0, lsTag.Width - 1, lsTag.Height - 1), 5 * sc))
+                    using (SolidBrush back = new SolidBrush(Color.FromArgb(205, 8, 10, 14)))
+                    using (SolidBrush ink = new SolidBrush(Theme.OnDark))
+                    using (Font font = AppFont.Make(AppFont.Semibold, 11f * sc, GraphicsUnit.Pixel))
+                    using (StringFormat cf = new StringFormat())
+                    {
+                        b.SmoothingMode = SmoothingMode.AntiAlias;
+                        b.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                        cf.Alignment = StringAlignment.Center;
+                        cf.LineAlignment = StringAlignment.Center;
+                        b.FillPath(back, p);
+                        b.DrawString("LS", font, ink, new RectangleF(0, 0, lsTag.Width, lsTag.Height), cf);
+                    }
+                }
+                Game gm = Items[i];
+                RectangleF r = new RectangleF(padX + (i % cols) * (tileW + gap), topOffset + (i / cols) * rowH - (float)Math.Round(scrollY), tileW, tileH);
+                float grow = tileW * GrowF() * gm.Hover;
+                r.Inflate(grow / 2f, grow * 0.75f);
+                g.DrawImage(lsTag, (int)(r.Right - lsTag.Width - 7 * sc), (int)(r.Bottom - lsTag.Height - 7 * sc), lsTag.Width, lsTag.Height);
+            }
+            catch (Exception) { }
+        }
+
+        // v2.102.0: on Home only, the launcher a game comes from (bottom-left). Your own programs and shortcuts get none.
+        readonly Dictionary<string, Bitmap> srcTags = new Dictionary<string, Bitmap>();
+        float srcTagSc;
+
+        void DrawSourceBadge(Graphics g, int i, float sc)
+        {
+            try
+            {
+                Game gm = Items[i];
+                if (string.IsNullOrEmpty(gm.Source) || gm.Source == "General") return;
+                if (srcTagSc != sc)
+                {
+                    foreach (Bitmap old in srcTags.Values) old.Dispose();
+                    srcTags.Clear();
+                    srcTagSc = sc;
+                }
+                Bitmap tag;
+                if (!srcTags.TryGetValue(gm.Source, out tag))
+                {
+                    using (Font font = AppFont.Make(AppFont.Semibold, 11f * sc, GraphicsUnit.Pixel))
+                    {
+                        int w = TextRenderer.MeasureText(gm.Source, font).Width + (int)(8 * sc);
+                        tag = new Bitmap(w, (int)Math.Ceiling(18 * sc), PixelFormat.Format32bppPArgb);
+                        using (Graphics b = Graphics.FromImage(tag))
+                        using (GraphicsPath p = Theme.Round(new RectangleF(0, 0, tag.Width - 1, tag.Height - 1), 5 * sc))
+                        using (SolidBrush back = new SolidBrush(Color.FromArgb(205, 8, 10, 14)))
+                        using (SolidBrush ink = new SolidBrush(Theme.OnDark))
+                        using (StringFormat cf = new StringFormat())
+                        {
+                            b.SmoothingMode = SmoothingMode.AntiAlias;
+                            b.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                            cf.Alignment = StringAlignment.Center;
+                            cf.LineAlignment = StringAlignment.Center;
+                            cf.FormatFlags = StringFormatFlags.NoWrap;
+                            b.FillPath(back, p);
+                            b.DrawString(gm.Source, font, ink, new RectangleF(0, 0, tag.Width, tag.Height), cf);
+                        }
+                    }
+                    srcTags[gm.Source] = tag;
+                }
+                RectangleF r = new RectangleF(padX + (i % cols) * (tileW + gap), topOffset + (i / cols) * rowH - (float)Math.Round(scrollY), tileW, tileH);
+                float grow = tileW * GrowF() * gm.Hover;
+                r.Inflate(grow / 2f, grow * 0.75f);
+                g.DrawImage(tag, (int)(r.X + 7 * sc), (int)(r.Bottom - tag.Height - 7 * sc), tag.Width, tag.Height);
+            }
+            catch (Exception) { }
         }
 
         void DrawRunBadge(Graphics g, int i, float sc)
@@ -9426,7 +10669,7 @@ namespace GameLauncher
             switch (s)
             {
                 case ArtState.Pending:
-                case ArtState.Fetching: return "Fetching art\u2026";
+                case ArtState.Fetching: return "Fetching art";
                 case ArtState.NotFound: return "No art found";
                 case ArtState.Error: return "Couldn't reach SteamGridDB";
                 case ArtState.NoKey: return "Add your API key in Settings";
@@ -9452,7 +10695,7 @@ namespace GameLauncher
 
             using (GraphicsPath path = Theme.Round(r, 12 * sc))
             {
-                if (h > 0.02f)
+                if (h > 0.02f && !showcaseOn)   // v2.87.4: no shadow behind the selected card on Home, just its border
                 {
                     RectangleF sr = new RectangleF(r.X - 3 * sc, r.Y + 3 * sc, r.Width + 6 * sc, r.Height + 8 * sc);
                     using (GraphicsPath sp = Theme.Round(sr, 18 * sc))
@@ -9534,9 +10777,9 @@ namespace GameLauncher
                         g.DrawString("\uE735", starFont, sbr, star, cf);
                     }
                 }
-                if (focus)
+                if (focus && !showcaseOn)   // v2.87.4: no glow around the selected card on Home
                     using (Pen glow = new Pen(Color.FromArgb((int)((showcaseOn ? 46 : 70) * h), Theme.Accent), (showcaseOn ? 10f : 9f) * sc)) g.DrawPath(glow, path);
-                float bw = focus ? 2.5f * sc : 1f;
+                float bw = focus ? (showcaseOn ? 3f : 2.5f) * sc : 1f;
                 Color bc = focus ? Theme.Accent : Theme.Wash(18);
                 if (!baked) using (Pen pen = new Pen(bc, bw)) g.DrawPath(pen, path);
             }
@@ -9570,10 +10813,12 @@ namespace GameLauncher
             {
                 sf.Alignment = StringAlignment.Center;
                 sf.LineAlignment = StringAlignment.Center;
-                string line1 = EmptyIsFavorites ? "No favorites yet" : (EmptyIsFilter ? "No games match your search" : "No shortcuts yet");
-                string line2 = EmptyIsFavorites ? "Select a game and press X, or right-click it and choose Add to favorites." : (EmptyIsFilter ? "" : "Press + to add games from Steam, or drop shortcuts (.lnk, .url, .exe) into the Shortcuts folder.");
+                string line1 = EmptyIsFavorites ? "No favorites yet" : (EmptyIsFilter ? "No games match your search" : "No games yet");
+                string line2 = EmptyIsFavorites ? "Select a game and press X, or right-click it and choose Add to favorites." : (EmptyIsFilter ? "" : "Use the + button to add games, or drop shortcuts (.lnk, .url, .exe) into the Shortcuts folder.");
                 RectangleF a1 = new RectangleF(area.X, area.Y + area.Height / 2f - 40 * sc, area.Width, 40 * sc);
                 RectangleF a2 = new RectangleF(area.X, area.Y + area.Height / 2f + 4 * sc, area.Width, 40 * sc);
+                Theme.Shade(g, line1, emptyFont, Theme.Text, a1, sf, sc, 1f);
+                if (line2.Length > 0) Theme.Shade(g, line2, bannerFont, Theme.Muted, a2, sf, sc, 1f);
                 using (SolidBrush b1 = new SolidBrush(Theme.Text)) g.DrawString(line1, emptyFont, b1, a1, sf);
                 if (line2.Length > 0)
                     using (SolidBrush b2 = new SolidBrush(Theme.Muted)) g.DrawString(line2, bannerFont, b2, a2, sf);
@@ -9647,8 +10892,9 @@ namespace GameLauncher
                 {
                     sf.Alignment = StringAlignment.Center;
                     sf.LineAlignment = StringAlignment.Center;
-                    g.DrawString(glyph[i], footIcon, tb, new RectangleF(r.X + 14 * sc, r.Y, 28 * sc, r.Height), sf);
+                    Theme.DrawGlyph(g, glyph[i], footIcon, tb, new RectangleF(r.X + 14 * sc, r.Y, 28 * sc, r.Height));   // v2.105.0: the visible symbol is centred
                     sf.Alignment = StringAlignment.Near;
+                    sf.FormatFlags = StringFormatFlags.NoWrap;   // v2.123.9: GDI+ and GDI can differ by a pixel; a label must never wrap inside its button
                     g.DrawString(text[i], smallFont, tb, new RectangleF(r.X + 50 * sc, r.Y, r.Width - 54 * sc, r.Height), sf);
                 }
                 if (i == 2 && UpdateDot)   // v2.41.0: "an update is waiting": amber dot at the top right of the Settings icon, ringed in the button colour so it stands out
@@ -9778,6 +11024,7 @@ namespace GameLauncher
         {
             string text = toast != null ? toast : StatusText;
             if (string.IsNullOrEmpty(text)) return;
+            if (toast == null && hoverPaused) text += "  \u00B7  Please wait";   // v2.123.0 / v2.123.1
             SizeF sz = g.MeasureString(text, smallFont);
             bool busy = toast == null;   // the download line (not a short message) gets a small accent dot in front
             int kind = busy ? 0 : ToastKind(text);
@@ -9919,6 +11166,8 @@ namespace GameLauncher
             base.OnKeyDown(e);
             int n = Items.Count;
             if (InputShield.Active && (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)) { e.Handled = true; return; }   // v2.28.3: the tail of the key that just closed a menu
+            if (hoverPaused && (e.KeyCode == Keys.Left || e.KeyCode == Keys.Right || e.KeyCode == Keys.Up || e.KeyCode == Keys.Down || e.KeyCode == Keys.Home
+                || e.KeyCode == Keys.End || e.KeyCode == Keys.PageUp || e.KeyCode == Keys.PageDown)) { e.Handled = true; NavRefused(); return; }   // v2.123.1
             if (FooterIndex >= 0)
             {
                 switch (e.KeyCode)
@@ -10152,6 +11401,7 @@ namespace GameLauncher
             NavAway = false;
             if (e.Button == MouseButtons.Left && e.X >= Width - 18 * Sc && MaxScroll() > 0)
             {
+                if (hoverPaused) { NavRefused(); return; }   // v2.123.1: the scroll bar is not dragged while artwork downloads
                 dragging = true;
                 OnMouseMove(e);
                 return;
@@ -10207,6 +11457,15 @@ namespace GameLauncher
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             if ((ModifierKeys & Keys.Control) == Keys.Control) return;   // Ctrl + wheel used to zoom: ignored on purpose, so it cannot zoom by accident
+            if (hoverPaused) { NavRefused(); return; }   // v2.123.1
+            ComputeLayout();
+            if (showcaseOn && homeOverflow)   // v2.108.0: on a Home row longer than its window the wheel glides the row sideways, one card per notch (there is nothing to scroll vertically on Home)
+            {
+                float t = homeShiftTarget - (e.Delta / 120f) * (tileW + gap);
+                homeShiftTarget = Math.Max(0f, Math.Min(homeMaxShift, t));
+                StartAnim();
+                return;
+            }
             float max = MaxScroll();
             targetY = Math.Max(0f, Math.Min(max, targetY - (e.Delta / 120f) * 120f * Sc));
             StartAnim();
@@ -10258,6 +11517,408 @@ namespace GameLauncher
         public override Color SeparatorLight { get { return Border; } }
     }
 
+    // v2.87.0: one row of the Lossless Scaling page. A value row (Step) changes in place; an action row (Act) closes the page and then runs.
+    class ScalerRow
+    {
+        public string Glyph, Text;
+        public Func<string> Label = null;      // text that follows a state (Cancel / Close)
+        public Func<string> Value;      // right-hand value or note
+        public Func<bool> Shown;        // null = always
+        public Func<bool> Changed = null;      // value differs from when the page opened: drawn in the accent colour
+        public Func<bool> Dim = null;          // greyed (still selectable)
+        public Func<int, bool> Step;    // +1 next, -1 previous; true when something changed
+        public MethodInvoker Act;
+        public bool Divider, Main = false;
+        public bool List, Info;          // v2.101.0: List = part of the scrolling list; Info = choosing it does nothing
+        public bool Switch;             // v2.100.0: a two-way choice: A / Enter / click flips it. Choices with more values change only with Left / Right (or the right / left half of a click)
+        public string Help;             // v2.95.0: one line at the bottom of the page that says what the selected row does
+    }
+
+    // v2.94.0: one per-game Lossless Scaling option: a list of values, each with the word Lossless Scaling's own Settings.xml uses (seen with LSProbe).
+    // Nothing chosen = "Default": the launcher leaves that field alone (the profile keeps what Lossless Scaling's Default profile has).
+    class ScalerOpt
+    {
+        public string Key;        // library.json key of the game
+        public string Tag;        // the Settings.xml field
+        public string Text;       // row text
+        public string[] Labels;   // what the person sees
+        public string[] Values;   // what is written
+        public string Help;       // v2.95.0: what the option does, in plain words (bottom line of the page)
+        public string Suffix;     // v2.95.0: unit for a value set in Lossless Scaling itself that is not on the list ("%", " FPS")
+        public bool Virtual;      // v2.95.0: frame generation and its version: written together as several fields, not through Tag
+    }
+
+
+    // v2.87.0: the game's Lossless Scaling page. Same look as the game menu, but the rows change in place (no closing and reopening).
+    class ScalerPageForm : RevealForm, IPadDialog
+    {
+        public static DateTime HoldUntil = DateTime.MinValue;
+        readonly string title;
+        readonly List<ScalerRow> rows;
+        readonly float k;
+        readonly Rectangle screen;
+        readonly Font itemFont, titleFont, iconFont, valueFont, helpFont;
+        readonly DateTime opened = DateTime.UtcNow;
+        readonly List<ScalerRow> vis = new List<ScalerRow>();
+        readonly List<RectangleF> rects = new List<RectangleF>();
+        float padV, headerH, rowH, divH, w, helpH, helpY;   // v2.95.0: helpH = the fixed help area at the bottom (0 when no row has help)
+        Point mouseAt = Cursor.Position;
+        int sel;
+        int top, maxList, listCount;   // v2.101.0: the scrolling part
+        bool closing;
+        public MethodInvoker Chosen;
+
+        public bool SelectRow(string text)   // v2.119.2
+        {
+            for (int i = 0; i < vis.Count; i++)
+                if (!vis[i].Divider && vis[i].Text == text) { sel = i; return true; }
+            return false;
+        }
+
+        public ScalerPageForm(string title, List<ScalerRow> rows, float k, Rectangle screen) : this(title, rows, k, screen, 8) { }
+
+        // v2.121.0: listCap = how many rows of the scrolling list show at once (the game's Lossless Scaling page uses 7)
+        public ScalerPageForm(string title, List<ScalerRow> rows, float k, Rectangle screen, int listCap)
+        {
+            this.title = title;
+            this.rows = rows;
+            this.k = k;
+            this.screen = screen;
+            itemFont = AppFont.Make(AppFont.Regular, Math.Min(14f, 11.5f * Theme.TextScale));
+            titleFont = AppFont.Make(AppFont.Semibold, Math.Min(15.5f, 12f * Theme.TextScale));
+            iconFont = new Font(Theme.IconFont, 12f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
+            valueFont = AppFont.Make(AppFont.Semibold, Math.Min(14f, 11f * Theme.TextScale));
+            float helpPt = Math.Min(11.5f, 9.5f * Theme.TextScale);
+            helpFont = AppFont.Make(AppFont.Regular, helpPt);
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            BackColor = Theme.Surface;
+            ForeColor = Theme.Text;
+            DoubleBuffered = true;
+            padV = 8 * k;
+            bool anyHelp = false;
+            foreach (ScalerRow hr in rows) if (!string.IsNullOrEmpty(hr.Help)) anyHelp = true;
+            helpH = anyHelp ? (helpPt * 3.3f + 20f) * k : 0f;   // two lines of help, the same height for every row so nothing jumps
+            headerH = 58 * k;
+            divH = 13 * k;
+            float lineH = Math.Min(14f, 11.5f * Theme.TextScale) * 1.8f * k;
+            rowH = Math.Max(44 * k, lineH + 22 * k);
+            int items = 0, divs = 0;
+            foreach (ScalerRow r in rows) { if (r.Divider) divs++; else if (r.List) { if (r.Shown == null || r.Shown()) listCount++; } else items++; }
+            float fixedH = padV * 2 + headerH + 8 * k + divs * divH + helpH;
+            float maxH = screen.Height * 0.92f;
+            maxList = Math.Max(3, Math.Min(listCap, (int)((maxH - fixedH) / rowH) - items));
+            items += Math.Min(listCount, maxList);
+            if (fixedH + items * rowH > maxH) rowH = Math.Max(34 * k, (maxH - fixedH) / Math.Max(1, items));
+            w = Math.Min(screen.Width * 0.9f, 480 * k * Math.Max(1f, Theme.TextScale));
+            Relayout();
+            sel = NextItem(-1, 1);
+            if (sel < 0) sel = 0;
+        }
+
+        void Relayout()
+        {
+            vis.Clear();
+            rects.Clear();
+            listCount = 0;   // v2.121.0: only the rows that are shown take a place in the scrolling list
+            foreach (ScalerRow cr in rows) if (cr.List && (cr.Shown == null || cr.Shown())) listCount++;
+            int maxTop = Math.Max(0, listCount - maxList);
+            if (top > maxTop) top = maxTop;
+            if (top < 0) top = 0;
+            int li = 0;
+            foreach (ScalerRow r in rows)
+            {
+                if (r.Shown != null && !r.Shown()) continue;
+                if (r.List) { int at = li++; if (at < top || at >= top + maxList) continue; }
+                vis.Add(r);
+            }
+            float y = padV + headerH + 8 * k;
+            foreach (ScalerRow r in vis)
+            {
+                if (r.Divider) { rects.Add(new RectangleF(0, y, w, divH)); y += divH; }
+                else { rects.Add(new RectangleF(6 * k, y, w - 12 * k, rowH)); y += rowH; }
+            }
+            y += padV;
+            helpY = y;
+            y += helpH;
+            ClientSize = new Size((int)Math.Ceiling(w), (int)Math.Ceiling(y));
+            Location = new Point(screen.X + (screen.Width - Width) / 2, screen.Y + (screen.Height - Height) / 2);
+            if (IsHandleCreated) UpdateRegion();
+        }
+
+        void UpdateRegion()
+        {
+            using (GraphicsPath rp = Theme.Round(new RectangleF(0, 0, Width, Height), 14 * k))
+                Region = new Region(rp);
+        }
+
+        int NextItem(int from, int dir)
+        {
+            int n = vis.Count;
+            for (int i = 1; i <= n; i++)
+            {
+                int idx = ((from + dir * i) % n + n) % n;
+                if (!vis[idx].Divider) return idx;
+            }
+            return -1;
+        }
+
+        void MoveSel(int dir)
+        {
+            int n = rows.Count;
+            int i = sel >= 0 && sel < vis.Count ? rows.IndexOf(vis[sel]) : (dir > 0 ? -1 : n);
+            for (int t = 0; t < n; t++)
+            {
+                i = ((i + dir) % n + n) % n;
+                ScalerRow r = rows[i];
+                if (r.Divider || (r.Shown != null && !r.Shown())) continue;
+                int was = top;
+                if (r.List)
+                {
+                    int li = 0;
+                    for (int j = 0; j < i; j++) if (rows[j].List && (rows[j].Shown == null || rows[j].Shown())) li++;
+                    if (li < top) top = li;
+                    if (li >= top + maxList) top = li - maxList + 1;
+                }
+                if (top != was) Relayout();
+                sel = vis.IndexOf(r);
+                Sfx.Tick();
+                Invalidate();
+                return;
+            }
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            int to = Math.Max(0, Math.Min(listCount - maxList, top - Math.Sign(e.Delta)));
+            if (to == top) return;
+            top = to;
+            Relayout();
+            int h = Hit(PointToClient(Cursor.Position));
+            sel = h >= 0 ? h : NextItem(-1, 1);
+            Invalidate();
+        }
+
+        void StepSel(int dir)
+        {
+            if (closing || sel < 0 || sel >= vis.Count) return;
+            ScalerRow r = vis[sel];
+            if (r.Step == null) return;
+            bool ok = false;
+            try { ok = r.Step(dir); } catch (Exception) { }
+            if (ok)
+            {
+                Sfx.Tick();
+                Relayout();
+                sel = vis.IndexOf(r);
+                if (sel < 0 && r.List) { ScrollToRow(r); sel = vis.IndexOf(r); }   // v2.121.0: rows above it may have been hidden by this change
+                if (sel < 0) sel = NextItem(-1, 1);
+            }
+            Invalidate();
+        }
+
+        // v2.121.0: scrolls the list so that this row is in the window
+        void ScrollToRow(ScalerRow target)
+        {
+            int li = 0;
+            foreach (ScalerRow x in rows)
+            {
+                if (x == target) break;
+                if (x.List && (x.Shown == null || x.Shown())) li++;
+            }
+            if (li < top) top = li;
+            if (li >= top + maxList) top = li - maxList + 1;
+            Relayout();
+        }
+
+        void Choose()
+        {
+            if (closing || sel < 0 || sel >= vis.Count || vis[sel].Divider) return;
+            ScalerRow r = vis[sel];
+            if (r.Info) return;
+            if (r.Step != null) { if (r.Switch) StepSel(1); return; }   // v2.100.0: A / Enter never steps a many-valued choice to its next value
+            closing = true;
+            Chosen = r.Act;
+            Sfx.Select();
+            DialogResult = DialogResult.OK;
+        }
+
+        void Cancel()
+        {
+            if (closing) return;
+            closing = true;
+            Sfx.Back();
+            DialogResult = DialogResult.Cancel;
+        }
+
+        public void PadPress(PadBtn b)
+        {
+            switch (b)
+            {
+                case PadBtn.Up: MoveSel(-1); break;
+                case PadBtn.Down: MoveSel(1); break;
+                case PadBtn.Left: StepSel(-1); break;
+                case PadBtn.Right: StepSel(1); break;
+                case PadBtn.A: if ((DateTime.UtcNow - opened).TotalMilliseconds > 450) Choose(); break;
+                case PadBtn.B:
+                case PadBtn.Start: Cancel(); break;
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Escape: Cancel(); return true;
+                case Keys.Up: MoveSel(-1); return true;
+                case Keys.Down: MoveSel(1); return true;
+                case Keys.Left: StepSel(-1); return true;
+                case Keys.Right: StepSel(1); return true;
+                case Keys.Home: sel = -1; MoveSel(1); return true;
+                case Keys.End: sel = -1; MoveSel(-1); return true;
+                case Keys.Enter:
+                case Keys.Space: Choose(); return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        int Hit(Point p)
+        {
+            for (int i = 0; i < rects.Count; i++)
+                if (!vis[i].Divider && rects[i].Contains(p.X, p.Y)) return i;
+            return -1;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (Cursor.Position == mouseAt) return;   // v2.119.2: a resting pointer never takes the selection (a menu opening or resizing under it also raises MouseMove)
+            mouseAt = Cursor.Position;
+            int h = Hit(e.Location);
+            if (h >= 0 && h != sel) { sel = h; Invalidate(); }
+            Cursor = h >= 0 ? Cursors.Hand : Cursors.Default;
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            int h = Hit(e.Location);
+            if (h < 0) return;
+            sel = h;
+            if (e.Button == MouseButtons.Left)
+            {
+                ScalerRow hr = vis[h];
+                if (hr.Step != null && !hr.Switch) StepSel(e.X >= rects[h].X + rects[h].Width / 2f ? 1 : -1);   // v2.100.0: right half = next value, left half = previous
+                else Choose();
+            }
+            else if (e.Button == MouseButtons.Right) StepSel(-1);
+        }
+
+        protected override void OnDeactivate(EventArgs e)
+        {
+            base.OnDeactivate(e);
+            if (DateTime.UtcNow < HoldUntil) { BeginInvoke(new MethodInvoker(delegate { if (!closing && Visible) Activate(); })); return; }
+            if (!closing && Visible) Cancel();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            UpdateRegion();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            using (GraphicsPath bp = Theme.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 14 * k))
+            using (Pen bpen = new Pen(Theme.Wash(60), 1f)) g.DrawPath(bpen, bp);
+            using (StringFormat sf = new StringFormat())
+            using (StringFormat vf = new StringFormat())
+            using (SolidBrush tb = new SolidBrush(Theme.Text))
+            using (SolidBrush mb = new SolidBrush(Theme.Muted))
+            using (SolidBrush ab = new SolidBrush(Theme.Accent))
+            using (SolidBrush db = new SolidBrush(Theme.Dim))
+            using (Pen line = new Pen(Theme.Wash(34), 1f))
+            {
+                sf.LineAlignment = StringAlignment.Center;
+                sf.Trimming = StringTrimming.EllipsisCharacter;
+                sf.FormatFlags = StringFormatFlags.NoWrap;
+                vf.Alignment = StringAlignment.Far;
+                vf.LineAlignment = StringAlignment.Center;
+                vf.FormatFlags = StringFormatFlags.NoWrap;
+                float dot = 10 * k;
+                g.FillEllipse(ab, 20 * k, padV + (headerH - dot) / 2f, dot, dot);
+                g.DrawString(title, titleFont, tb, new RectangleF(20 * k + dot + 14 * k, padV, Width - (20 * k + dot + 14 * k) - 22 * k, headerH), sf);
+                g.DrawLine(line, 14 * k, padV + headerH, Width - 14 * k, padV + headerH);
+                bool barDone = false;   // v2.121.0: the scroll bar is drawn once, beside the first row of the list
+                for (int i = 0; i < vis.Count; i++)
+                {
+                    RectangleF r = rects[i];
+                    ScalerRow row = vis[i];
+                    if (row.Divider) { g.DrawLine(line, 14 * k, r.Y + r.Height / 2f, Width - 14 * k, r.Y + r.Height / 2f); continue; }
+                    bool on = i == sel;
+                    bool dim = row.Dim != null && row.Dim();
+                    if (on)
+                    {
+                        RectangleF hr = new RectangleF(r.X, r.Y + 1 * k, r.Width, r.Height - 2 * k);
+                        using (GraphicsPath hp = Theme.Round(hr, 10 * k))
+                        using (SolidBrush hb = new SolidBrush(Theme.Wash(36))) g.FillPath(hb, hp);
+                        RectangleF bar = new RectangleF(hr.X + 3 * k, r.Y + r.Height / 2f - 9 * k, 3.5f * k, 18 * k);
+                        using (GraphicsPath bgp = Theme.Round(bar, 2 * k)) g.FillPath(ab, bgp);
+                    }
+                    using (StringFormat cf = new StringFormat())
+                    using (SolidBrush ib = new SolidBrush(on || (row.Main && !dim) ? Theme.Accent : Theme.Muted))
+                    {
+                        cf.Alignment = StringAlignment.Center;
+                        cf.LineAlignment = StringAlignment.Center;
+                        g.DrawString(row.Glyph, iconFont, ib, new RectangleF(r.X + 10 * k, r.Y, 32 * k, r.Height), cf);
+                    }
+                    RectangleF textBox = new RectangleF(r.X + 52 * k, r.Y, r.Width - 52 * k - 14 * k, r.Height);
+                    string label = row.Label != null ? row.Label() : row.Text;
+                    string val = row.Value != null ? row.Value() : null;
+                    RectangleF nameBox = textBox;
+                    if (row.List && !string.IsNullOrEmpty(val)) nameBox.Width = Math.Max(40 * k, textBox.Width - g.MeasureString(val, itemFont).Width - 12 * k);   // a long name never runs into its value
+                    g.DrawString(label, itemFont, (dim && !on) ? mb : tb, nameBox, sf);
+                    if (row.List && listCount > maxList && !barDone)   // thin scroll bar beside the list
+                    {
+                        barDone = true;
+                        float th = rowH * maxList * maxList / (float)listCount;
+                        float ty = r.Y + rowH * maxList * top / (float)listCount;
+                        g.FillRectangle(db, Width - 5 * k, ty, 2 * k, th);
+                    }
+                    if (!string.IsNullOrEmpty(val))
+                    {
+                        bool ch = row.Changed != null && row.Changed();
+                        if (on && row.Step != null) val = "\u2039   " + val + "   \u203A";
+                        Brush vb = ch ? (Brush)ab : (row.Step != null && !dim ? (Brush)tb : (Brush)db);
+                        g.DrawString(val, row.Step != null ? valueFont : itemFont, vb, textBox, vf);
+                    }
+                }
+                if (helpH > 0 && sel >= 0 && sel < vis.Count && !vis[sel].Divider && !string.IsNullOrEmpty(vis[sel].Help))   // v2.95.0
+                {
+                    g.DrawLine(line, 14 * k, helpY, Width - 14 * k, helpY);
+                    using (StringFormat hf = new StringFormat())
+                    {
+                        hf.LineAlignment = StringAlignment.Center;
+                        hf.Trimming = StringTrimming.EllipsisWord;
+                        g.DrawString(vis[sel].Help, helpFont, mb, new RectangleF(22 * k, helpY + 4 * k, Width - 44 * k, helpH - 10 * k), hf);
+                    }
+                }
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) { itemFont.Dispose(); titleFont.Dispose(); iconFont.Dispose(); valueFont.Dispose(); helpFont.Dispose(); }
+            base.Dispose(disposing);
+        }
+    }
+
     class MenuEntry
     {
         public string Glyph;
@@ -10281,6 +11942,7 @@ namespace GameLauncher
         readonly DateTime opened = DateTime.UtcNow;
         readonly List<RectangleF> rects = new List<RectangleF>(); // one per entry (a divider gets a thin rectangle)
         float padV, headerH, rowH, divH;
+        Point mouseAt = Cursor.Position;
         int sel;
         bool closing;
         public MethodInvoker Chosen;
@@ -10291,10 +11953,10 @@ namespace GameLauncher
             this.favorite = favorite;
             this.entries = entries;
             this.k = k;
-            itemFont = new Font("Segoe UI", Math.Min(14f, 11.5f * Theme.TextScale));
-            titleFont = new Font("Segoe UI Semibold", Math.Min(15.5f, 12f * Theme.TextScale));
+            itemFont = AppFont.Make(AppFont.Regular, Math.Min(14f, 11.5f * Theme.TextScale));
+            titleFont = AppFont.Make(AppFont.Semibold, Math.Min(15.5f, 12f * Theme.TextScale));
             iconFont = new Font(Theme.IconFont, 12f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
-            hintFont = new Font("Segoe UI", Math.Min(12f, 9.5f * Theme.TextScale));
+            hintFont = AppFont.Make(AppFont.Regular, Math.Min(12f, 9.5f * Theme.TextScale));
 
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -10413,6 +12075,8 @@ namespace GameLauncher
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+            if (Cursor.Position == mouseAt) return;   // v2.119.2: a resting pointer never takes the selection (a menu opening or resizing under it also raises MouseMove)
+            mouseAt = Cursor.Position;
             int h = Hit(e.Location);
             if (h >= 0 && h != sel) { sel = h; Invalidate(); }   // hover is silent; only keys / pad tick
             Cursor = h >= 0 ? Cursors.Hand : Cursors.Default;
@@ -10505,7 +12169,7 @@ namespace GameLauncher
                             using (GraphicsPath tp = Theme.Round(tile, 7 * k))
                             using (SolidBrush tf = new SolidBrush(Color.FromArgb(faded ? 28 : 56, bc)))
                                 g.FillPath(tf, tp);
-                            using (Font bf = new Font(itemFont.FontFamily, itemFont.Size * (entries[i].Badge.Length > 1 ? 0.62f : 0.74f), FontStyle.Bold))
+                            using (Font bf = AppFont.Derive(itemFont, itemFont.Size * (entries[i].Badge.Length > 1 ? 0.62f : 0.74f), FontStyle.Bold))
                             using (SolidBrush bb = new SolidBrush(Color.FromArgb(faded ? 120 : 255, bc)))
                                 g.DrawString(entries[i].Badge, bf, bb, tile, cf);
                         }
@@ -10567,12 +12231,12 @@ namespace GameLauncher
             this.noun = noun;
             this.games = games;
             this.k = k;
-            itemFont = new Font("Segoe UI", Math.Min(14f, 11.5f * Theme.TextScale));
-            titleFont = new Font("Segoe UI Semibold", Math.Min(15.5f, 12f * Theme.TextScale));
-            smallFont = new Font("Segoe UI", Math.Min(12f, 9.5f * Theme.TextScale));
+            itemFont = AppFont.Make(AppFont.Regular, Math.Min(14f, 11.5f * Theme.TextScale));
+            titleFont = AppFont.Make(AppFont.Semibold, Math.Min(15.5f, 12f * Theme.TextScale));
+            smallFont = AppFont.Make(AppFont.Regular, Math.Min(12f, 9.5f * Theme.TextScale));
             iconFont = new Font(Theme.IconFont, 12f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
-            keyFont = new Font("Segoe UI Semibold", 8f);
-            railFont = new Font("Segoe UI Semibold", 7.5f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
+            keyFont = AppFont.Make(AppFont.Semibold, 8f);
+            railFont = AppFont.Make(AppFont.Semibold, 7.5f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
 
             normNames = new string[games.Count];
             normSources = new string[games.Count];
@@ -11115,7 +12779,7 @@ namespace GameLauncher
         {
             this.label = label;
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
             Text = "";   // v2.36.0: no title text anywhere
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -11127,7 +12791,7 @@ namespace GameLauncher
             DoubleBuffered = true;
             ClientSize = new Size(S(500), S(196));
 
-            input.Box.Font = new Font("Segoe UI", 10.5f);
+            input.Box.Font = AppFont.Make(AppFont.Regular, 10.5f);
             input.Box.Text = initial ?? "";
             input.SetBounds(S(28), S(60), S(444), S(36));
             Controls.Add(input);
@@ -11179,8 +12843,8 @@ namespace GameLauncher
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             using (SolidBrush mb = new SolidBrush(Theme.Muted))
                 g.DrawString(label, Font, mb, S(28), S(26));
-            using (Font sf = new Font("Segoe UI", 8.5f))
-            using (Font gkf = new Font("Segoe UI Semibold", 8f))
+            using (Font sf = AppFont.Make(AppFont.Regular, 8.5f))
+            using (Font gkf = AppFont.Make(AppFont.Semibold, 8f))
                 Glyphs.DrawHint(g, "Enter / A  OK     Esc / B  Cancel", sf, gkf, Theme.Dim, S(28), S(152) + sf.GetHeight(g) / 2f, Native.Dpi(this) / 96f, Glyphs.Style);
         }
 
@@ -11208,13 +12872,42 @@ namespace GameLauncher
 
         int S(int v) { return (int)Math.Round(v * Native.Dpi(this) / 96f); }
 
-        ConfirmForm(string title, string head, string body, string yesText, string noText)
+        readonly int extra;   // v2.87.0: extra design px for a long body (the Lossless Scaling notice)
+
+        ConfirmForm(string title, string head, string body, string yesText, string noText) : this(title, head, body, yesText, noText, 0) { }
+
+        // v2.109.0: the extra height a body needs (design px), measured at 96 dpi in a box a little narrower than the real one (the same words wrap the same way at any scale, the
+        // size is multiplied by the Windows scaling afterwards). Never below 0 and capped, so a very long text still leaves a card that fits a handheld screen.
+        public static int AutoExtra(string body)
         {
+            int need = 60;
+            try
+            {
+                using (Bitmap bm = new Bitmap(1, 1))
+                {
+                    bm.SetResolution(96f, 96f);
+                    using (Graphics g = Graphics.FromImage(bm))
+                    using (Font f = AppFont.Make(AppFont.Regular, 9.5f))
+                    {
+                        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+                        SizeF sz = g.MeasureString(body, f, new SizeF(464f * 0.94f, 4000f));
+                        need = (int)Math.Ceiling(sz.Height) + 8;
+                    }
+                }
+            }
+            catch (Exception) { need = 160; }
+            return Math.Max(0, Math.Min(320, need - 60));
+        }
+
+        ConfirmForm(string title, string head, string body, string yesText, string noText, int extra)
+        {
+            if (extra < 0) extra = AutoExtra(body);   // v2.109.0: -1 = as tall as the text needs
+            this.extra = extra;
             this.head = head;
             this.body = body;
             this.noText = noText;
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
             Text = "";   // v2.36.0: no title text anywhere
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -11224,16 +12917,16 @@ namespace GameLauncher
             BackColor = Theme.Surface;
             ForeColor = Theme.Text;
             DoubleBuffered = true;
-            ClientSize = new Size(S(520), S(214));
+            ClientSize = new Size(S(520), S(214 + extra));
 
             yes.Text = yesText;
-            yes.SetBounds(S(246), S(162), S(130), S(34));
-            yes.Click += delegate { DialogResult = DialogResult.Yes; };
+            yes.SetBounds(S(246), S(162 + extra), S(130), S(34));
+            yes.Click += delegate { if ((DateTime.UtcNow - opened).TotalMilliseconds < 600) return; DialogResult = DialogResult.Yes; };   // v2.109.0: the click (or double click) that opened this card cannot accept it
             Controls.Add(yes);
 
             no.Text = noText;
             no.Primary = true;
-            no.SetBounds(S(384), S(162), S(88), S(34));
+            no.SetBounds(S(384), S(162 + extra), S(88), S(34));
             no.Click += delegate { DialogResult = DialogResult.No; };
             Controls.Add(no);
         }
@@ -11276,15 +12969,15 @@ namespace GameLauncher
             using (StringFormat sf = new StringFormat())
             {
                 sf.Trimming = StringTrimming.EllipsisWord;
-                using (Font hf = new Font("Segoe UI Semibold", 12.5f))
+                using (Font hf = AppFont.Make(AppFont.Semibold, 12.5f))
                 using (SolidBrush tb = new SolidBrush(Theme.Text))
                     g.DrawString(head, hf, tb, new RectangleF(S(28), S(26), S(464), S(58)), sf);
                 using (SolidBrush mb = new SolidBrush(Theme.Muted))
-                    g.DrawString(body, Font, mb, new RectangleF(S(28), S(90), S(464), S(60)), sf);
+                    g.DrawString(body, Font, mb, new RectangleF(S(28), S(90), S(464), S(60 + extra)), sf);
             }
-            using (Font sf2 = new Font("Segoe UI", 8.5f))
-            using (Font gkf2 = new Font("Segoe UI Semibold", 8f))
-                Glyphs.DrawHint(g, "Esc / B  " + noText + "     A  Select", sf2, gkf2, Theme.Dim, S(28), S(171) + sf2.GetHeight(g) / 2f, Native.Dpi(this) / 96f, Glyphs.Style);
+            using (Font sf2 = AppFont.Make(AppFont.Regular, 8.5f))
+            using (Font gkf2 = AppFont.Make(AppFont.Semibold, 8f))
+                Glyphs.DrawHint(g, "Esc / B  " + noText + "     A  Select", sf2, gkf2, Theme.Dim, S(28), S(171 + extra) + sf2.GetHeight(g) / 2f, Native.Dpi(this) / 96f, Glyphs.Style);
         }
 
         public static bool Ask(IWin32Window owner, string title, string head, string body, string yesText)
@@ -11295,12 +12988,405 @@ namespace GameLauncher
         // The same with its own text on the second (default) button, e.g. "Cancel" or "OK".
         public static bool Ask(IWin32Window owner, string title, string head, string body, string yesText, string noText)
         {
-            using (ConfirmForm f = new ConfirmForm(title, head, body, yesText, noText))
+            return Ask(owner, title, head, body, yesText, noText, 0);
+        }
+
+        public static bool Ask(IWin32Window owner, string title, string head, string body, string yesText, string noText, int extra)
+        {
+            using (ConfirmForm f = new ConfirmForm(title, head, body, yesText, noText, extra))
             {
                 DialogResult dr;
                 using (Scrim.Over(owner)) { dr = f.ShowDialog(owner); }
                 return dr == DialogResult.Yes;
             }
+        }
+    }
+
+    // v2.110.0: Settings > More > ABOUT > Disclaimer. A reader card with the legal notes, what GameLauncher uses, what goes over the network and the OPTIONAL files and
+    // settings it writes outside its own folder. Everything is DRAWN from one list of blocks (the Close button is the only control), measured for the real window DPI
+    // (Native.Dpi, like the rest), so it follows Windows scaling and the screen size: the card is never taller than the working area and the text scrolls inside it.
+    // Scrolling: mouse wheel (a message filter, as in Settings, so it works whichever control has the focus), Up / Down / PageUp / PageDown / Home / End, the pad (D-pad,
+    // LB / RB for a page, right stick) and a finger or mouse drag. It only reads: it changes no setting. Esc, B, A or Close leave it (the first 0.45 s are ignored, so the press that opened it cannot close it).
+    // KEEP THE TEXT TRUE: when a feature starts writing somewhere outside the launcher folder, add it to the "FILES OUTSIDE THIS FOLDER" blocks below and to README.txt.
+    class DisclaimerForm : RevealForm, IPadDialog, IPadScroll
+    {
+        const int DW = 600;                    // design width at 96 dpi
+        const int HeadH = 84, FootH = 66;      // design px: title block above the text, button bar under it
+        const int Side = 28;                 // design px: left / right margin of the text
+
+        enum Kind { Head, Para, Item }
+
+        class Blk
+        {
+            public Kind K;
+            public string Lead;
+            public string Text;
+            public float Y, H, LeadH;          // filled by LayoutBlocks (pixels, relative to the top of the text)
+        }
+
+        readonly List<Blk> blocks = new List<Blk>();
+        readonly SBtn close = new SBtn();
+        readonly DateTime opened = DateTime.UtcNow;
+        float laidScale = -1f;                 // the DPI scale and the width the blocks were measured at
+        int laidWidth = -1;
+        float contentH, scrollY, maxScroll, stickRest;
+        bool dragging;
+        int dragLastY;
+        sealed class WheelHook : IMessageFilter
+        {
+            readonly DisclaimerForm f;
+            public WheelHook(DisclaimerForm form) { f = form; }
+            public bool PreFilterMessage(ref Message m)
+            {
+                if (m.Msg != 0x020A) return false;
+                try { return f.WheelMoved(m); }
+                catch (Exception) { return false; }
+            }
+        }
+        WheelHook wheelHook;
+
+        int S(int v) { return (int)Math.Round(v * Native.Dpi(this) / 96f); }
+
+        void Add(Kind k, string lead, string text)
+        {
+            Blk b = new Blk();
+            b.K = k;
+            b.Lead = lead;
+            b.Text = text;
+            blocks.Add(b);
+        }
+
+        void Head(string t) { Add(Kind.Head, null, t); }
+        void Para(string t) { Add(Kind.Para, null, t); }
+        void Item(string lead, string t) { Add(Kind.Item, lead, t); }
+
+        void BuildText()
+        {
+            Head("ABOUT THIS PROGRAM");
+            Para("GameLauncher is a free, independent tool made by a fan for fans. It is not made, endorsed or supported by any game, store or platform company. "
+                + "It is provided as is, without warranty of any kind, and you use it at your own risk. The author is not responsible for any loss or damage, "
+                + "or for what a game or an online service decides about your account.");
+            Para("This page explains things in plain words. It is not legal advice and it is not a licence text.");
+
+            Head("NAMES AND TRADEMARKS");
+            Para("Steam and Valve, Epic Games, GOG, Ubisoft, EA, Xbox, Microsoft, Windows, PlayStation, Nintendo, SteamGridDB, GitHub, Ko-fi and Lossless Scaling "
+                + "belong to their owners. They are named only to say what GameLauncher works with or what a setting looks like. No logo or official artwork of these companies "
+                + "is included: the button icons and the sounds are drawn and made by the launcher itself.");
+
+            Head("WHAT GAMELAUNCHER USES");
+            Item("Windows", "The .NET Framework that ships with Windows (Windows Forms), the Windows media player for the intro video and the Windows fonts Segoe UI and Segoe UI Variable (used from Windows, not copied). "
+                + "No third-party code library is bundled. The default intro video is part of GameLauncher; you can pick your own.");
+            Item("SteamGridDB", "Cover art and logos come from steamgriddb.com through its public interface, with your own API key. The artwork belongs to its artists and to the owners "
+                + "of the games. It is kept in the Cache folder for your own use on this PC: please do not redistribute it. SteamGridDB's own terms apply to your key.");
+            Item("GitHub", "Updates and Rollback read the releases of this project on github.com. GameLauncher.exe is downloaded only when you say Yes, and it is checked before it is used.");
+            Item("Lossless Scaling", "A separate, paid app on Steam. GameLauncher does not include, copy or change it, and only starts the copy you own. Its own terms apply, "
+                + "also in online and anti-cheat games.");
+            Item("Your game launchers", "Steam, Epic, GOG, Ubisoft, Xbox and EA are only read, to find the games you have installed. Your games are never changed or deleted by GameLauncher: "
+                + "\"Remove from list\" removes a shortcut, or hides a file, and nothing more.");
+            Item("Support", "\"Buy me a coffee\" is optional and only opens a web page in your browser.");
+
+            Head("PRIVACY");
+            Para("No account, no ads, no tracking. Nothing about you or your games is sent to the author. The network is used for two things only: steamgriddb.com "
+                + "(game names, to find artwork, and your API key) and github.com (the update check, once a day when Check automatically is on, and when you open Settings).");
+            Para("Your API key is saved in config.ini and in the backup copies, and log.txt can contain window titles and program names. Check them before you share them with anyone.");
+
+            Head("FILES OUTSIDE THIS FOLDER (ONLY IF YOU TURN THEM ON)");
+            Para("Normally everything stays in the launcher's own folder: config.ini, library.json, Cache, Shortcuts, Backup and log.txt. "
+                + "Only the options below write anywhere else, and only while they are on.");
+            Item("Start with Windows", "One startup entry named GameLauncher in your own Windows account (current user, Run key), and Windows' startup delay set to 0, "
+                + "which also lets your other startup apps start sooner. Turning it off removes both. No administrator rights, no service, no scheduled task.");
+            Item("Xbox Mode", "Registers a small package with Windows and, for one step, switches Developer Mode on and puts it back (Windows asks for administrator permission). "
+                + "Your earlier settings are saved in Backup\\XboxHome-registry.reg, and while Xbox Mode is on a spare copy is kept in %LOCALAPPDATA%\\GameLauncher, so deleting the folder "
+                + "does not lose them. Turn Xbox Mode off before you move or delete this folder: that puts everything back and removes the spare copy.");
+            Item("Lossless Scaling", "Adds one profile per game to Lossless Scaling's own settings file, %LOCALAPPDATA%\\Lossless Scaling\\Settings.xml, and keeps two safety copies "
+                + "beside it (Settings.xml.GameLauncher-original and Settings.xml.GameLauncher-last). The profiles it added are listed in lossless-profiles.txt in this folder. "
+                + "Turning the option off, or turning it off for a game, removes them again once Lossless Scaling is closed.");
+            Item("Restart as administrator", "Writes nothing. While the launcher runs as administrator, the games you start may run as administrator too.");
+            Para("To remove GameLauncher completely: turn these options off first, then delete its folder.");
+
+            Head("YOUR GAMES AND ONLINE PLAY");
+            Para("GameLauncher can pause a game, hide launcher windows, start Lossless Scaling or run as administrator. Some online and anti-cheat games do not allow such tools "
+                + "or react badly to them. Check the rules of your game, and turn these options off for it if you are unsure (Settings > Play, and the game's menu). "
+                + "How you use them is your own responsibility.");
+        }
+
+        public DisclaimerForm(Control owner)
+        {
+            BuildText();
+            AutoScaleMode = AutoScaleMode.None;
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
+            Text = "";   // no title text anywhere
+            FormBorderStyle = FormBorderStyle.None; CardChrome = true;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            BackColor = Theme.Surface;
+            ForeColor = Theme.Text;
+            DoubleBuffered = true;
+
+            // size: 600 x 660 design px at the real DPI, never bigger than the working area of the screen it opens on
+            float k = Native.Dpi(this) / 96f;
+            Rectangle wa;
+            try { wa = (owner != null ? Screen.FromControl(owner) : Screen.PrimaryScreen).WorkingArea; }
+            catch (Exception) { wa = new Rectangle(0, 0, 1280, 720); }
+            int w = Math.Min((int)Math.Round(DW * k), wa.Width - (int)Math.Round(24 * k));
+            int h = Math.Min((int)Math.Round(660 * k), wa.Height - (int)Math.Round(24 * k));
+            int minH = (int)Math.Round((HeadH + FootH + 160) * k);
+            ClientSize = new Size(Math.Max(w, (int)Math.Round(320 * k)), Math.Max(h, minH));
+
+            close.Text = "Close";
+            close.Primary = true;
+            close.SetBounds(ClientSize.Width - S(Side) - S(96), ClientSize.Height - S(FootH) + S(16), S(96), S(34));
+            close.Click += delegate { if (Ready()) Done(); };
+            Controls.Add(close);
+        }
+
+        public static void Open(IWin32Window owner)
+        {
+            using (DisclaimerForm f = new DisclaimerForm(owner as Control))
+            {
+                using (Scrim.Over(owner)) { f.ShowDialog(owner); }
+            }
+        }
+
+        // ---------------- input
+        bool Ready() { return (DateTime.UtcNow - opened).TotalMilliseconds > 450; }
+
+        void Done()
+        {
+            Sfx.Back();
+            DialogResult = DialogResult.OK;
+        }
+
+        int ViewH { get { return ClientSize.Height - S(HeadH) - S(FootH); } }
+
+        void ClampScroll()
+        {
+            maxScroll = Math.Max(0f, contentH - ViewH);
+            if (scrollY > maxScroll) scrollY = maxScroll;
+            if (scrollY < 0f) scrollY = 0f;
+        }
+
+        void ScrollTo(float v)
+        {
+            ClampScroll();
+            v = Math.Max(0f, Math.Min(maxScroll, v));
+            if (v == scrollY) return;
+            scrollY = v;
+            Invalidate(new Rectangle(0, S(HeadH), ClientSize.Width, Math.Max(1, ViewH)));
+        }
+
+        bool WheelMoved(Message m)
+        {
+            if (IsDisposed || !Visible || Form.ActiveForm != this || Leaving) return false;
+            int delta = (short)(((long)m.WParam >> 16) & 0xFFFF);
+            ScrollTo(scrollY - delta / 120f * S(56));
+            return true;
+        }
+
+        public void PadScroll(int ry)
+        {
+            float v = (Math.Abs(ry) - 9000) / 23767f;
+            if (v <= 0f) return;
+            if (v > 1f) v = 1f;
+            float d = (ry > 0 ? -1f : 1f) * v * 16f * (Native.Dpi(this) / 96f) + stickRest;
+            int px = (int)d;
+            stickRest = d - px;
+            if (px != 0) ScrollTo(scrollY + px);
+        }
+
+        public void PadPress(PadBtn b)
+        {
+            if (b == PadBtn.B || b == PadBtn.A) { if (Ready()) Done(); }
+            else if (b == PadBtn.Up) ScrollTo(scrollY - S(64));
+            else if (b == PadBtn.Down) ScrollTo(scrollY + S(64));
+            else if (b == PadBtn.LB) ScrollTo(scrollY - ViewH * 0.9f);
+            else if (b == PadBtn.RB) ScrollTo(scrollY + ViewH * 0.9f);
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Escape: if (Ready()) Done(); return true;
+                case Keys.Up: ScrollTo(scrollY - S(48)); return true;
+                case Keys.Down: ScrollTo(scrollY + S(48)); return true;
+                case Keys.PageUp: ScrollTo(scrollY - ViewH * 0.9f); return true;
+                case Keys.PageDown: ScrollTo(scrollY + ViewH * 0.9f); return true;
+                case Keys.Home: ScrollTo(0f); return true;
+                case Keys.End: ScrollTo(maxScroll > 0f ? maxScroll : 1000000f); return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            if (e.Y < S(HeadH) || e.Y > ClientSize.Height - S(FootH)) return;
+            dragging = true;
+            dragLastY = Cursor.Position.Y;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (!dragging) return;
+            if ((Control.MouseButtons & MouseButtons.Left) == 0) { dragging = false; return; }
+            int y = Cursor.Position.Y;
+            if (y != dragLastY) { ScrollTo(scrollY - (y - dragLastY)); dragLastY = y; }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            dragging = false;
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Native.StyleWindow(this);
+            if (wheelHook == null)
+            {
+                wheelHook = new WheelHook(this);
+                Application.AddMessageFilter(wheelHook);
+            }
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            if (wheelHook != null) { Application.RemoveMessageFilter(wheelHook); wheelHook = null; }
+            base.OnHandleDestroyed(e);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            close.Focus();
+        }
+
+        // ---------------- layout and drawing
+        void LayoutBlocks(Graphics g, float sc, int width)
+        {
+            using (Font body = AppFont.Make(AppFont.Regular, 9.5f))
+            using (Font lead = AppFont.Make(AppFont.Semibold, 10f))
+            using (StringFormat sf = new StringFormat())
+            {
+                float w = width - 2f * Side * sc;
+                float indent = 14f * sc;
+                float y = 8f * sc;
+                bool first = true;
+                foreach (Blk b in blocks)
+                {
+                    if (b.K == Kind.Head)
+                    {
+                        if (!first) y += 14f * sc;
+                        b.Y = y;
+                        b.H = 24f * sc;
+                        y += b.H + 4f * sc;
+                    }
+                    else if (b.K == Kind.Para)
+                    {
+                        SizeF s = g.MeasureString(b.Text, body, new SizeF(w, 8000f), sf);
+                        b.Y = y;
+                        b.H = (float)Math.Ceiling(s.Height);
+                        y += b.H + 8f * sc;
+                    }
+                    else
+                    {
+                        SizeF s = g.MeasureString(b.Text, body, new SizeF(w - indent, 8000f), sf);
+                        b.LeadH = (float)Math.Ceiling(lead.GetHeight(g));
+                        b.Y = y;
+                        b.H = b.LeadH + 1f * sc + (float)Math.Ceiling(s.Height);
+                        y += b.H + 10f * sc;
+                    }
+                    first = false;
+                }
+                contentH = y + 8f * sc;
+            }
+            laidScale = sc;
+            laidWidth = width;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            float sc = Native.Dpi(this) / 96f;
+            int cw = ClientSize.Width, ch = ClientSize.Height;
+            int viewTop = S(HeadH), viewBot = ch - S(FootH);
+            if (laidScale != sc || laidWidth != cw) LayoutBlocks(g, sc, cw);
+            ClampScroll();
+            float x = Side * sc, w = cw - 2f * Side * sc, indent = 14f * sc;
+
+            using (Font tf = AppFont.Make(AppFont.Semibold, 15f))
+            using (Font sf2 = AppFont.Make(AppFont.Regular, 9f))
+            using (Font hf = AppFont.Make(AppFont.Semibold, 8f))
+            using (Font body = AppFont.Make(AppFont.Regular, 9.5f))
+            using (Font lead = AppFont.Make(AppFont.Semibold, 10f))
+            using (SolidBrush tb = new SolidBrush(Theme.Text))
+            using (SolidBrush mb = new SolidBrush(Theme.Muted))
+            using (SolidBrush hb = new SolidBrush(Theme.Hint))
+            using (SolidBrush ab = new SolidBrush(Theme.Accent))
+            using (Pen line = new Pen(Theme.Wash(34), 1f))
+            using (StringFormat sf = new StringFormat())
+            {
+                g.DrawString("Disclaimer", tf, tb, x, 18f * sc);
+                g.DrawString(AppInfo.Full, sf2, hb, x, 52f * sc);
+                g.DrawLine(line, x, viewTop - 6f * sc, cw - x, viewTop - 6f * sc);
+
+                GraphicsState gs = g.Save();
+                g.SetClip(new Rectangle(0, viewTop, cw, Math.Max(1, viewBot - viewTop)));
+                foreach (Blk b in blocks)
+                {
+                    float y = viewTop + b.Y - scrollY;
+                    if (y > viewBot || y + b.H < viewTop) continue;
+                    if (b.K == Kind.Head)
+                    {
+                        g.DrawString(b.Text, hf, ab, x, y + 4f * sc);
+                        g.DrawLine(line, x, y + 22f * sc, cw - x, y + 22f * sc);
+                    }
+                    else if (b.K == Kind.Para)
+                    {
+                        g.DrawString(b.Text, body, mb, new RectangleF(x, y, w, b.H + 4f * sc), sf);
+                    }
+                    else
+                    {
+                        float r = 2.5f * sc;
+                        g.SmoothingMode = SmoothingMode.AntiAlias;
+                        g.FillEllipse(ab, x + 2f * sc, y + b.LeadH / 2f - r, 2f * r, 2f * r);
+                        g.SmoothingMode = SmoothingMode.Default;
+                        g.DrawString(b.Lead, lead, tb, x + indent, y);
+                        g.DrawString(b.Text, body, mb, new RectangleF(x + indent, y + b.LeadH + 1f * sc, w - indent, b.H - b.LeadH + 4f * sc), sf);
+                    }
+                }
+                g.Restore(gs);
+
+                if (maxScroll > 0f)   // a slim scroll bar at the right edge, like Settings
+                {
+                    float vh = viewBot - viewTop;
+                    float barH = Math.Max(28f * sc, vh * vh / contentH);
+                    float barY = viewTop + (vh - barH) * (scrollY / maxScroll);
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (GraphicsPath bp = Theme.Round(new RectangleF(cw - 9f * sc, barY + 4f * sc, 4f * sc, barH - 8f * sc), 2f * sc))
+                    using (SolidBrush sb = new SolidBrush(Theme.Wash(100))) g.FillPath(sb, bp);
+                    g.SmoothingMode = SmoothingMode.Default;
+                }
+
+                g.DrawLine(line, x, viewBot + 4f * sc, cw - x, viewBot + 4f * sc);
+                using (Font sf3 = AppFont.Make(AppFont.Regular, 8.5f))
+                using (Font gkf = AppFont.Make(AppFont.Semibold, 8f))
+                    Glyphs.DrawHint(g, "Esc / B  Close     LB / RB  Page", sf3, gkf, Theme.Dim, x, viewBot + 16f * sc + 17f * sc, sc, Glyphs.Style);
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && wheelHook != null) { Application.RemoveMessageFilter(wheelHook); wheelHook = null; }
+            base.Dispose(disposing);
         }
     }
 
@@ -11325,7 +13411,7 @@ namespace GameLauncher
             this.exitCombo = exitCombo;
             this.first = first;
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
             Text = "";
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -11336,14 +13422,14 @@ namespace GameLauncher
             ForeColor = Theme.Text;
             DoubleBuffered = true;
 
-            fTitle = new Font("Segoe UI Semibold", 36f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fSub = new Font("Segoe UI", 16f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fEyebrow = new Font("Segoe UI Semibold", 13f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fHead = new Font("Segoe UI Semibold", 16f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fSmall = new Font("Segoe UI", 13f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fKey = new Font("Segoe UI Semibold", 12f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fKeyBig = new Font("Segoe UI Semibold", 14f, FontStyle.Regular, GraphicsUnit.Pixel);
-            fBtn = new Font("Segoe UI Semibold", 17f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fTitle = AppFont.Make(AppFont.Semibold, 36f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fSub = AppFont.Make(AppFont.Regular, 16f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fEyebrow = AppFont.Make(AppFont.Semibold, 13f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fHead = AppFont.Make(AppFont.Semibold, 16f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fSmall = AppFont.Make(AppFont.Regular, 13f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fKey = AppFont.Make(AppFont.Semibold, 12f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fKeyBig = AppFont.Make(AppFont.Semibold, 14f, FontStyle.Regular, GraphicsUnit.Pixel);
+            fBtn = AppFont.Make(AppFont.Semibold, 17f, FontStyle.Regular, GraphicsUnit.Pixel);
 
             // size: design size x DPI scale, never bigger than the screen's working area (a small screen at a high scale shrinks the whole picture, it is never cut off)
             float k = Native.Dpi(this) / 96f;
@@ -11724,6 +13810,534 @@ namespace GameLauncher
     }
 
     // v2.49.3: where a running program lives on disk (also works for programs that run as administrator), and how long the user has been idle.
+    // v2.91.0: a recorder built into the launcher. While the detailed log (or the startup self-check) is on, a background thread writes "[win]" lines into log.txt:
+    // every window that appears or disappears (program, class, title, size), every change of the window in front, and every program that starts or ends (with its
+    // parent). It only watches (no hook, no injection, nothing is changed) and uses the same clock as the rest of log.txt, so a game that opens its own launcher
+    // and then the real game can be followed from one file. Titles are logged as they are (browser tabs too): look at log.txt before sharing it.
+    // v2.123.4: the hook chime on the spot. Windows tells the launcher the moment Lossless Scaling's scaling window (class "LosslessScaling",
+    // the one that scales the game and draws its FPS counter) is shown, instead of the launcher finding it on its next check (up to a few seconds later).
+    // Out-of-context WinEvent hook: nothing is injected anywhere, the callback runs on the UI thread. Only while the chime is on.
+    static class ScaleEvent
+    {
+        delegate void WinEventProc(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+        [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr mod, WinEventProc proc, uint pid, uint tid, uint flags);
+        [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr h);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        const uint EvCreate = 0x8000, EvDestroy = 0x8001, EvShow = 0x8002, EvHide = 0x8003;
+        static IntPtr hook = IntPtr.Zero;
+        static WinEventProc proc;   // kept here so the garbage collector never frees it while Windows still calls it
+        static Action<IntPtr> onShown;
+        static readonly HashSet<IntPtr> up = new HashSet<IntPtr>();
+        static DateTime goneAt = DateTime.MinValue;   // v2.123.8: when the last scaling window went away (UTC)
+
+        public static bool Active { get { return hook != IntPtr.Zero; } }
+
+        public static void Set(bool on, Action<IntPtr> shown)
+        {
+            try
+            {
+                onShown = shown;
+                if (on && hook == IntPtr.Zero)
+                {
+                    if (proc == null) proc = Callback;
+                    hook = SetWinEventHook(EvCreate, EvHide, IntPtr.Zero, proc, 0, 0, 0x0002);   // WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS
+                    Log.Write(hook != IntPtr.Zero ? "[hook] chime: listening for Lossless Scaling's scaling window" : "[hook] chime: window events not available, the regular check plays it");
+                }
+                else if (!on && hook != IntPtr.Zero)
+                {
+                    UnhookWinEvent(hook);
+                    hook = IntPtr.Zero;
+                    up.Clear();
+                }
+            }
+            catch (Exception) { hook = IntPtr.Zero; }
+        }
+
+        static void Callback(IntPtr h, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+        {
+            try
+            {
+                if (idObject != 0 || idChild != 0 || hwnd == IntPtr.Zero) return;   // windows only, not their parts
+                if (ev == EvDestroy || ev == EvHide) { if (up.Remove(hwnd) && up.Count == 0) goneAt = DateTime.UtcNow; return; }
+                if (ev != EvCreate && ev != EvShow) return;
+                StringBuilder sb = new StringBuilder(32);
+                if (GetClassName(hwnd, sb, 32) <= 0 || !string.Equals(sb.ToString(), "LosslessScaling", StringComparison.Ordinal)) return;
+                if (!IsWindowVisible(hwnd) || up.Contains(hwnd)) return;   // created hidden: its Show event follows; once per showing
+                up.RemoveWhere(delegate(IntPtr w) { return !IsWindowVisible(w); });   // v2.123.8: a missed close event never mutes the chime
+                bool swap = up.Count > 0 || (DateTime.UtcNow - goneAt).TotalSeconds < 0.5;   // one window replaced by another: the same scale
+                up.Add(hwnd);
+                if (swap) return;
+                Action<IntPtr> a = onShown;
+                if (a != null) a(hwnd);
+            }
+            catch (Exception) { }
+        }
+    }
+
+    static class WinTrace
+    {
+        delegate bool EnumProc(IntPtr h, IntPtr l);
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct PE { public uint size, usage, pid; public IntPtr heap; public uint mod, threads, ppid; public int pri; public uint flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string exe; }
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int n);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLong")] static extern int GetStyleEx(IntPtr h, int i);
+        [DllImport("kernel32.dll")] static extern IntPtr CreateToolhelp32Snapshot(uint f, uint pid);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32First(IntPtr s, ref PE e);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32Next(IntPtr s, ref PE e);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+
+        static readonly Dictionary<int, string> exeCache = new Dictionary<int, string>();
+        static readonly Dictionary<IntPtr, string> wins = new Dictionary<IntPtr, string>();   // visible top-level windows -> what changes are judged by
+        static readonly Dictionary<int, int> procs = new Dictionary<int, int>();               // pid -> parent pid
+        static readonly Dictionary<int, string> names = new Dictionary<int, string>();
+        static readonly HashSet<string> quiet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "svchost.exe", "conhost.exe", "backgroundtaskhost.exe", "runtimebroker.exe", "searchprotocolhost.exe", "searchfilterhost.exe", "dllhost.exe", "wmiprvse.exe", "taskhostw.exe", "audiodg.exe", "smartscreen.exe", "mousocoreworker.exe", "tiworker.exe", "trustedinstaller.exe", "compattelrunner.exe", "wermgr.exe", "werfault.exe" };
+        static Thread thread;
+        static readonly object sync = new object();
+        public static volatile string GameDir;   // v2.92.0: the folder of the game being watched: in deep mode every window of programs in it is logged, hidden and tiny ones too
+        static readonly HashSet<int> noPath = new HashSet<int>();
+
+        public static void Start()
+        {
+            lock (sync)
+            {
+                if (thread != null) return;
+                thread = new Thread(Loop);
+                thread.IsBackground = true;
+                thread.Name = "Window trace";
+                thread.Priority = ThreadPriority.BelowNormal;
+                thread.Start();
+            }
+        }
+
+        static void W(string s) { Log.Write("[win] (." + DateTime.Now.Millisecond.ToString("000", CultureInfo.InvariantCulture) + ") " + s); }
+
+        static string ExeOf(int pid)
+        {
+            string e;
+            if (exeCache.TryGetValue(pid, out e)) return e;
+            e = ProcPath.Of(pid);
+            if (string.IsNullOrEmpty(e)) return "?";
+            exeCache[pid] = e;
+            return e;
+        }
+
+        static string Cls(IntPtr h) { StringBuilder sb = new StringBuilder(128); return GetClassName(h, sb, 128) > 0 ? sb.ToString() : ""; }
+        static string Txt(IntPtr h) { StringBuilder sb = new StringBuilder(256); string t = GetWindowText(h, sb, 256) > 0 ? sb.ToString() : ""; return t.Length > 60 ? t.Substring(0, 60) + "..." : t; }
+
+        static string State(IntPtr h)
+        {
+            RECT r;
+            string st;
+            if (IsIconic(h)) st = "minimized";
+            else if (GetWindowRect(h, out r))
+            {
+                int w = r.R - r.L, hh = r.B - r.T;
+                st = (w >= GetSystemMetrics(0) - 8 && hh >= GetSystemMetrics(1) - 8) ? "fullscreen" : w.ToString(CultureInfo.InvariantCulture) + "x" + hh.ToString(CultureInfo.InvariantCulture);
+            }
+            else st = "?";
+            if (IsHungAppWindow(h)) st += " NOT-RESPONDING";
+            return st;
+        }
+
+        static string Describe(IntPtr h)
+        {
+            uint p;
+            GetWindowThreadProcessId(h, out p);
+            int ex = GetStyleEx(h, -20);
+            string t = "0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture) + " pid " + p.ToString(CultureInfo.InvariantCulture) + " " + Path.GetFileName(ExeOf((int)p))
+                + " [" + Cls(h) + "] \"" + Txt(h) + "\" " + State(h) + (((ex & 0x8) != 0) ? " topmost" : "") + (((ex & 0x80) != 0) ? " toolwindow" : "");
+            if (Log.Deep)   // v2.92.0
+            {
+                int st = GetStyleEx(h, -16);
+                t += (IsWindowVisible(h) ? "" : " HIDDEN") + (GetWindow(h, 4) != IntPtr.Zero ? " owned" : "") + (Deep.Cloaked(h) ? " CLOAKED" : "")
+                    + (((st & 0xC00000) == 0xC00000) ? " titlebar" : " no-titlebar") + (((ex & 0x80000) != 0) ? " layered" : "") + (((ex & 0x20) != 0) ? " click-through" : "")
+                    + (((ex & 0x8000000) != 0) ? " no-activate" : "") + " rights=" + Deep.Elevation((int)p);
+            }
+            return t;
+        }
+
+        static string DeepProc(int pid)
+        {
+            if (!Log.Deep) return "";
+            string c = Deep.CommandLine(pid);
+            return "  rights=" + Deep.Elevation(pid) + (c == null ? "  cmd=(not readable" + (Deep.IsElevated ? "" : ": needs administrator") + ")" : "  cmd=" + (c.Length > 300 ? c.Substring(0, 300) + "..." : c));
+        }
+
+        // deep mode: Lossless Scaling's own windows and the windows of the programs in the game's folder are logged whatever their size or visibility
+        static bool Interesting(int pid)
+        {
+            if (noPath.Contains(pid)) return false;
+            string e = ExeOf(pid);
+            if (e == "?") { noPath.Add(pid); return false; }
+            if (e.EndsWith("\\LosslessScaling.exe", StringComparison.OrdinalIgnoreCase)) return true;
+            string gd = GameDir;
+            return gd != null && e.StartsWith(gd + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        static void ScanProcs()
+        {
+            IntPtr snap = CreateToolhelp32Snapshot(2, 0);
+            if (snap == (IntPtr)(-1)) return;
+            Dictionary<int, int> now = new Dictionary<int, int>();
+            PE e = new PE();
+            e.size = (uint)Marshal.SizeOf(typeof(PE));
+            if (Process32First(snap, ref e))
+                do { now[(int)e.pid] = (int)e.ppid; names[(int)e.pid] = e.exe; } while (Process32Next(snap, ref e));
+            CloseHandle(snap);
+            bool first = procs.Count == 0;
+            foreach (KeyValuePair<int, int> kv in now)
+            {
+                if (first || procs.ContainsKey(kv.Key)) continue;
+                string n = names[kv.Key], pn;
+                if (quiet.Contains(n)) continue;
+                names.TryGetValue(kv.Value, out pn);
+                W("PROCESS START pid " + kv.Key.ToString(CultureInfo.InvariantCulture) + " " + n + "  parent " + kv.Value.ToString(CultureInfo.InvariantCulture) + " " + (pn ?? "?") + "  " + ExeOf(kv.Key) + DeepProc(kv.Key));
+            }
+            List<int> gone = new List<int>();
+            foreach (int id in procs.Keys) if (!now.ContainsKey(id)) gone.Add(id);
+            foreach (int id in gone)
+            {
+                string n;
+                if (!names.TryGetValue(id, out n)) n = "?";
+                if (!quiet.Contains(n)) W("PROCESS END   pid " + id.ToString(CultureInfo.InvariantCulture) + " " + n);
+                exeCache.Remove(id);
+                noPath.Remove(id);
+                names.Remove(id);
+            }
+            procs.Clear();
+            foreach (KeyValuePair<int, int> kv in now) procs[kv.Key] = kv.Value;
+        }
+
+        static void ScanWindows(bool first)
+        {
+            HashSet<IntPtr> seen = new HashSet<IntPtr>();
+            bool deep = Log.Deep;
+            EnumWindows(delegate(IntPtr h, IntPtr l)
+            {
+                try
+                {
+                    bool vis = IsWindowVisible(h);
+                    bool owned = GetWindow(h, 4) != IntPtr.Zero;
+                    RECT r;
+                    bool gotRect = GetWindowRect(h, out r);
+                    bool small = !gotRect || (!IsIconic(h) && ((r.R - r.L) < 120 || (r.B - r.T) < 60));
+                    uint pid;
+                    GetWindowThreadProcessId(h, out pid);
+                    if (!vis || owned || small)
+                    {
+                        if (!deep || !Interesting((int)pid)) return true;   // v2.92.0: deep mode also follows hidden, owned and tiny windows of Lossless Scaling and of the game
+                    }
+                    seen.Add(h);
+                    string key = pid.ToString(CultureInfo.InvariantCulture) + "|" + Cls(h) + "|" + State(h) + (deep ? "|" + (vis ? "v" : "h") + (owned ? "o" : "") + GetStyleEx(h, -20).ToString("X", CultureInfo.InvariantCulture) : ""), old;
+                    if (!wins.TryGetValue(h, out old)) W((first ? "WINDOW OPEN  " : "WINDOW NEW   ") + " " + Describe(h));
+                    else if (old != key) W("WINDOW CHANGED " + Describe(h));
+                    wins[h] = key;
+                }
+                catch (Exception) { }
+                return true;
+            }, IntPtr.Zero);
+            List<IntPtr> closed = new List<IntPtr>();
+            foreach (IntPtr h in wins.Keys) if (!seen.Contains(h)) closed.Add(h);
+            foreach (IntPtr h in closed)
+            {
+                W("WINDOW GONE   0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture) + " " + wins[h]);
+                wins.Remove(h);
+            }
+        }
+
+        static void Loop()
+        {
+            bool on = false;
+            bool wasDeep = false;
+            int tick = 0;
+            IntPtr lastFg = IntPtr.Zero;
+            while (true)
+            {
+                try
+                {
+                    if (!(Log.Verbose || Log.TestOn || Log.Deep))
+                    {
+                        if (on) { on = false; Log.Write("[win] Window trace off"); }
+                        Thread.Sleep(1000);
+                        continue;
+                    }
+                    if (!on)
+                    {
+                        on = true;
+                        wasDeep = Log.Deep;
+                        wins.Clear(); procs.Clear(); names.Clear(); exeCache.Clear(); noPath.Clear();
+                        lastFg = IntPtr.Zero;
+                        tick = 0;
+                        Log.Write("[win] Window trace on" + (wasDeep ? " (deep)" : "") + ": windows, focus and programs are written here as [win] lines (titles included)");
+                    }
+                    if (wasDeep != Log.Deep)   // v2.92.0: deep mode switched on or off while running: log every window again with (or without) the extra detail
+                    {
+                        wasDeep = Log.Deep;
+                        wins.Clear(); noPath.Clear();
+                        tick = 0;
+                        Log.Write("[win] Deep detail " + (wasDeep ? "on: hidden / tiny / owned windows of Lossless Scaling and of the game, window styles, rights, command lines, 50 ms scan" : "off"));
+                    }
+                    IntPtr fg = GetForegroundWindow();
+                    if (fg != lastFg) { lastFg = fg; W("FOCUS         " + (fg == IntPtr.Zero ? "none" : Describe(fg))); }
+                    if ((tick & 1) == 0) ScanWindows(tick == 0);
+                    if ((tick & 3) == 0) ScanProcs();
+                    tick++;
+                }
+                catch (Exception) { }
+                Thread.Sleep(Log.Deep ? 50 : 150);
+            }
+        }
+    }
+
+    // v2.92.0: facts about programs and windows for the deep trace: the rights a program runs with, the command line it was started with, DWM "cloaked" windows,
+    // the windows of Lossless Scaling, and the administrator restart. Nothing here changes anything on the machine, apart from RestartElevatedSoon (only on the button).
+    static class Deep
+    {
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
+        delegate bool EnumProc(IntPtr h, IntPtr l);
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr p, uint access, out IntPtr token);
+        [DllImport("advapi32.dll", SetLastError = true)] static extern bool GetTokenInformation(IntPtr token, int cls, IntPtr buf, int len, out int ret);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32.dll")] static extern bool IsWow64Process(IntPtr h, out bool wow);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool ReadProcessMemory(IntPtr h, IntPtr addr, byte[] buf, IntPtr size, out IntPtr read);
+        [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr h, int cls, IntPtr buf, int len, out int ret);
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int val, int size);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLong")] static extern int GetStyle(IntPtr h, int i);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int n);
+
+        static int elevState;   // 0 not asked yet, 1 administrator, 2 normal
+
+        public static bool IsElevated
+        {
+            get
+            {
+                if (elevState == 0)
+                {
+                    try { elevState = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator) ? 1 : 2; }
+                    catch (Exception) { elevState = 2; }
+                }
+                return elevState == 1;
+            }
+        }
+
+        // "admin", "normal", "denied" (the token cannot be read: the program runs with more rights than this launcher) or "?"
+        public static string Elevation(int pid)
+        {
+            IntPtr h = IntPtr.Zero, tok = IntPtr.Zero, buf = IntPtr.Zero;
+            try
+            {
+                h = OpenProcess(0x1000, false, pid);   // PROCESS_QUERY_LIMITED_INFORMATION
+                if (h == IntPtr.Zero) return Marshal.GetLastWin32Error() == 5 ? "denied" : "?";
+                if (!OpenProcessToken(h, 0x8, out tok)) return Marshal.GetLastWin32Error() == 5 ? "denied" : "?";   // TOKEN_QUERY
+                buf = Marshal.AllocHGlobal(16);
+                int ret;
+                if (!GetTokenInformation(tok, 20, buf, 16, out ret)) return "?";   // TokenElevation
+                return Marshal.ReadInt32(buf) != 0 ? "admin" : "normal";
+            }
+            catch (Exception) { return "?"; }
+            finally
+            {
+                if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+                if (tok != IntPtr.Zero) CloseHandle(tok);
+                if (h != IntPtr.Zero) CloseHandle(h);
+            }
+        }
+
+        static IntPtr At(IntPtr p, long off) { return new IntPtr(p.ToInt64() + off); }
+
+        static byte[] Read(IntPtr h, IntPtr addr, int n)
+        {
+            byte[] b = new byte[n];
+            IntPtr got;
+            if (!ReadProcessMemory(h, addr, b, (IntPtr)n, out got) || (int)got != n) throw new InvalidOperationException("read");
+            return b;
+        }
+
+        static string ReadText(IntPtr h, IntPtr addr, int bytes)
+        {
+            if (bytes <= 0 || bytes > 16384 || addr == IntPtr.Zero) return "";
+            return Encoding.Unicode.GetString(Read(h, addr, bytes));
+        }
+
+        // The command line a program was started with (null when Windows does not allow reading it: a program that runs as administrator while the launcher does not).
+        public static string CommandLine(int pid)
+        {
+            IntPtr h = IntPtr.Zero, buf = IntPtr.Zero;
+            try
+            {
+                if (IntPtr.Size != 8) return null;
+                h = OpenProcess(0x0410, false, pid);   // PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
+                if (h == IntPtr.Zero) return null;
+                bool wow;
+                IsWow64Process(h, out wow);
+                buf = Marshal.AllocHGlobal(64);
+                int ret;
+                if (wow)
+                {
+                    if (NtQueryInformationProcess(h, 26, buf, 8, out ret) != 0) return null;   // ProcessWow64Information: the 32-bit PEB
+                    IntPtr peb = Marshal.ReadIntPtr(buf);
+                    if (peb == IntPtr.Zero) return null;
+                    uint pp = BitConverter.ToUInt32(Read(h, At(peb, 0x10), 4), 0);   // ProcessParameters
+                    byte[] us = Read(h, new IntPtr((long)pp + 0x40), 8);              // CommandLine (UNICODE_STRING32)
+                    return ReadText(h, new IntPtr((long)BitConverter.ToUInt32(us, 4)), BitConverter.ToUInt16(us, 0));
+                }
+                else
+                {
+                    if (NtQueryInformationProcess(h, 0, buf, 48, out ret) != 0) return null;   // ProcessBasicInformation
+                    IntPtr peb = Marshal.ReadIntPtr(buf, 8);
+                    if (peb == IntPtr.Zero) return null;
+                    long pp = BitConverter.ToInt64(Read(h, At(peb, 0x20), 8), 0);   // ProcessParameters
+                    byte[] us = Read(h, new IntPtr(pp + 0x70), 16);                 // CommandLine (UNICODE_STRING)
+                    return ReadText(h, new IntPtr(BitConverter.ToInt64(us, 8)), BitConverter.ToUInt16(us, 0));
+                }
+            }
+            catch (Exception) { return null; }
+            finally
+            {
+                if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+                if (h != IntPtr.Zero) CloseHandle(h);
+            }
+        }
+
+        // true when DWM hides the window although it counts as visible (another virtual desktop, a store app that is suspended, ...)
+        public static bool Cloaked(IntPtr w)
+        {
+            try { int v; return DwmGetWindowAttribute(w, 14, out v, 4) == 0 && v != 0; }
+            catch (Exception) { return false; }
+        }
+
+        static string Cls(IntPtr h) { StringBuilder sb = new StringBuilder(128); return GetClassName(h, sb, 128) > 0 ? sb.ToString() : ""; }
+        static string Txt(IntPtr h) { StringBuilder sb = new StringBuilder(256); string t = GetWindowText(h, sb, 256) > 0 ? sb.ToString() : ""; return t.Length > 60 ? t.Substring(0, 60) + "..." : t; }
+
+        // one line about a window: program and its path, rights, class, title, size, styles
+        public static string Window(IntPtr h)
+        {
+            try
+            {
+                if (h == IntPtr.Zero) return "none";
+                uint p;
+                GetWindowThreadProcessId(h, out p);
+                string exe = ProcPath.Of((int)p);
+                RECT r;
+                string size = "?";
+                if (IsIconic(h)) size = "minimized";
+                else if (GetWindowRect(h, out r)) size = (r.R - r.L).ToString(CultureInfo.InvariantCulture) + "x" + (r.B - r.T).ToString(CultureInfo.InvariantCulture);
+                int st = GetStyle(h, -16), ex = GetStyle(h, -20);
+                return "0x" + h.ToInt64().ToString("X", CultureInfo.InvariantCulture) + " pid " + p.ToString(CultureInfo.InvariantCulture) + " " + (exe ?? "(path not readable)")
+                    + " [" + Cls(h) + "] \"" + Txt(h) + "\" " + size + (IsWindowVisible(h) ? "" : " HIDDEN") + (Cloaked(h) ? " CLOAKED" : "")
+                    + (((st & 0xC00000) == 0xC00000) ? " titlebar" : " no-titlebar") + (((ex & 0x8) != 0) ? " topmost" : "") + (((ex & 0x80000) != 0) ? " layered" : "")
+                    + (((ex & 0x20) != 0) ? " click-through" : "") + (((ex & 0x8000000) != 0) ? " no-activate" : "") + " rights=" + Elevation((int)p);
+            }
+            catch (Exception) { return "?"; }
+        }
+
+        // The visible windows of a program ("[class] WxH ..."). scaling = one of them is big (half the screen or more), not minimized and has no title bar:
+        // that is how Lossless Scaling's scaling window looks (its own settings window has a title bar).
+        public static List<string> ProgramWindows(string procName, out bool scaling)
+        {
+            List<string> res = new List<string>();
+            scaling = false;
+            HashSet<int> ids = new HashSet<int>();
+            try { foreach (Process p in Process.GetProcessesByName(procName)) { ids.Add(p.Id); p.Dispose(); } }
+            catch (Exception) { }
+            if (ids.Count == 0) return res;
+            bool sc = false;
+            int sw = GetSystemMetrics(0), sh = GetSystemMetrics(1);
+            EnumProc cb = delegate(IntPtr h, IntPtr l)
+            {
+                try
+                {
+                    uint pid;
+                    GetWindowThreadProcessId(h, out pid);
+                    if (!ids.Contains((int)pid) || !IsWindowVisible(h)) return true;
+                    RECT r;
+                    if (!GetWindowRect(h, out r)) return true;
+                    int w = r.R - r.L, hh = r.B - r.T;
+                    bool min = IsIconic(h);
+                    int st = GetStyle(h, -16), ex = GetStyle(h, -20);
+                    bool cap = (st & 0xC00000) == 0xC00000;
+                    if (!min && !cap && w * 2 >= sw && hh * 2 >= sh) sc = true;
+                    res.Add("[" + Cls(h) + "] " + (min ? "minimized" : w.ToString(CultureInfo.InvariantCulture) + "x" + hh.ToString(CultureInfo.InvariantCulture)) + (cap ? " titlebar" : " no-titlebar") + (((ex & 0x8) != 0) ? " topmost" : ""));
+                }
+                catch (Exception) { }
+                return true;
+            };
+            try { EnumWindows(cb, IntPtr.Zero); }
+            catch (Exception) { }
+            GC.KeepAlive(cb);
+            scaling = sc;
+            return res;
+        }
+
+        static bool announced;
+        public static void StartInfoOnce() { if (!announced) StartInfo(); }
+        public static void Quiet() { announced = false; }
+
+        public static void StartInfo()
+        {
+            try
+            {
+                announced = true;
+                Log.Write("[deep] Deep trace is on. The launcher runs " + (IsElevated ? "as administrator" : "WITHOUT administrator rights") + " (" + (Environment.Is64BitProcess ? "64" : "32") + "-bit, Windows " + Environment.OSVersion.Version + ", screen " + SystemInformation.VirtualScreen.Width.ToString(CultureInfo.InvariantCulture) + "x" + SystemInformation.VirtualScreen.Height.ToString(CultureInfo.InvariantCulture) + ")");
+                if (!IsElevated)
+                    Log.Write("[deep] Without administrator rights the launcher cannot read the rights or the command line of a program that runs as administrator, and Windows does not let it bring such a window forward: 'rights=denied' or 'cmd=(not readable' below means that program runs with more rights. Settings > Debug > Restart as administrator shows the rest.");
+                foreach (Process p in Process.GetProcessesByName("LosslessScaling"))
+                {
+                    string st = "start unknown";
+                    try { st = "started " + p.StartTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture); } catch (Exception) { }
+                    Log.Write("[deep] Lossless Scaling is running: pid " + p.Id.ToString(CultureInfo.InvariantCulture) + ", " + st + ", rights " + Elevation(p.Id) + ", " + (ProcPath.Of(p.Id) ?? "(path not readable)"));
+                    p.Dispose();
+                }
+            }
+            catch (Exception) { }
+        }
+
+        // v2.122.0: asks Windows for permission while this copy is still open. true = the elevated copy has started (it waits for this one to close);
+        // false = nothing started and "why" says the reason, so the launcher can stay as it is.
+        public static bool RestartElevated(out string why)
+        {
+            why = "";
+            try
+            {
+                string exe = Application.ExecutablePath;
+                ProcessStartInfo psi = new ProcessStartInfo(exe, "--elevated-restart " + Process.GetCurrentProcess().Id.ToString(CultureInfo.InvariantCulture));
+                psi.UseShellExecute = true;
+                psi.Verb = "runas";
+                psi.WorkingDirectory = Path.GetDirectoryName(exe);
+                using (Process p = Process.Start(psi)) { }
+                Log.Write("[deep] Restarting as administrator");
+                return true;
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                why = ex.NativeErrorCode == 1223 ? "The Windows permission prompt was declined or closed."
+                    : ex.Message + " (Windows error " + ex.NativeErrorCode.ToString(CultureInfo.InvariantCulture) + ")";
+            }
+            catch (Exception ex) { why = ex.Message; }
+            Log.Write("[deep] Restart as administrator refused: " + why);
+            return false;
+        }
+    }
+
     static class ProcPath
     {
         [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
@@ -12231,10 +14845,10 @@ namespace GameLauncher
             sel = defaultSel;
             Choice = cancelIdx;
             float ts = Math.Min(1.2f, Math.Max(1f, Theme.TextScale));
-            nameFont = new Font("Segoe UI Semibold", 10f * ts);
-            headFont = new Font("Segoe UI Semibold", 16f * ts);
-            rowFont = new Font("Segoe UI Semibold", 11.5f * ts);
-            descFont = new Font("Segoe UI", 9.5f * ts);
+            nameFont = AppFont.Make(AppFont.Semibold, 10f * ts);
+            headFont = AppFont.Make(AppFont.Semibold, 16f * ts);
+            rowFont = AppFont.Make(AppFont.Semibold, 11.5f * ts);
+            descFont = AppFont.Make(AppFont.Regular, 9.5f * ts);
             iconFont = new Font(Theme.IconFont, 14f * ts);
 
             FormBorderStyle = FormBorderStyle.None;
@@ -12486,10 +15100,10 @@ namespace GameLauncher
             this.yesText = yesText;
             this.k = k;
             float ts = Math.Min(1.2f, Math.Max(1f, Theme.TextScale));
-            nameFont = new Font("Segoe UI Semibold", 10f * ts);
-            headFont = new Font("Segoe UI Semibold", 16f * ts);
-            bodyFont = new Font("Segoe UI", 11f * ts);
-            btnFont = new Font("Segoe UI Semibold", 11.5f * ts);
+            nameFont = AppFont.Make(AppFont.Semibold, 10f * ts);
+            headFont = AppFont.Make(AppFont.Semibold, 16f * ts);
+            bodyFont = AppFont.Make(AppFont.Regular, 11f * ts);
+            btnFont = AppFont.Make(AppFont.Semibold, 11.5f * ts);
 
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -12675,11 +15289,11 @@ namespace GameLauncher
             this.current = current ?? "";
             this.k = k;
             float ts = Math.Min(1.2f, Math.Max(1f, Theme.TextScale));
-            nameFont = new Font("Segoe UI Semibold", 10f * ts);
-            headFont = new Font("Segoe UI Semibold", 16f * ts);
-            bodyFont = new Font("Segoe UI", 11f * ts);
-            btnFont = new Font("Segoe UI Semibold", 11.5f * ts);
-            boxFont = new Font("Segoe UI", 10.5f * ts);
+            nameFont = AppFont.Make(AppFont.Semibold, 10f * ts);
+            headFont = AppFont.Make(AppFont.Semibold, 16f * ts);
+            bodyFont = AppFont.Make(AppFont.Regular, 11f * ts);
+            btnFont = AppFont.Make(AppFont.Semibold, 11.5f * ts);
+            boxFont = AppFont.Make(AppFont.Regular, 10.5f * ts);
 
             AutoScaleMode = AutoScaleMode.None;
             Text = "";
@@ -12911,10 +15525,10 @@ namespace GameLauncher
             this.subText = sub;
             this.k = k;
             float ts = Math.Min(1.2f, Math.Max(1f, Theme.TextScale));
-            nameFont = new Font("Segoe UI Semibold", 10f * ts);
-            headFont = new Font("Segoe UI Semibold", 16f * ts);
-            bodyFont = new Font("Segoe UI", 11f * ts);
-            btnFont = new Font("Segoe UI Semibold", 11f * ts);
+            nameFont = AppFont.Make(AppFont.Semibold, 10f * ts);
+            headFont = AppFont.Make(AppFont.Semibold, 16f * ts);
+            bodyFont = AppFont.Make(AppFont.Regular, 11f * ts);
+            btnFont = AppFont.Make(AppFont.Semibold, 11f * ts);
 
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -13203,6 +15817,42 @@ namespace GameLauncher
         }
     }
 
+    // v2.123.2: while artwork downloads the main window takes no key and no wheel (mouse clicks are held by ClickBlocker, the pad in OnPad). Only the main
+    // window: a menu, card or Settings that is open is another form and is not touched. Alt combinations (Alt+F4) are WM_SYS* messages and pass; so does Ctrl+Q.
+    sealed class FetchGate : IMessageFilter
+    {
+        readonly Form owner;
+        readonly Func<bool> blocking;
+        readonly MethodInvoker refused;
+        public FetchGate(Form owner, Func<bool> blocking, MethodInvoker refused) { this.owner = owner; this.blocking = blocking; this.refused = refused; }
+
+        public bool PreFilterMessage(ref Message m)
+        {
+            int msg = m.Msg;
+            bool key = msg == 0x0100 || msg == 0x0101 || msg == 0x0102;   // WM_KEYDOWN, WM_KEYUP, WM_CHAR
+            bool wheel = msg == 0x020A || msg == 0x020E;                   // WM_MOUSEWHEEL, WM_MOUSEHWHEEL
+            if (!key && !wheel) return false;
+            try
+            {
+                if (!blocking()) return false;
+                Control c = Control.FromChildHandle(m.HWnd);
+                if (c == null || c.FindForm() != owner) return false;
+                if (key)
+                {
+                    long w = m.WParam.ToInt64();
+                    bool ctrl = (Control.ModifierKeys & Keys.Control) == Keys.Control;
+                    if (msg == 0x0102) { if (w == 0x11) return false; }               // the character Ctrl+Q makes
+                    else if (ctrl && (w & 0xFF) == 0x51) return false;               // Ctrl+Q (exit)
+                    if (msg == 0x0100 && refused != null) refused();
+                    return true;
+                }
+                if (refused != null) refused();
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+    }
+
     // v2.44.0: while the game card is on its way or open, and while Ctrl + Alt + Q that opened it is still held, the Q key (and the Ctrl + Q character it makes)
     // is dropped before it reaches any launcher window: it can neither type into the search box nor become Ctrl+Q (exit). Nothing else is touched.
     sealed class KeyHoldGuard : IMessageFilter
@@ -13480,7 +16130,7 @@ namespace GameLauncher
     // the first. The first answer wins, as without the fade. A close because the launcher itself is closing is never delayed.
     class RevealForm : Form
     {
-        const double ShownOpacity = 0.99;
+        const double ShownOpacity = 0.998;
         public static bool FadeEnabled;          // Settings > THEME > Fade menus (FadeMenus=1); off = windows appear and go away at once
         public const int FadeInMs = 150;
         public const int FadeOutMs = 110;
@@ -13663,7 +16313,7 @@ namespace GameLauncher
     // over the same dim layer, with the same fade. It is only a picture: it never takes the focus and lets clicks fall through.
     class LaunchCardForm : RevealForm
     {
-        readonly string title;
+        string title;   // v2.80.6: can change while the card is up (SetTitle)
         readonly string gameName;
         readonly float k;
         readonly Font itemFont, titleFont, iconFont, hintFont;
@@ -13684,10 +16334,10 @@ namespace GameLauncher
             this.gameName = gameName ?? "";
             this.k = k;
             SetLogo(logo);
-            itemFont = new Font("Segoe UI", Math.Min(22f, 17f * Theme.TextScale));
-            titleFont = new Font("Segoe UI Semibold", Math.Min(20f, 14.5f * Theme.TextScale));
+            itemFont = AppFont.Make(AppFont.Regular, Math.Min(22f, 17f * Theme.TextScale));
+            titleFont = AppFont.Make(AppFont.Semibold, Math.Min(20f, 14.5f * Theme.TextScale));
             iconFont = new Font(Theme.IconFont, 19f * Math.Min(1.25f, Math.Max(1f, Theme.TextScale)));
-            hintFont = new Font("Segoe UI", Math.Min(15f, 12f * Theme.TextScale));
+            hintFont = AppFont.Make(AppFont.Regular, Math.Min(15f, 12f * Theme.TextScale));
             anim = new System.Windows.Forms.Timer();
             anim.Interval = 40;
             anim.Tick += delegate { if (IsHandleCreated) Invalidate(Rectangle.Ceiling(RectangleF.Inflate(SpinnerRect(), 4 * this.k, 4 * this.k))); };
@@ -13762,6 +16412,16 @@ namespace GameLauncher
             }
         }
 
+        // v2.80.6: what is happening now ("Starting Lossless Scaling", then "Launching" again); the spinner stays centred with it.
+        public void SetTitle(string t)
+        {
+            t = t ?? "";
+            if (t == title) return;
+            title = t;
+            titleW = TextRenderer.MeasureText(title, titleFont).Width;
+            if (IsHandleCreated) Invalidate();
+        }
+
         public bool HasLogo { get { return logo != null; } }
 
         // Tells the card what is happening to the logo while there is none (Fetching = spinner; NotFound / Error / NoKey = a short reason).
@@ -13773,7 +16433,7 @@ namespace GameLauncher
             {
                 switch (s)
                 {
-                    case ArtState.Fetching: h = "Fetching logo\u2026"; f = true; break;
+                    case ArtState.Fetching: h = "Fetching logo"; f = true; break;
                     case ArtState.NotFound: h = "No logo found"; break;
                     case ArtState.Error: h = "Couldn't fetch logo"; break;
                     case ArtState.NoKey: h = "Logo needs an API key"; break;
@@ -13980,14 +16640,32 @@ namespace GameLauncher
     }
 
     interface IPadDialog { void PadPress(PadBtn b); }
+    interface IPadScroll { void PadScroll(int rightStickY); }   // v2.99.5: a window that scrolls with the right stick
 
     // Segmented selector (pill with 2-4 options).
     class SegControl : Control, IPadControl
     {
         public string[] Options = new string[0];
         public int Sel;
+        public int[] Perm;   // v2.100.0: when the choices are shown sorted, Perm[shown position] = the stored index (config values and code keep their own numbering)
+        public int Val { get { return (Perm != null && Sel >= 0 && Sel < Perm.Length) ? Perm[Sel] : Sel; } }   // the stored index of the choice that is selected
         public event EventHandler Changed;
         int hot = -1;
+
+        // v2.100.0: choices shown in the order given by "order" (shown position -> stored index); origSel is the stored index that starts selected
+        public static SegControl Ordered(string[] names, int origSel, params int[] order)
+        {
+            SegControl sg = new SegControl();
+            sg.Options = new string[order.Length];
+            sg.Perm = order;
+            sg.Sel = 0;
+            for (int i = 0; i < order.Length; i++)
+            {
+                sg.Options[i] = names[order[i]];
+                if (order[i] == origSel) sg.Sel = i;
+            }
+            return sg;
+        }
 
         public SegControl()
         {
@@ -14025,7 +16703,11 @@ namespace GameLauncher
             if (Options.Length == 0) return;
             if (e.KeyCode == Keys.Left) { SetSel(Sel - 1); e.Handled = true; }
             else if (e.KeyCode == Keys.Right) { SetSel(Sel + 1); e.Handled = true; }
-            else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) { SetSel(Sel + 1 >= Options.Length ? 0 : Sel + 1); e.Handled = true; }
+            else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)   // v2.100.0: A / Enter flips a two-way choice; with more choices it does not step to the next one (Left / Right or a click do)
+            {
+                if (Options.Length == 2) SetSel(Sel == 0 ? 1 : 0);
+                e.Handled = true;
+            }
         }
 
         int Seg(Point p)
@@ -14170,7 +16852,7 @@ namespace GameLauncher
             base.OnKeyDown(e);
             if (e.KeyCode == Keys.Left) { SetSel(Sel < 0 ? 0 : Sel - 1); e.Handled = true; }
             else if (e.KeyCode == Keys.Right) { SetSel(Sel < 0 ? 0 : Sel + 1); e.Handled = true; }
-            else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) { SetSel(Sel + 1 >= Values.Length ? 0 : Sel + 1); e.Handled = true; }
+            else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) { e.Handled = true; }   // v2.100.0: no step to the next colour; Left / Right or a click choose
         }
 
         RectangleF Slot(int i)
@@ -14402,9 +17084,9 @@ namespace GameLauncher
         }
     }
 
-    class SettingsForm : RevealForm, IPadDialog
+    class SettingsForm : RevealForm, IPadDialog, IPadScroll
     {
-        class Lbl { public int Y; public int H; public string Text; public string Hint; public bool Header; public bool Grp; public int MaxW; public bool Card; public bool Warn; }
+        class Lbl { public int Y; public int H; public string Text; public string Hint; public bool Header; public bool Grp; public int MaxW; }   // v2.109.1: the Card / Warn fields went with the Xbox Mode card
 
         const int W = 640;
         readonly Settings cfg;
@@ -14421,23 +17103,201 @@ namespace GameLauncher
         Panel host;            // clips the scrolling content
         ScrollPane content;    // all rows live here
         int scrollY;
+        WheelFilter wheelFilter;            // v2.99.1: the mouse wheel scrolls wherever the pointer is over the options, whichever control has the focus
+        bool dragBar, dragPane, dragMoved;  // v2.99.1: the scroll bar (right edge) and the empty parts of a tab can be dragged with a finger or the mouse
+        int dragStartY, dragStartScroll;
         SegControl segDisplay, segText, segDim, segAfter, segLayout, segGlyph, segMode;
         Lbl lblPadHint, lblIntroHint, lblExitHint;     // row texts that name controller buttons (follow the chosen glyph set)
         SwatchControl swAccent;
         ToggleControl tglBackup;          // v2.59.0: Settings > Library > BACKUP > Automatic backup
         Lbl bkLbl;                        // the "Backup folder" row, its hint follows the switch
         LetterControl ltrExit;
-        ToggleControl tglPad, tglSound, tglDebug, tglTest, tglIntro, tglExit, tglHideLaunch, tglSteamGuard, tglScrim, tglFade, tglAuto, tglAutoUpd;
+        ToggleControl tglPauseLeave, tglAskPause, tglPad, tglSound, tglDebug, tglTest, tglDeep, tglIntro, tglExit, tglHideLaunch, tglSteamGuard, tglScrim, tglFade, tglAuto, tglAutoUpd, tglShadow, tglChime, tglPauseNav;
         InputPill key;
-        SBtn btnShow, btnTest, btnPick, btnClear, btnSave, btnCancel, btnExit, btnSetup, btnBackupOpen, btnRestore, btnGuide;
+        SBtn btnShow, btnTest, btnPick, btnClear, btnSave, btnCancel, btnExit, btnSetup, btnBackupOpen, btnRestore, btnGuide, btnAdmin;
         SBtn btnUpdate, btnRollback;      // v2.29.0: Settings > UPDATES
+        SBtn btnDisclaimer;                // v2.110.0: Settings > More > ABOUT > Disclaimer
         SBtn btnCoffee;                   // v2.31.0: Settings > ABOUT > Buy me a coffee
+        Lbl adminLbl;                     // v2.95.0: Settings > More > Restart as administrator (three presses)
+        const string AdminHintIdle = "For games that won't pause or close, and full Deep trace";
+        public Action<IWin32Window> LsGames;   // v2.101.0
+        public Func<int[]> CacheCounts;   // v2.122.0: capsules then logos, each: saved, not on SteamGridDB, failed, waiting
+        public Func<bool, int> CacheClear;   // true = logos; returns how many files could not be deleted
+        public Func<bool> CacheCanFetch;
+        SBtn btnCapClear, btnLogoClear;
+        Lbl capLbl, logoLbl;
+        System.Windows.Forms.Timer cacheTimer;
+        public Func<DeleteInfo> DelCounts;   // v2.124.0: Settings > Library > DELETE SHORTCUTS: what there is to delete
+        public Func<string, string, bool, DeleteResult> DelRun;   // kind (all, tab, dups, broken, hidden), the tab for "tab", true = only count what would happen
+        SBtn btnDelDup, btnDelTab, btnDelBroken, btnDelHidden, btnDelAll;
+        Lbl delDupLbl, delTabLbl, delHiddenLbl, delAllLbl;
+        System.Windows.Forms.Timer delTimer;   // runs fast only while the duplicate count is still being read
+
+        static string CacheText(int[] c, int at, bool haveKey)
+        {
+            string t = c[at].ToString(CultureInfo.InvariantCulture) + " saved";
+            if (c[at + 1] > 0) t += " \u00B7 " + c[at + 1].ToString(CultureInfo.InvariantCulture) + " not on SteamGridDB";
+            if (c[at + 2] > 0) t += " \u00B7 " + c[at + 2].ToString(CultureInfo.InvariantCulture) + " failed";
+            if (c[at + 3] > 0) t += " \u00B7 " + c[at + 3].ToString(CultureInfo.InvariantCulture) + (haveKey ? " waiting" : " need a working key");
+            return t;
+        }
+
+        void RefreshCacheRows()
+        {
+            try
+            {
+                if (IsDisposed || CacheCounts == null) return;
+                int[] c = CacheCounts();
+                bool have = CacheCanFetch == null || CacheCanFetch();
+                string cap = CacheText(c, 0, have), logo = CacheText(c, 4, have);
+                if (capLbl.Hint == cap && logoLbl.Hint == logo) return;
+                capLbl.Hint = cap; logoLbl.Hint = logo;
+                foreach (ScrollPane p in panes) p.Invalidate();
+            }
+            catch (Exception ex) { Log.Write("Artwork cache count: " + ex.Message); }
+        }
+
+        void ClearCachePress(bool logos)
+        {
+            if (CacheCounts == null || CacheClear == null) return;
+            Sfx.Select();
+            int at = logos ? 4 : 0;
+            int[] c = CacheCounts();
+            string what = logos ? "logos" : "capsules";
+            bool have = CacheCanFetch == null || CacheCanFetch();
+            string body = "Deletes " + c[at].ToString(CultureInfo.InvariantCulture) + " saved " + what + " and forgets which games had none. "
+                + (have ? "They download again now, and your artwork choices are kept." : "There is no working SteamGridDB key, so they CANNOT be downloaded again until you add one.")
+                + " This happens at once, even if you press Discard.";
+            if (!ConfirmForm.Ask(this, "Artwork cache", "Clear " + what + "?", body, "Clear", "Cancel", -1)) return;
+            int failed = CacheClear(logos);
+            RefreshCacheRows();
+            if (failed > 0)
+                ConfirmForm.Ask(this, "Artwork cache", "Some files were kept", failed.ToString(CultureInfo.InvariantCulture) + " file(s) were in use or protected. Try again in a moment.", "OK", "Close", -1);
+        }
+        // ---------------- v2.124.0: Settings > Library > DELETE SHORTCUTS
+        static string DelN(int n) { return n.ToString(CultureInfo.InvariantCulture); }
+
+        void RefreshDeleteRows()
+        {
+            try
+            {
+                if (IsDisposed || DelCounts == null || delAllLbl == null) return;
+                DeleteInfo d = DelCounts();
+                string dup = !d.DupsReady ? "Counting" : (d.Dups == 0 ? "None. No game is listed twice" : DelN(d.Dups) + (d.Dups == 1 ? " extra shortcut" : " extra shortcuts") + " of games you already have");
+                string tab;
+                if (d.Tabs.Count == 0) tab = "No shortcuts";
+                else
+                {
+                    List<string> parts = new List<string>();
+                    for (int i = 0; i < d.Tabs.Count && i < 4; i++) parts.Add(d.Tabs[i].Key + " " + DelN(d.Tabs[i].Value));
+                    tab = string.Join(" \u00B7 ", parts.ToArray());
+                    if (d.Tabs.Count > 4) tab += " \u00B7 +" + DelN(d.Tabs.Count - 4) + " more";
+                }
+                string hid = d.Hidden == 0 ? "None. Programs you removed from the list show here" : DelN(d.Hidden) + " hidden. Show them in the list again";
+                string all = (d.Total == 0 ? "No shortcuts" : DelN(d.Total) + (d.Total == 1 ? " shortcut" : " shortcuts"))
+                    + (d.Real > 0 ? " \u00B7 " + DelN(d.Real) + (d.Real == 1 ? " program is hidden, not deleted" : " programs are hidden, not deleted") : "");
+                if (!d.DupsReady && delTimer != null && !delTimer.Enabled) delTimer.Start();
+                if (d.DupsReady && delTimer != null && delTimer.Enabled) delTimer.Stop();
+                if (delDupLbl.Hint == dup && delTabLbl.Hint == tab && delHiddenLbl.Hint == hid && delAllLbl.Hint == all) return;
+                delDupLbl.Hint = dup; delTabLbl.Hint = tab; delHiddenLbl.Hint = hid; delAllLbl.Hint = all;
+                foreach (ScrollPane p in panes) p.Invalidate();
+            }
+            catch (Exception ex) { Log.Write("Delete shortcuts count: " + ex.Message); }
+        }
+
+        void DeletePress(string kind)
+        {
+            if (DelCounts == null || DelRun == null) return;
+            Sfx.Select();
+            string arg = null;
+            if (kind == "tab")
+            {
+                DeleteInfo di = DelCounts();
+                if (di.Tabs.Count == 0) { ConfirmForm.Ask(this, "Delete shortcuts", "Nothing to delete", "There are no shortcuts in the list.", "OK", "Close", -1); return; }
+                List<MenuEntry> menu = new List<MenuEntry>();
+                foreach (KeyValuePair<string, int> t0 in di.Tabs)
+                {
+                    string tabName = t0.Key;
+                    MenuEntry me = new MenuEntry();
+                    me.Glyph = "\uE74D";
+                    me.Text = tabName;
+                    me.Hint = DelN(t0.Value) + (t0.Value == 1 ? " game" : " games");
+                    me.Action = delegate { arg = tabName; };
+                    menu.Add(me);
+                }
+                MethodInvoker chosen = null;
+                using (GameMenuForm f = new GameMenuForm("Delete shortcuts from", false, menu, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
+                {
+                    using (Scrim.Over(this)) { f.ShowDialog(this); }
+                    chosen = f.Chosen;
+                }
+                if (chosen == null) return;
+                chosen();
+                if (arg == null) return;
+            }
+            DeleteResult pre = DelRun(kind, arg, true);
+            if (kind == "hidden")
+            {
+                if (pre.Shown == 0) { ConfirmForm.Ask(this, "Hidden games", "No hidden games", "Programs you remove from the list are only hidden, and show up here.", "OK", "Close", -1); return; }
+                DelRun(kind, arg, false);
+                RefreshDeleteRows();
+                return;
+            }
+            string sc = DelN(pre.Total) + (pre.Total == 1 ? " shortcut" : " shortcuts");
+            string tail = (pre.Hidden > 0 ? DelN(pre.Hidden) + (pre.Hidden == 1 ? " program (.exe) is only hidden, never deleted. " : " programs (.exe) are only hidden, never deleted. ") : "")
+                + (pre.Kept > 0 ? DelN(pre.Kept) + (pre.Kept == 1 ? " running game is left alone. " : " running games are left alone. ") : "");
+            if (pre.Total == 0)
+            {
+                string h0 = kind == "dups" ? "No duplicates" : (kind == "broken" ? "No broken shortcuts" : "Nothing to delete");
+                string b0 = kind == "dups" ? "No game is listed twice. Shortcuts count as the same game when they start the same thing."
+                    : (kind == "broken" ? "Every shortcut's game file was found. A drive that is not plugged in is not counted as missing." : "There are no shortcuts to delete here.");
+                ConfirmForm.Ask(this, "Delete shortcuts", h0, b0 + (pre.Kept > 0 ? " " + tail.Trim() : ""), "OK", "Close", -1);
+                return;
+            }
+            string head, body, yes = "Delete";
+            string safe = "A safety copy is saved first, so Restore shortcuts can bring them back. This happens at once, even if you press Discard.";
+            if (kind == "dups")
+            {
+                head = "Remove " + DelN(pre.Total) + (pre.Total == 1 ? " duplicate shortcut?" : " duplicate shortcuts?");
+                body = "Each game stays once: the favorite, the pinned one or the one played last. Only the extra shortcut files are deleted; the games are not touched. " + tail + safe;
+                yes = "Remove";
+            }
+            else if (kind == "broken")
+            {
+                head = "Delete " + sc + " with a missing game?";
+                body = "The game file they start is gone. Only the shortcut files are deleted. " + tail + safe;
+            }
+            else if (kind == "tab")
+            {
+                head = "Delete the " + sc + " from " + arg + "?";
+                body = "Their shortcut files are deleted from the Shortcuts folder; the games are not touched. " + tail + safe;
+            }
+            else
+            {
+                head = "Delete all " + sc + "?";
+                body = "Every shortcut file in the Shortcuts folder is deleted; the games are not touched. " + tail + safe;
+            }
+            if (!ConfirmForm.Ask(this, "Delete shortcuts", head, body, yes, "Cancel", -1)) return;
+            if (kind == "all" && !ConfirmForm.Ask(this, "Delete shortcuts", "Really delete everything?", "Last check: the list will be empty. Restore shortcuts (Settings > Library > Backup) can bring the files back from the safety copy.", "Yes, delete all", "Cancel", -1)) return;
+            DeleteResult r = DelRun(kind, arg, false);
+            RefreshDeleteRows();
+            RefreshCacheRows();
+            if (r.Failed > 0)
+                ConfirmForm.Ask(this, "Delete shortcuts", "Some were kept", DelN(r.Failed) + " shortcut(s) were in use or protected, so they are still there. Try again in a moment.", "OK", "Close", -1);
+        }
+
+        public Action<IWin32Window, bool> NoPauseGames;   // v2.111.0: the bool is the pause switch as it stands on screen
+        SBtn btnNoPause;
+        SBtn btnLsList;
+        ToggleControl tglBatt;   // v2.102.0: only on a PC with a battery
+        SBtn btnLs;                       // v2.87.0: Settings > More > LOSSLESS SCALING (v2.109.0: one press opens the notice)
+        Lbl lsLbl;
+        bool lsOn;
+        int lsPressTick;   // v2.109.0: time of the last press or key repeat (a held key and a double click count once)
         SBtn btnXb;                       // v2.55.0: Settings > More > XBOX MODE (v2.55.1: one button; moved from Play in v2.58.2)
-        Lbl xbLbl, xbCard;
+        Lbl xbLbl;
         bool xbBusy;
-        int xbPress;       // v2.55.5: presses so far on Turn on (it needs three in a row); Turn off / Finish are never locked
         int xbPressTick;   // time of the last press or key repeat (ignores a held key and a double-raised click)
-        int xbGen;         // changes every time the three-press window is re-armed or finished, so an older reset timer does nothing
         readonly Stopwatch swOpen = Stopwatch.StartNew();   // v2.55.7: how long opening Settings takes (detailed log only)
         Lbl updLbl, rbLbl;
         bool updBusy, updRetry;
@@ -14456,6 +17316,7 @@ namespace GameLauncher
         // Hidden option (Intro video): shown only after the secret key / pad combo.
         readonly List<Control> grpCtrls = new List<Control>();
         int grpTop, grpH, contentDesign;
+        const int SettingsViewMax = 440;   // v2.98.0: design pixels (scaled with Windows scaling); a longer tab scrolls
         bool grpShown;
         SBtn btnVid, btnVidClear;
         Lbl vidLbl;
@@ -14476,7 +17337,7 @@ namespace GameLauncher
         }
 
         void BeginTab(int i) { content = panes[i]; lbls = tabLbls[i]; cy = 16; }
-        void EndTab(int i) { tabH[i] = cy + 4; }
+        void EndTab(int i) { tabH[i] = cy + 14; }   // v2.99.3: a little air under the last row (was 4), so the last option is not flush with the edge
 
         void Row(string label, string hint, Control c, int cw, int ch, int rh)
         {
@@ -14508,7 +17369,7 @@ namespace GameLauncher
             cfg = c;
             Sfx.Warm();
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
             Text = "";   // v2.28.1: no title text; the version is in the ABOUT section at the bottom of this window
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -14532,6 +17393,9 @@ namespace GameLauncher
                 ScrollPane sp = new ScrollPane();
                 sp.PaintContent = delegate(Graphics pg) { PaintContent(pg, tix); };
                 sp.Visible = (ti == 0);
+                sp.MouseDown += PaneMouseDown;
+                sp.MouseMove += PaneMouseMove;
+                sp.MouseUp += PaneMouseUp;
                 panes[ti] = sp;
                 tabLbls[ti] = new List<Lbl>();
                 host.Controls.Add(sp);
@@ -14546,13 +17410,23 @@ namespace GameLauncher
             Row("Accent color", "The first swatch matches your background", swAccent, 300, 30, 40);
             segText = MakeSeg(new string[] { "Small", "Normal", "Large" }, cfg.TextSize == "Small" ? 0 : (cfg.TextSize == "Large" ? 2 : 1));
             Row("Text size", "Game names, header and menus", segText, 260, 30, 40);
+            tglShadow = new ToggleControl();
+            tglShadow.On = cfg.TextShadow;
+            Row("Text shadow", "A hint of shadow so text reads on busy pictures", tglShadow, 48, 26, 40);
             segMode = MakeSeg(new string[] { "Dark", "Light", "System" }, cfg.ColorMode == "Light" ? 1 : (cfg.ColorMode == "System" ? 2 : 0));
             Row("Color mode", "Dark, Light, or match Windows", segMode, 260, 30, 40);
-            segLayout = MakeSeg(new string[] { "Immersive", "Compact" }, cfg.Layout == "Compact" ? 1 : 0);
-            Row("Layout", "Compact shows more games at once", segLayout, 260, 30, 40);
+            segLayout = SegControl.Ordered(new string[] { "Immersive", "Spotlight", "Marquee" }, AppInfo.LayoutIndex(cfg.Layout), 0, 2, 1);
+            Row("Layout", "How Home looks", segLayout, 320, 30, 40);
+            if ((SystemInformation.PowerStatus.BatteryChargeStatus & BatteryChargeStatus.NoSystemBattery) == 0)
+            {
+                tglBatt = new ToggleControl();
+                tglBatt.On = cfg.BatteryPercent;
+                tglBatt.Changed += delegate { Sfx.Tick(); };
+                Row("Battery percentage", "Shows the number beside the battery icon", tglBatt, 48, 26, 40);
+            }
 
             Head("BACKGROUND AND MENUS");
-            btnPick = MakeBtn("Choose\u2026", false);
+            btnPick = MakeBtn("Choose", false);
             btnClear = MakeBtn("Clear", false);
             int rh = 60;
             lbls.Add(new Lbl { Y = cy, H = rh, Text = "Background", Hint = "A picture behind your games", MaxW = (W - 28 - 72 - 8 - 100) - 14 - 92 - 12 - 28 });
@@ -14564,67 +17438,29 @@ namespace GameLauncher
             content.Controls.Add(btnPick);
             content.Controls.Add(btnClear);
             cy += rh;
-            segDim = MakeSeg(new string[] { "Light", "Medium", "Strong" }, cfg.BgDim);
-            Row("Background dimming", "Keeps covers easy to see", segDim, 260, 30, 40);
+            segDim = MakeSeg(new string[] { "Off", "Light", "Medium", "Strong" }, cfg.BgDim + 1);
+            Row("Background darkness", "Off = no shading at all", segDim, 300, 30, 40);
             tglScrim = new ToggleControl();
             tglScrim.On = cfg.DimDialogs;
-            Row("Dim behind menus", "Darkens the screen behind open menus", tglScrim, 48, 26, 40);
+            Row("Darken behind menus", "Shades the screen while a menu is open", tglScrim, 48, 26, 40);
             tglFade = new ToggleControl();
             tglFade.On = cfg.FadeMenus;
             Row("Fade menus", "Menus and windows fade in and out", tglFade, 48, 26, 40);
-
-            EndTab(0);
-
-            BeginTab(1);
-            Head("BEHAVIOR");
-            segDisplay = MakeSeg(new string[] { "Windowed", "Fullscreen" }, cfg.DisplayMode == "Fullscreen" ? 1 : 0);
-            Row("Display mode", "Fullscreen or windowed. F11 also switches", segDisplay, 260, 30, 40);
-            segAfter = MakeSeg(new string[] { "Keep open", "Minimize", "Close" }, cfg.AfterLaunch == "Minimize" ? 1 : (cfg.AfterLaunch == "Close" ? 2 : 0));
-            Row("After launching a game", "Minimize comes back when the game closes", segAfter, 260, 30, 40);
-            tglExit = new ToggleControl();
-            tglExit.On = cfg.ExitCombo;
-            Row("Exit game shortcut", Glyphs.ExitHint(gSel, cfg.ExitKey), tglExit, 154, 26, 40);
-            lblExitHint = lbls[lbls.Count - 1];
-            ltrExit = new LetterControl(cfg.ExitKey);
-            ltrExit.SetBounds(tglExit.Left, tglExit.Top - S(2), S(96), S(30));
-            tglExit.Left += S(106); tglExit.Width = S(48);
-            content.Controls.Add(ltrExit);
-            tglAuto = new ToggleControl();
-            tglAuto.On = cfg.StartWithWindows;
-            Row("Start with Windows", "Opens as soon as your desktop is ready", tglAuto, 48, 26, 40);
-
-            Head("GAMES AND LAUNCHERS");
-            tglHideLaunch = new ToggleControl();
-            tglHideLaunch.On = cfg.HideLaunchers;
-            Row("Hide launcher windows", "Keeps Steam, Epic and other launcher windows out of the way", tglHideLaunch, 48, 26, 40);
-            tglSteamGuard = new ToggleControl();
-            tglSteamGuard.On = cfg.BlockSteamInput;
-            Row("Block Steam Input double presses", "Steam can make one controller press arrive twice. This ignores the extra one", tglSteamGuard, 48, 26, 40);
-
-            EndTab(1);
-
-            BeginTab(2);
-            Head("CONTROLLER");
-            tglPad = new ToggleControl();
-            tglPad.On = cfg.Gamepad;
-            Row("Game controller", PadHint(gSel), tglPad, 48, 26, 40);
-            lblPadHint = lbls[lbls.Count - 1];
-            segGlyph = MakeSeg((string[])Glyphs.Names.Clone(), gSel);
-            Row("Button icons", "Match your controller's style", segGlyph, 330, 30, 40);
-            btnGuide = MakeBtn("Show\u2026", false);   // v2.60.0
-            Row("Controls guide", "Also: hold L3 + R3 on the launcher, or press F1", btnGuide, 100, 30, 40);
 
             Head("SOUND AND INTRO");
             tglSound = new ToggleControl();
             tglSound.On = cfg.Sounds;
             Row("Interface sounds", "A soft tick as you move around", tglSound, 48, 26, 40);
+            tglChime = new ToggleControl();   // v2.123.0; v2.125.0: moved here from More > Lossless Scaling, so every sound is in one place
+            tglChime.On = cfg.ScalerChime;
+            Row("Sound when scaling starts", "A soft chime when Lossless Scaling starts scaling a game", tglChime, 48, 26, 40);
             tglIntro = new ToggleControl();
             tglIntro.On = cfg.IntroEnabled;
             Row("Play intro video", IntroHint(gSel), tglIntro, 48, 26, 40);
             lblIntroHint = lbls[lbls.Count - 1];
             // Intro video row (always visible now; the old secret combo is no longer needed)
             grpTop = cy;
-            btnVid = MakeBtn("Choose\u2026", false);
+            btnVid = MakeBtn("Choose", false);
             btnVidClear = MakeBtn("Reset", false);
             vidLbl = new Lbl { Y = cy, H = 44, Text = "Intro video", Hint = VideoHint(cfg.IntroVideo), Grp = true, MaxW = pickX - 12 - 28 };
             lbls.Add(vidLbl);
@@ -14637,6 +17473,61 @@ namespace GameLauncher
             cy += 44;
             grpH = cy - grpTop;
 
+            EndTab(0);
+
+            BeginTab(1);
+            Head("BEHAVIOR");
+            segDisplay = SegControl.Ordered(new string[] { "Windowed", "Fullscreen" }, cfg.DisplayMode == "Fullscreen" ? 1 : 0, 1, 0);
+            Row("Display mode", "Fullscreen or windowed. Press F11 to switch quickly", segDisplay, 260, 30, 40);
+            segAfter = SegControl.Ordered(new string[] { "Keep open", "Minimize", "Close" }, cfg.AfterLaunch == "Minimize" ? 1 : (cfg.AfterLaunch == "Close" ? 2 : 0), 2, 0, 1);
+            Row("After launching a game", AfterHint(segAfter.Val), segAfter, 260, 30, 40);
+            Lbl afterLbl = lbls[lbls.Count - 1];
+            tglExit = new ToggleControl();
+            tglExit.On = cfg.ExitCombo;
+            Row("Return to launcher", Glyphs.ExitHint(gSel, cfg.ExitKey), tglExit, 154, 26, 40);
+            lblExitHint = lbls[lbls.Count - 1];
+            ltrExit = new LetterControl(cfg.ExitKey);
+            ltrExit.SetBounds(tglExit.Left, tglExit.Top - S(2), S(96), S(30));
+            tglExit.Left += S(106); tglExit.Width = S(48);
+            content.Controls.Add(ltrExit);
+            tglAuto = new ToggleControl();
+            tglAuto.On = cfg.StartWithWindows;
+            Row("Start with Windows", "Also removes the startup delay for your other startup apps", tglAuto, 48, 26, 40);
+
+            tglHideLaunch = new ToggleControl();
+            tglHideLaunch.On = cfg.HideLaunchers;
+            Row("Hide launcher windows", HideHint(segAfter.Val), tglHideLaunch, 48, 26, 40);
+            Lbl hideLbl = lbls[lbls.Count - 1];
+
+            Head("PAUSING GAMES");   // v2.78.3: everything about pausing in one place; v2.95.0: moved here from Play (freezing a game can upset online and anti-cheat games)
+            tglPauseLeave = new ToggleControl();
+            tglPauseLeave.On = cfg.PauseOnLeave;
+            Row("Pause the game when I leave it", PauseHint(segAfter.Val), tglPauseLeave, 48, 26, 40);
+            Lbl pauseLbl = lbls[lbls.Count - 1];
+            tglAskPause = new ToggleControl();
+            tglAskPause.On = cfg.AskBeforePause;
+            Row("Ask before pausing another game", "When you start a game while another is open. Off: the open game pauses without asking", tglAskPause, 48, 26, 40);
+            btnNoPause = MakeBtn("View", false);   // v2.111.0
+            Row("Games not paused", "Pick games that are never paused. Known online games are listed, but not all", btnNoPause, 100, 30, 44);
+            btnNoPause.Click += delegate { if (NoPauseGames != null) NoPauseGames(this, tglPauseLeave.On); };
+
+            EndTab(1);
+
+            BeginTab(2);
+            Head("CONTROLLER");
+            tglPad = new ToggleControl();
+            tglPad.On = cfg.Gamepad;
+            Row("Game controller", PadHint(gSel), tglPad, 48, 26, 40);
+            lblPadHint = lbls[lbls.Count - 1];
+            segGlyph = SegControl.Ordered((string[])Glyphs.Names.Clone(), gSel, 0, 3, 2, 1);
+            Row("Button icons", "Match your controller's style", segGlyph, 330, 30, 40);
+            btnGuide = MakeBtn("Show", false);   // v2.60.0
+            Row("Controls guide", "Also: hold L3 + R3 on the launcher, or press F1", btnGuide, 100, 30, 40);
+
+            tglSteamGuard = new ToggleControl();
+            tglSteamGuard.On = cfg.BlockSteamInput;
+            Row("Fix double button presses", "For Steam: stops one controller press counting twice", tglSteamGuard, 48, 26, 40);
+
             EndTab(2);
 
             BeginTab(3);
@@ -14644,7 +17535,7 @@ namespace GameLauncher
             key = new InputPill();
             key.Box.Text = cfg.ApiKey;
             key.Box.UseSystemPasswordChar = true;
-            key.Box.Font = new Font("Segoe UI", 10f);
+            key.Box.Font = AppFont.Make(AppFont.Regular, 10f);
             btnShow = MakeBtn("Show", false);
             btnTest = MakeBtn("Test", false);
             lbls.Add(new Lbl { Y = cy, H = 44, Text = "SteamGridDB API key", Hint = "Needed to download cover art", MaxW = 190 });
@@ -14689,61 +17580,118 @@ namespace GameLauncher
             content.Controls.Add(lblStatus);
             cy += 26;
 
+            Head("ARTWORK CACHE");   // v2.122.0
+            btnCapClear = MakeBtn("Clear", false);
+            Row("Capsules", "Counting", btnCapClear, 100, 30, 44);
+            capLbl = lbls[lbls.Count - 1];
+            btnLogoClear = MakeBtn("Clear", false);
+            Row("Logos", "Counting", btnLogoClear, 100, 30, 44);
+            logoLbl = lbls[lbls.Count - 1];
+            tglPauseNav = new ToggleControl();   // v2.123.1
+            tglPauseNav.On = cfg.PauseNavOnFetch;
+            Row("Pause input while art downloads", "Blocks the launcher until downloads finish. Ctrl+Q still exits", tglPauseNav, 48, 26, 40);
+
             Head("SETUP");
-            btnSetup = MakeBtn("Run\u2026", false);
+            btnSetup = MakeBtn("Run", false);
             Row("Setup wizard", "Walk through the welcome setup again", btnSetup, 100, 30, 40);
 
             Head("BACKUP");   // v2.57.1
             tglBackup = new ToggleControl();   // v2.59.0
             tglBackup.On = cfg.AutoBackupOn;
-            Row("Automatic backup", "Copies your shortcuts once a day at start-up. Off: only before a repair or restore", tglBackup, 48, 26, 44);
-            btnBackupOpen = MakeBtn("Open\u2026", false);
+            Row("Automatic backup", "Backs up shortcuts and settings, including your API key. Keep it private", tglBackup, 48, 26, 44);
+            btnBackupOpen = MakeBtn("Open", false);
             Row("Backup folder", BackupHint(cfg.AutoBackupOn), btnBackupOpen, 100, 30, 44);
             bkLbl = lbls[lbls.Count - 1];
-            btnRestore = MakeBtn("Restore\u2026", false);
-            Row("Restore shortcuts", "Put your shortcuts back from an earlier copy. Nothing is deleted", btnRestore, 100, 30, 44);
+            btnRestore = MakeBtn("Restore", false);
+            Row("Restore shortcuts", "Restores shortcuts from a backup. Changed ones are replaced, newer ones stay", btnRestore, 100, 30, 44);
+
+            Head("DELETE SHORTCUTS");   // v2.124.0: a safety copy is saved first; the hints count live
+            btnDelDup = MakeBtn("Remove", false);
+            Row("Duplicates", "Counting", btnDelDup, 100, 30, 44);
+            delDupLbl = lbls[lbls.Count - 1];
+            btnDelTab = MakeBtn("Choose", false);
+            Row("By tab", "Counting", btnDelTab, 100, 30, 44);
+            delTabLbl = lbls[lbls.Count - 1];
+            btnDelBroken = MakeBtn("Check", false);
+            Row("Broken shortcuts", "Shortcuts whose game is missing. You'll be asked first", btnDelBroken, 100, 30, 44);
+            btnDelHidden = MakeBtn("Show", false);
+            Row("Hidden games", "Counting", btnDelHidden, 100, 30, 44);
+            delHiddenLbl = lbls[lbls.Count - 1];
+            btnDelAll = MakeBtn("Delete", false);
+            Row("All shortcuts", "Counting", btnDelAll, 100, 30, 44);
+            delAllLbl = lbls[lbls.Count - 1];
 
             EndTab(3);
 
             BeginTab(4);
-            Head("TROUBLESHOOTING");
-            tglTest = new ToggleControl();
-            tglTest.On = cfg.TestLog;
-            Row("Startup self-check", "Checks everything at start and writes a report to log.txt", tglTest, 48, 26, 40);
-            tglDebug = new ToggleControl();
-            tglDebug.On = cfg.Debug || cfg.Perf;
-            Row("Detailed log", "Records every button and event in log.txt. Turn off when done", tglDebug, 48, 26, 40);
+            segAfter.Changed += delegate
+            {
+                afterLbl.Hint = AfterHint(segAfter.Val); hideLbl.Hint = HideHint(segAfter.Val); pauseLbl.Hint = PauseHint(segAfter.Val);
+                foreach (ScrollPane p in panes) p.Invalidate();
+            };
 
-            Head("UPDATES");
-            tglAutoUpd = new ToggleControl();   // v2.41.0
-            tglAutoUpd.On = cfg.AutoUpdateCheck;
-            Row("Check automatically", "Looks for a new version once a day and shows a dot on Settings. Off: only when you open Settings", tglAutoUpd, 48, 26, 40);
-            btnUpdate = MakeBtn("Update\u2026", true);
-            Row("Updates", "Checking GitHub\u2026", btnUpdate, 100, 30, 44);
-            updLbl = lbls[lbls.Count - 1];
-            btnUpdate.Visible = false;   // only shown when there is a new release (or the check failed and can be retried)
-            btnRollback = MakeBtn("Roll back\u2026", false);
-            Row("Rollback", "Checking GitHub\u2026", btnRollback, 100, 30, 44);
-            rbLbl = lbls[lbls.Count - 1];
-            btnRollback.Visible = false;
-
-            Head("XBOX MODE");   // v2.58.2: moved here from the Play tab
-            int xbH = XboxCardHeight();
-            lbls.Add(new Lbl { Y = cy, H = xbH, Card = true, Text = "", Hint = "" });
-            xbCard = lbls[lbls.Count - 1];
-            cy += xbH + 8;
-            btnXb = MakeBtn("Turn on\u2026", true);
+            Head("XBOX MODE");   // v2.58.2: moved here from the Play tab; v2.109.0: no information card, the notice opens when Turn on is pressed
+            btnXb = MakeBtn("Turn on", true);
             Row("Xbox Mode: Off", "", btnXb, 100, 30, 44);
             xbLbl = lbls[lbls.Count - 1];
             long xbT = swOpen.ElapsedMilliseconds;
             XboxState(null);
-            Log.Debug("Settings: Xbox section read in " + (swOpen.ElapsedMilliseconds - xbT) + " ms, card " + xbH + " design px");
+            Log.Debug("Settings: Xbox section read in " + (swOpen.ElapsedMilliseconds - xbT) + " ms");
+
+            Head("LOSSLESS SCALING");   // v2.79.0: only for people who bought it on Steam; v2.87.0: moved here, after XBOX MODE, with three presses and a notice
+            SteamLib.Forget(SteamLib.LosslessScalingAppId);
+            lsOn = cfg.UseScaler;
+            btnLs = MakeBtn("Turn on", true);
+            Row("Lossless Scaling: Off", "", btnLs, 100, 30, 44);
+            lsLbl = lbls[lbls.Count - 1];
+            LsState();
+            if (cfg.UseScaler)
+            {
+                btnLsList = MakeBtn("View", false);
+                Row("Games using it", "Change each game's settings, or turn all off and reset", btnLsList, 100, 30, 44);
+                btnLsList.Click += delegate { if (LsGames != null) LsGames(this); };
+            }
+
+            Head("TROUBLESHOOTING");
+            tglTest = new ToggleControl();
+            tglTest.On = cfg.TestLog;
+            Row("Startup self-check", "Writes a report to log.txt with window titles. Review it before sharing", tglTest, 48, 26, 40);
+            tglDebug = new ToggleControl();
+            tglDebug.On = cfg.Debug || cfg.Perf;
+            Row("Detailed log", "Saves button presses and window titles to log.txt. Review before sharing", tglDebug, 48, 26, 40);
+            tglDeep = new ToggleControl();   // v2.92.0
+            tglDeep.On = cfg.DeepTrace;
+            Row("Deep trace", "Saves window titles and program details. Review before sharing", tglDeep, 48, 26, 40);
+            if (!Deep.IsElevated)
+            {
+                btnAdmin = MakeBtn("Restart", false);
+                Row("Restart as administrator", AdminHintIdle, btnAdmin, 100, 30, 44);
+                adminLbl = lbls[lbls.Count - 1];
+                btnAdmin.Click += delegate { AdminPress(); };
+            }
+
+            Head("UPDATES");
+            tglAutoUpd = new ToggleControl();   // v2.41.0
+            tglAutoUpd.On = cfg.AutoUpdateCheck;
+            Row("Check automatically", "Checks once a day and shows a dot. Nothing installs on its own", tglAutoUpd, 48, 26, 40);
+            btnUpdate = MakeBtn("Update", true);
+            Row("Updates", "Checking GitHub", btnUpdate, 100, 30, 44);
+            updLbl = lbls[lbls.Count - 1];
+            btnUpdate.Visible = false;   // only shown when there is a new release (or the check failed and can be retried)
+            btnRollback = MakeBtn("Roll back", false);
+            Row("Rollback", "Checking GitHub", btnRollback, 100, 30, 44);
+            rbLbl = lbls[lbls.Count - 1];
+            btnRollback.Visible = false;
 
             Head("ABOUT");
+            btnDisclaimer = MakeBtn("Disclaimer", false);   // v2.110.0: the version row carries the Disclaimer button, Support has its own row (the coffee button stays the last stop)
+            Row("GameLauncher", AppInfo.Full, btnDisclaimer, 130, 30, 44);
             btnCoffee = MakeBtn("Buy me a coffee", false);
-            Row("GameLauncher", AppInfo.Full, btnCoffee, 130, 30, 44);
+            Row("Support the project", "Optional. Opens a page in your browser", btnCoffee, 130, 30, 44);
 
             EndTab(4);
+            content = panes[0];   // v2.99.6: the tabs are built one after another, so "content" was left on the LAST tab (More) when the window opened on the first one: scrolling, the wheel, the drag and the height fit all worked on the wrong, hidden pane until a tab was switched
+            lbls = tabLbls[0];
             grpShown = true;
             contentDesign = 0;
             for (int ti3 = 0; ti3 < tabH.Length; ti3++) contentDesign = Math.Max(contentDesign, tabH[ti3]);   // the window is as tall as the longest tab, so it never resizes when you switch
@@ -14752,7 +17700,7 @@ namespace GameLauncher
             float scl = Native.Dpi(this) / 96f;
             int chrome = SystemInformation.CaptionHeight + 2 * SystemInformation.FixedFrameBorderSize.Height + 24;
             int availDesign = (int)((wa.Height - chrome) / scl);
-            int viewDesign = Math.Min(contentDesign, Math.Max(200, availDesign - footH - TabBar));   // shorter than the content = it scrolls
+            int viewDesign = Math.Min(Math.Min(contentDesign, SettingsViewMax), Math.Max(200, availDesign - footH - TabBar));   // shorter than the content = it scrolls
             host.SetBounds(1, S(TabBar), S(W) - 2, S(viewDesign));
             for (int pi = 0; pi < panes.Length; pi++) panes[pi].SetBounds(0, 0, S(W) - 2, S(tabH[pi]));
             footY = TabBar + viewDesign + 13;
@@ -14776,14 +17724,34 @@ namespace GameLauncher
                 btnShow.Text = hidden ? "Hide" : "Show";
             };
             btnTest.Click += delegate { TestKey(); };
+            btnCapClear.Click += delegate { ClearCachePress(false); };
+            btnLogoClear.Click += delegate { ClearCachePress(true); };
+            foreach (Control cc in new Control[] { btnCapClear, btnLogoClear })
+                cc.GotFocus += delegate(object so, EventArgs ea) { Sfx.Tick(); EnsureVisible(so as Control); };
+            cacheTimer = new System.Windows.Forms.Timer();
+            cacheTimer.Interval = 1000;
+            cacheTimer.Tick += delegate { RefreshCacheRows(); RefreshDeleteRows(); };
+            delTimer = new System.Windows.Forms.Timer();   // v2.124.0: while the duplicate count is "Counting", look again every 0.15 s (each look reads a few shortcuts)
+            delTimer.Interval = 150;
+            delTimer.Tick += delegate { RefreshDeleteRows(); };
+            Shown += delegate { RefreshCacheRows(); RefreshDeleteRows(); cacheTimer.Start(); };
+            FormClosed += delegate { cacheTimer.Stop(); cacheTimer.Dispose(); delTimer.Stop(); delTimer.Dispose(); };
             btnSetup.Click += delegate { RunSetupRequested = true; Sfx.Select(); Commit(); };
             btnGuide.Click += delegate { ShowGuideRequested = true; Sfx.Select(); Commit(); };   // v2.60.0
             btnBackupOpen.Click += delegate { Sfx.Select(); OpenBackupFolder(); };   // v2.57.1
             btnRestore.Click += delegate { Sfx.Select(); RestoreBackup(); };
+            btnDelDup.Click += delegate { DeletePress("dups"); };   // v2.124.0
+            btnDelTab.Click += delegate { DeletePress("tab"); };
+            btnDelBroken.Click += delegate { DeletePress("broken"); };
+            btnDelHidden.Click += delegate { DeletePress("hidden"); };
+            btnDelAll.Click += delegate { DeletePress("all"); };
             btnUpdate.Click += delegate { OnUpdateClick(); };
             btnCoffee.Click += delegate { Sfx.Select(); OpenSupportPage(); };
+            btnDisclaimer.Click += delegate { Sfx.Select(); DisclaimerForm.Open(this); };   // v2.110.0
             btnXb.Click += delegate { XboxPress(); };
-            btnXb.DoubleClick += delegate { XboxPress(); };   // a fast second click of the mouse arrives as DoubleClick, not Click
+            btnXb.DoubleClick += delegate { XboxPress(); };
+            btnLs.Click += delegate { LsPress(); };
+            btnLs.DoubleClick += delegate { LsPress(); };   // a fast second click of the mouse arrives as DoubleClick, not Click
             Activated += delegate { if (!xbBusy) XboxState(null); };   // v2.55.4: back from Windows Settings
             btnRollback.Click += delegate { Sfx.Select(); InstallRelease(Updater.Last != null ? Updater.Last.Previous : null, true); };
             Log.Debug("Settings: built in " + swOpen.ElapsedMilliseconds + " ms");
@@ -14811,15 +17779,22 @@ namespace GameLauncher
             LoadThumb(string.IsNullOrEmpty(cfg.Background) ? null : Path.Combine(Paths.AppDir, cfg.Background));
             swAccent.WallColor = Backdrop.Dominant;
             ActiveControl = swAccent;
-            Control[] focusables = { segDisplay, segMode, segText, segLayout, segDim, segAfter, swAccent, tglPad, segGlyph, btnGuide, tglSound, tglExit, ltrExit, tglAuto, tglHideLaunch, tglSteamGuard, btnXb, tglIntro, tglScrim, tglFade, btnPick, btnClear, btnVid, btnVidClear, btnShow, btnTest, key.Box, btnSetup, btnBackupOpen, btnRestore, tglBackup, tglAutoUpd, btnUpdate, btnRollback, tglTest, tglDebug, btnCoffee, btnSave, btnCancel, btnExit };
+            Control[] focusables = { segDisplay, segMode, segText, segLayout, segDim, segAfter, swAccent, tglPad, segGlyph, btnGuide, tglSound, tglExit, ltrExit, tglAuto, tglHideLaunch, tglSteamGuard, tglPauseLeave, tglAskPause, btnXb, btnLs, tglChime, tglPauseNav, tglIntro, tglShadow, tglScrim, tglFade, btnPick, btnClear, btnVid, btnVidClear, btnShow, btnTest, key.Box, btnSetup, btnBackupOpen, btnRestore, btnDelDup, btnDelTab, btnDelBroken, btnDelHidden, btnDelAll, tglBackup, tglAutoUpd, btnUpdate, btnRollback, tglTest, tglDebug, btnDisclaimer, btnCoffee, btnSave, btnCancel, btnExit };
             foreach (Control fc in focusables) fc.GotFocus += delegate(object so, EventArgs ea) { Sfx.Tick(); EnsureVisible(so == key.Box ? key : so as Control); };
+            foreach (Control fc in new Control[] { tglDeep, btnAdmin, btnNoPause, btnLsList, tglBatt })   // v2.95.0: these two had no focus sound and did not scroll into view
+                if (fc != null) fc.GotFocus += delegate(object so, EventArgs ea) { Sfx.Tick(); EnsureVisible(so as Control); };
             foreach (SegControl sg in new SegControl[] { segDisplay, segText, segMode, segLayout, segDim, segAfter }) sg.Changed += delegate { Sfx.Tick(); };
             segGlyph.Changed += delegate { Sfx.Tick(); GlyphTexts(); };
             ltrExit.Changed += delegate { Sfx.Tick(); GlyphTexts(); };
             tglPad.Changed += delegate { Sfx.Tick(); };
             tglExit.Changed += delegate { Sfx.Tick(); };
             tglHideLaunch.Changed += delegate { Sfx.Tick(); };
+            tglPauseLeave.Changed += delegate { Sfx.Tick(); };
+            tglAskPause.Changed += delegate { Sfx.Tick(); };
             tglSteamGuard.Changed += delegate { Sfx.Tick(); };
+            tglShadow.Changed += delegate { Sfx.Tick(); };
+            tglPauseNav.Changed += delegate { Sfx.Tick(); };
+            tglChime.Changed += delegate { if (tglChime.On) Sfx.Hooked(); else Sfx.Tick(); };   // v2.123.0: turning it on plays it once, so you know the sound
             tglScrim.Changed += delegate { Sfx.Tick(); };
             tglFade.Changed += delegate { Sfx.Tick(); };
             tglAuto.Changed += delegate { Sfx.Tick(); };
@@ -14828,6 +17803,7 @@ namespace GameLauncher
             tglIntro.Changed += delegate { Sfx.Tick(); };
             tglDebug.Changed += delegate { Sfx.Tick(); };
             tglTest.Changed += delegate { Sfx.Tick(); };
+            tglDeep.Changed += delegate { Sfx.Tick(); };
             tglSound.Changed += delegate { Sfx.Enabled = tglSound.On; Sfx.Tick(); };   // hear it straight away; cancelling restores the saved value
             swAccent.Changed += delegate { Sfx.Tick(); content.Invalidate(); };
             segDim.Changed += delegate { content.Invalidate(); };
@@ -14853,15 +17829,20 @@ namespace GameLauncher
             return "A short video when the launcher starts. Any key, click or " + Glyphs.Text("A", st) + " / " + Glyphs.Text("B", st) + " / " + Glyphs.Text("Start", st) + " skips it";
         }
 
+        // v2.96.0: segment 2 = Close, where the launcher is gone and these cannot work
+        static string AfterHint(int sel) { return sel == 2 ? "No pausing or hiding launchers" : (sel == 1 ? "Comes back when the game closes" : "The launcher stays open"); }
+        static string HideHint(int sel) { return sel == 2 ? "Not used while After launching is Close" : "Keeps Steam, Epic and others out of the way"; }
+        static string PauseHint(int sel) { return sel == 2 ? "Not used while After launching is Close" : "Online games may disconnect. Turn off for those"; }
+
         static string PadHint(int st)
         {
-            return Glyphs.Text("A", st) + " launch, " + Glyphs.Text("X", st) + " favorite, " + Glyphs.Text("Start", st) + " menu, " + Glyphs.Text("Y", st) + " sort, " + Glyphs.Text("Back", st) + " settings";
+            return "Use a controller in the launcher";
         }
 
         // The glyph choice changed: the texts that name buttons and the hint line at the bottom follow it at once (nothing is saved until Save).
         void GlyphTexts()
         {
-            int st = segGlyph.Sel;
+            int st = segGlyph.Val;
             if (lblPadHint != null) lblPadHint.Hint = PadHint(st);
             if (lblIntroHint != null) lblIntroHint.Hint = IntroHint(st);
             if (lblExitHint != null) lblExitHint.Hint = Glyphs.ExitHint(st, ltrExit.Letter);
@@ -14877,7 +17858,7 @@ namespace GameLauncher
             float scl = Native.Dpi(this) / 96f;
             int chrome = SystemInformation.CaptionHeight + 2 * SystemInformation.FixedFrameBorderSize.Height + 24;
             int availDesign = (int)((wa.Height - chrome) / scl);
-            int viewDesign = Math.Min(contentDesign, Math.Max(200, availDesign - footH - TabBar));
+            int viewDesign = Math.Min(Math.Min(contentDesign, SettingsViewMax), Math.Max(200, availDesign - footH - TabBar));
             host.SetBounds(1, S(TabBar), S(W) - 2, S(viewDesign));
             content.SetBounds(0, -scrollY, S(W) - 2, S(tabH[curTab]));
             footY = TabBar + viewDesign + 13;
@@ -14889,52 +17870,86 @@ namespace GameLauncher
 
         // ---------------- Xbox Mode home app (v2.55.0)
 
-        // v2.58.2: the card texts live here so that XboxState shows them and XboxCardHeight measures the same words.
-        const string XbHintOff = "Adds GameLauncher to the Xbox home app list in Windows. Your current settings are saved first, and put back when you turn it off. "
-            + "A spare backup is kept in your AppData folder until then. Windows asks for administrator permission.";
+        // v2.109.0: the Xbox Mode texts. The notice is shown when Turn on is pressed (not before), with Cancel selected.
+        const string XbHeadOn = "Before you turn on Xbox Mode";
+        const string XbBodyOn = "This adds GameLauncher to the Xbox home app list. Windows asks for administrator permission, Developer Mode is switched on briefly and put back, and GameLauncher is registered with Windows. "
+            + "Independent tool, not endorsed by Microsoft. Use at your own risk, with no warranty. Turn Xbox Mode off before you move or delete this folder. Turning it on means you accept this.";
         const string XbHintHalf = "Press Finish to put your Windows settings back. Do not move or delete this folder until it is done.";
-        const string XbHintTail = "Turn Xbox Mode off before you move or delete this folder. The spare backup in your AppData folder is removed when you turn it off.";
-        const string XbHintActive = "GameLauncher is your Xbox home app. " + XbHintTail;
-        const string XbHintStep = "Open Windows Settings > Gaming > Xbox mode > Choose home app, and pick GameLauncher. " + XbHintTail;
         static string XbHintOther(string folder) { return "Xbox Mode was turned on from " + folder + ". Turn it off, then turn it on again here."; }
-        static string XbHintNone()
+
+        // v2.96.0: one dialog that says why (Cancel is the default) instead of three presses.
+        void AdminPress()
         {
-            return "Xbox Mode needs Windows 11 version 24H2 or later (build " + XboxHome.MinBuild + " or newer). This PC runs build " + XboxHome.WindowsBuild
-                + ", so it cannot be turned on here. Nothing was changed.";
+            MainForm main = Owner as MainForm;
+            if (main != null && main.RunningNames().Count > 0)
+            {
+                adminLbl.Hint = "Close your games first, then try again";
+                content.Invalidate();
+                return;
+            }
+            if (!ConfirmForm.Ask(this, "Restart as administrator", "Restart as administrator?",
+                "Use this if a game won't pause or close, or for a full Deep trace. Windows asks for permission. "
+                + "While the launcher runs as administrator, games you start may too, and drag and drop from Explorer won't work. "
+                + "This gives a program full control of this PC, so use it at your own risk. Exit the launcher to go back.",
+                "Restart", "Cancel", -1)) return;
+            Log.Write("Settings: restart as administrator (confirmed)");
+            string why;
+            while (!Deep.RestartElevated(out why))
+            {
+                adminLbl.Hint = "Windows refused. The launcher was not restarted";
+                content.Invalidate();
+                if (!ConfirmForm.Ask(this, "Restart as administrator", "Windows did not restart the launcher",
+                    why + " Nothing was closed or changed.", "Try again", "Close", -1)) return;
+            }
+            Commit();   // the new copy waits for this one to close, then reads what is saved here
+            try { cfg.Save(); } catch (Exception) { }
+            ExitRequested = true;
+            DialogResult = DialogResult.Cancel;
         }
 
-        // v2.58.2: the height (in design pixels, like every other size in Settings) the Xbox card needs for its longest text.
-        // It used to be a fixed 96: three lines fitted with about 2 px to spare at 100 %, so a text that wrapped onto a fourth line at another
-        // Windows scale (125 %, 175 %, 200 % ...) was cut off at the bottom. The words are measured once at 96 dpi in a box 6 % narrower than the
-        // real one, so a different wrap at another scale still has room; Segoe UI scales evenly, so the result holds at every scale. Never below 96.
-        static int XboxCardHeight()
+
+        // v2.87.0: Lossless Scaling in Settings. v2.109.0: Turn on opens the notice at once (Cancel selected), no three presses; Turn off is one press.
+        void LsState()
         {
-            int need = 96;
-            try
+            bool found = SteamLib.LosslessScalingInstalled();
+            bool offPending = cfg.UseScaler && !lsOn, onPending = !cfg.UseScaler && lsOn;   // v2.95.1: changed here but not saved yet
+            btnLs.Text = lsOn ? "Turn off" : (offPending ? "Undo" : "Turn on");
+            btnLs.Primary = !lsOn;
+            btnLs.Invalidate();
+            lsLbl.Text = lsOn ? "Lossless Scaling: On" : "Lossless Scaling: Off";
+            if (offPending) lsLbl.Hint = "Turns off when you save. Undo or Discard keeps it on";
+            else if (lsOn && !found) lsLbl.Hint = "Not found on this PC. Install it from Steam first";
+            else if (onPending) lsLbl.Hint = "Turns on when you save. Then pick it in a game's menu";
+            else if (lsOn) lsLbl.Hint = "Choose it per game: game menu > Lossless Scaling";
+            else if (found) lsLbl.Hint = "Found on this PC. Use it with your games";
+            else lsLbl.Hint = "A paid app on Steam, not found on this PC. Install it first";
+            content.Invalidate();
+        }
+
+        void LsPress()
+        {
+            int now = Environment.TickCount;
+            if (unchecked(now - lsPressTick) < 600) { lsPressTick = now; return; }   // a held key or a double click counts once; right after Turn off / Undo it cannot start Turn on
+            lsPressTick = now;
+            if (lsOn || cfg.UseScaler)
             {
-                string[] texts = new string[] { XbHintOff, XbHintHalf, XbHintActive, XbHintStep, XbHintOther("D:\\Games\\Launchers\\GameLauncher (older copy)"), XbHintNone() };
-                using (Bitmap bm = new Bitmap(1, 1))
-                {
-                    bm.SetResolution(96f, 96f);
-                    using (Graphics g = Graphics.FromImage(bm))
-                    using (Font sf = new Font("Segoe UI", 8.5f))
-                    {
-                        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-                        SizeF box = new SizeF((W - 56 - 28) * 0.94f, 2000f);
-                        foreach (string t in texts)
-                        {
-                            SizeF sz = g.MeasureString(t, sf, box);
-                            need = Math.Max(need, 34 + (int)Math.Ceiling(sz.Height) + 12);
-                        }
-                    }
-                }
+                lsOn = !lsOn;   // Turn off, or Undo of a Turn off that is not saved yet: one press
+                Sfx.Select();
+                Log.Write("Lossless Scaling: " + (lsOn ? "Turn off undone in Settings" : "Turn off pressed in Settings (applies on Save)"));
+                LsState();
+                return;
             }
-            catch (Exception ex) { Log.Write("Settings: Xbox card not measured: " + ex.Message); }
-            return need;
+            Sfx.Select();
+            bool ok = ConfirmForm.Ask(this, "Lossless Scaling", "Before you turn this on",
+                "You need your own copy of Lossless Scaling from Steam. GameLauncher starts it, edits its settings file (a backup is kept) and may restart it while a game uses it. "
+                + "Independent tool, not endorsed by its developer or Valve. Use at your own risk, and check the rules of online and anti-cheat games. Turning it on means you accept this.",
+                "Turn on", "Cancel", -1);
+            if (ok) { lsOn = true; Log.Write("Lossless Scaling: turned on in Settings after the notice was accepted"); }
+            LsState();
         }
 
         // One button that says what it will do next; note (when given) replaces the status line.
-        // v2.55.5: Turn on needs three presses in a row (the button counts down); Turn off and Finish never do.
+        // v2.109.0: no information card and no three presses: the row has one short state line, and Turn on opens the notice (XboxClick). Turn off and Finish go straight to their own confirmation.
         void XboxState(string note)
         {
             bool added = XboxHome.Added, half = XboxHome.Unfinished;
@@ -14943,86 +17958,37 @@ namespace GameLauncher
                 // v2.55.6: this Windows cannot have Xbox Mode: say so, and offer nothing to press
                 btnXb.Visible = false;
                 xbLbl.Text = "Xbox Mode: Not available";
-                xbLbl.Hint = note != null ? note : "Needs Windows 11 24H2 or later";
-                xbCard.Warn = false;
-                xbCard.Text = "Not available on this version of Windows";
-                xbCard.Hint = XbHintNone();
+                xbLbl.Hint = note != null ? note : "Needs Windows 11 24H2 or later (this PC: build " + XboxHome.WindowsBuild + ")";
                 content.Invalidate();
                 return;
             }
             btnXb.Visible = true;
-            btnXb.Text = half ? "Finish\u2026" : (added ? "Turn off\u2026" : (xbPress == 1 ? "2 more\u2026" : (xbPress >= 2 ? "1 more\u2026" : "Turn on\u2026")));
+            btnXb.Text = half ? "Finish" : (added ? "Turn off" : "Turn on");
             btnXb.Primary = half || !added;
             btnXb.Enabled = !xbBusy;
             btnXb.Invalidate();
             bool selected = added && !half && XboxHome.Selected;
             string other = added && !half ? XboxHome.OtherFolder : null;
             xbLbl.Text = half ? "Xbox Mode: Not finished" : (added ? "Xbox Mode: On" : "Xbox Mode: Off");
-            string state = half ? "Turning off did not finish"
-                : (!added ? (xbPress > 0 ? "Keep pressing to turn on" : "Not set up. Press Turn on three times to start")
-                : (other != null ? "Turned on from another folder"
-                : (selected ? "GameLauncher is your Xbox home app" : "Set up. Now choose GameLauncher in Windows Settings")));
+            string state = half ? "Turning off did not finish. Press Finish"
+                : (!added ? "Adds GameLauncher to the Xbox home app list"
+                : (other != null ? "Turned on from another folder. Turn it off first"
+                : (selected ? "GameLauncher is your Xbox home app" : "Now choose GameLauncher in Windows Settings > Gaming")));
             xbLbl.Hint = note != null ? note : state;
-            xbCard.Warn = half || other != null;
-            if (half) { xbCard.Text = "Turning off is not finished"; xbCard.Hint = XbHintHalf; }
-            else if (!added)
-            {
-                xbCard.Text = "About Xbox Mode";
-                xbCard.Hint = XbHintOff;
-            }
-            else if (other != null)
-            {
-                xbCard.Text = "Opens from another folder";
-                xbCard.Hint = XbHintOther(other);
-            }
-            else
-            {
-                xbCard.Text = selected ? "Xbox Mode is active" : "One more step";
-                xbCard.Hint = selected ? XbHintActive : XbHintStep;
-            }
             content.Invalidate();
         }
 
-        // v2.55.5: every press of the button (mouse, Enter / Space, pad select) comes here. Turn off and Finish go straight to their own confirmation;
-        // Turn on needs three presses, each within 1.6 s of the last. A held key (auto-repeat) and a click that Windows reports twice count once.
+        // v2.55.5: every press of the button (mouse, Enter / Space, pad select) comes here. v2.109.0: a held key (auto-repeat) and a click that Windows reports twice count once.
         void XboxPress()
         {
             if (xbBusy) return;
+            int now = Environment.TickCount;
+            if (unchecked(now - xbPressTick) < 600) { xbPressTick = now; return; }
+            xbPressTick = now;
             if (XboxHome.Added) { XboxClick(false); return; }
             if (!XboxHome.Supported) { XboxState(null); return; }
-            int now = Environment.TickCount;
-            bool fresh = unchecked(now - xbPressTick) >= 150;
-            xbPressTick = now;
-            if (!fresh) return;
-            xbPress++;
-            if (xbPress < 3)
-            {
-                Sfx.Select();
-                XboxState(null);
-                XboxArmReset();
-                return;
-            }
-            xbPress = 0;
-            xbGen++;
             XboxClick(true);
-            if (!xbBusy && !IsDisposed) XboxState(null);   // cancelled: the button is back to "Turn on..."
-        }
-
-        // Starts over (button back to "Turn on...") when the next press does not come in time.
-        void XboxArmReset()
-        {
-            int gen = ++xbGen;
-            WinTimer t = new WinTimer();
-            t.Interval = 1600;
-            t.Tick += delegate
-            {
-                t.Stop();
-                t.Dispose();
-                if (IsDisposed || gen != xbGen || xbBusy) return;
-                xbPress = 0;
-                XboxState(null);
-            };
-            t.Start();
+            if (!xbBusy && !IsDisposed) XboxState(null);   // cancelled: the row is as it was
         }
 
         void XboxClick(bool add)
@@ -15030,13 +17996,21 @@ namespace GameLauncher
             if (xbBusy) return;
             Sfx.Select();
             bool handOff = !add && XboxHome.IsPackaged;
-            string head = add ? "Turn on Xbox Mode?" : "Turn off Xbox Mode?";
-            string body = add ? "GameLauncher is added to the Xbox home app list. Your current Windows settings are saved first, in this folder with a spare copy in AppData. Windows asks for administrator permission."
-                : (handOff ? "GameLauncher closes, puts your settings back and reopens by itself."
-                           : "Your home app and Developer Mode settings go back to how they were. Windows may ask for administrator permission.");
-            if (!ConfirmForm.Ask(this, "Xbox Mode", head, body, add ? "Turn on" : (handOff ? "Turn off and reopen" : "Turn off"), "Cancel")) return;
+            string head, body, yes;
+            if (add) { head = XbHeadOn; body = XbBodyOn; yes = "Turn on"; }
+            else
+            {
+                bool half = XboxHome.Unfinished;
+                string other = !half ? XboxHome.OtherFolder : null;
+                head = half ? "Finish turning off Xbox Mode?" : "Turn off Xbox Mode?";
+                body = (half ? XbHintHalf + " " : (other != null ? XbHintOther(other) + " " : ""))
+                    + (handOff ? "GameLauncher closes, puts your settings back and reopens by itself."
+                               : "Your home app and Developer Mode settings go back to how they were. Windows may ask for administrator permission.");
+                yes = half ? "Finish" : (handOff ? "Turn off and reopen" : "Turn off");
+            }
+            if (!ConfirmForm.Ask(this, "Xbox Mode", head, body, yes, "Cancel", -1)) return;
             xbBusy = true;
-            XboxState(add ? "Waiting for Windows\u2026" : "Turning off\u2026");
+            XboxState(add ? "Waiting for Windows" : "Turning off");
             Thread t = new Thread(delegate()
             {
                 string err = add ? XboxHome.Add() : (handOff ? XboxHome.HandOff() : XboxHome.Restore());
@@ -15076,7 +18050,7 @@ namespace GameLauncher
         {
             if (string.IsNullOrEmpty(s)) return "unknown error";
             s = s.Replace("\r", " ").Replace("\n", " ").Trim();
-            return s.Length > 70 ? s.Substring(0, 67) + "..." : s;
+            return s.Length > 70 ? s.Substring(0, 70) : s;
         }
 
         // Reads the GitHub releases (cached for 10 minutes while the program runs), off the UI thread.
@@ -15086,8 +18060,8 @@ namespace GameLauncher
             if (!force && cached != null && unchecked(Environment.TickCount - cached.Tick) < 600000) { ShowUpdateState(cached); return; }
             updRetry = false;
             updLbl.Text = "Updates";
-            updLbl.Hint = "Checking GitHub\u2026";
-            rbLbl.Hint = "Checking GitHub\u2026";
+            updLbl.Hint = "Checking GitHub";
+            rbLbl.Hint = "Checking GitHub";
             btnUpdate.Visible = false;
             btnRollback.Visible = false;
             content.Invalidate();
@@ -15122,14 +18096,14 @@ namespace GameLauncher
                 {
                     updLbl.Text = "New Update";
                     updLbl.Hint = r.Latest.Tag + " is available (you have v" + AppInfo.Version + ")";
-                    btnUpdate.Text = "Update\u2026";
+                    btnUpdate.Text = "Update";
                     btnUpdate.Primary = true;
                     btnUpdate.Visible = true;
                 }
                 else
                 {
                     updLbl.Text = "Updates";
-                    updLbl.Hint = "You're up to date (v" + AppInfo.Version + ")";
+                    updLbl.Hint = "You're up to date";   // v2.110.0: the version is in the About row
                     btnUpdate.Visible = false;
                 }
                 if (r.Previous != null)
@@ -15306,14 +18280,14 @@ namespace GameLauncher
             updBusy = true;
             btnUpdate.Enabled = false;
             btnRollback.Enabled = false;
-            target.Hint = "Downloading\u2026 0%";
+            target.Hint = "Downloading 0%";
             content.Invalidate();
             Log.Write((rollback ? "Rollback" : "Update") + " to " + rel.Tag + " confirmed, downloading");
             Thread t = new Thread(delegate()
             {
                 string err;
                 string file = Updater.Download(rel, delegate { return IsDisposed; },
-                    delegate(int pct) { PostUi(delegate { if (!IsDisposed) { target.Hint = "Downloading\u2026 " + pct + "%"; content.Invalidate(); } }); }, out err);
+                    delegate(int pct) { PostUi(delegate { if (!IsDisposed) { target.Hint = "Downloading " + pct + "%"; content.Invalidate(); } }); }, out err);
                 PostUi(delegate { FinishInstall(file, err, rel, rollback, target); });
             });
             t.IsBackground = true;
@@ -15531,19 +18505,26 @@ namespace GameLauncher
 
         void Commit()
         {
-            cfg.DisplayMode = segDisplay.Sel == 1 ? "Fullscreen" : "Windowed";
+            cfg.DisplayMode = segDisplay.Val == 1 ? "Fullscreen" : "Windowed";
             cfg.TextSize = segText.Sel == 0 ? "Small" : (segText.Sel == 2 ? "Large" : "Medium");
             cfg.ColorMode = segMode.Sel == 1 ? "Light" : (segMode.Sel == 2 ? "System" : "Dark");
-            cfg.Layout = segLayout.Sel == 1 ? "Compact" : "Immersive";
-            cfg.BgDim = segDim.Sel;
+            cfg.Layout = AppInfo.LayoutName(segLayout.Val);
+            cfg.BgDim = segDim.Sel - 1;
+            cfg.TextShadow = tglShadow.On;
+            cfg.ScalerChime = tglChime.On;   // v2.123.0
+            cfg.PauseNavOnFetch = tglPauseNav.On;   // v2.123.1
             if (swAccent.Sel >= 0) cfg.Accent = SwatchControl.Values[swAccent.Sel];
-            cfg.AfterLaunch = segAfter.Sel == 1 ? "Minimize" : (segAfter.Sel == 2 ? "Close" : "Stay");
+            cfg.AfterLaunch = segAfter.Val == 1 ? "Minimize" : (segAfter.Val == 2 ? "Close" : "Stay");
             cfg.Gamepad = tglPad.On;
-            cfg.GlyphSet = Glyphs.NameOf(segGlyph.Sel);
+            cfg.GlyphSet = Glyphs.NameOf(segGlyph.Val);
+            if (tglBatt != null) cfg.BatteryPercent = tglBatt.On;
             cfg.Sounds = tglSound.On;
             cfg.ExitCombo = tglExit.On;
             cfg.ExitKey = ltrExit.Letter; Glyphs.ExitLetter = cfg.ExitKey;
             cfg.HideLaunchers = tglHideLaunch.On;
+            cfg.PauseOnLeave = tglPauseLeave.On;
+            cfg.AskBeforePause = tglAskPause.On;
+            cfg.UseScaler = lsOn;
             cfg.BlockSteamInput = tglSteamGuard.On;
             cfg.DimDialogs = tglScrim.On;
             cfg.FadeMenus = tglFade.On;
@@ -15555,6 +18536,7 @@ namespace GameLauncher
             cfg.Perf = tglDebug.On;
             cfg.Debug = tglDebug.On;
             cfg.TestLog = tglTest.On;
+            cfg.DeepTrace = tglDeep.On;
             cfg.ApiKey = key.Box.Text.Trim();
             if (bgPick != null)
             {
@@ -15603,17 +18585,33 @@ namespace GameLauncher
             DialogResult = DialogResult.OK;
         }
 
+        // v2.99.5: the right stick scrolls the options (up = up), faster the further it is pushed; the focus stays where it is
+        float stickRest;
+        public void PadScroll(int ry)
+        {
+            if (host == null || content == null || content.Height <= host.Height) return;
+            float v = (Math.Abs(ry) - 9000) / 23767f;
+            if (v <= 0f) return;
+            if (v > 1f) v = 1f;
+            float d = (ry > 0 ? -1f : 1f) * v * 16f * (Native.Dpi(this) / 96f) + stickRest;
+            int px = (int)d;
+            stickRest = d - px;
+            if (px != 0) SetScroll(scrollY + px);
+        }
+
         public void PadPress(PadBtn b)
         {
             if (!grpShown && ComboStep(b)) return;
             switch (b)
             {
-                case PadBtn.Up: SelectNextControl(ActiveControl, false, true, true, true); break;
-                case PadBtn.Down: SelectNextControl(ActiveControl, true, true, true, true); break;
+                case PadBtn.Up: SelectNextControl(ActiveControl, false, true, true, true); EnsureVisible(ActiveControl); break;   // v2.99.3: scroll after every move, not only on the focus event
+                case PadBtn.Down: SelectNextControl(ActiveControl, true, true, true, true); EnsureVisible(ActiveControl); break;
                 case PadBtn.LB: SwitchTab(curTab - 1); break;   // v2.58.0: LB / RB change the tab (they paged through the options before v2.58.0)
                 case PadBtn.RB: SwitchTab(curTab + 1); break;
                 case PadBtn.Left: PadTo(Keys.Left); break;
                 case PadBtn.Right: PadTo(Keys.Right); break;
+                case PadBtn.LT: SetScroll(scrollY - host.Height * 3 / 4); break;   // v2.99.1: LT / RT page up / down without moving the focus
+                case PadBtn.RT: SetScroll(scrollY + host.Height * 3 / 4); break;
                 case PadBtn.A:
                     if (ActiveControl == key.Box) EditKey();
                     else PadTo(Keys.Enter);
@@ -15663,6 +18661,8 @@ namespace GameLauncher
             if (keyData == Keys.Escape) { Sfx.Back(); Commit(); return true; }      // leaving with Esc saves
             if (keyData == (Keys.Control | Keys.Tab) || keyData == (Keys.Control | Keys.PageDown)) { SwitchTab(curTab + 1); return true; }   // v2.58.0
             if (keyData == (Keys.Control | Keys.Shift | Keys.Tab) || keyData == (Keys.Control | Keys.PageUp)) { SwitchTab(curTab - 1); return true; }
+            if (keyData == Keys.PageDown) { SetScroll(scrollY + host.Height * 3 / 4); return true; }   // v2.99.1
+            if (keyData == Keys.PageUp) { SetScroll(scrollY - host.Height * 3 / 4); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -15670,6 +18670,78 @@ namespace GameLauncher
         {
             base.OnHandleCreated(e);
             Native.StyleWindow(this);
+            if (wheelFilter == null)
+            {
+                wheelFilter = new WheelFilter(this);
+                Application.AddMessageFilter(wheelFilter);
+            }
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            if (wheelFilter != null) { Application.RemoveMessageFilter(wheelFilter); wheelFilter = null; }
+            base.OnHandleDestroyed(e);
+        }
+
+        // v2.99.1: the wheel is taken before it reaches a control, so it scrolls the options wherever the pointer is over them (a toggle or a segment used to swallow it).
+        sealed class WheelFilter : IMessageFilter
+        {
+            readonly SettingsForm f;
+            public WheelFilter(SettingsForm form) { f = form; }
+            public bool PreFilterMessage(ref Message m)
+            {
+                if (m.Msg != 0x020A) return false;
+                try { return f.WheelMoved(m); }
+                catch (Exception) { return false; }
+            }
+        }
+
+        bool WheelMoved(Message m)
+        {
+            if (IsDisposed || !Visible || Form.ActiveForm != this) return false;
+            Rectangle hr = host.RectangleToScreen(host.ClientRectangle);
+            if (!hr.Contains(Cursor.Position)) return false;
+            int delta = (short)(((long)m.WParam >> 16) & 0xFFFF);
+            SetScroll(scrollY - (int)(delta / 120f * S(64)));
+            return true;
+        }
+
+        // v2.99.1: the scroll bar on the right edge is a real handle now (drag it or tap in its track), and an empty part of a tab can be dragged like a touch list.
+        bool OverBar(int x) { return content.Height > host.Height && x >= content.Width - S(26); }
+
+        void BarTo(int screenY)
+        {
+            int hy = host.PointToClient(new Point(0, screenY)).Y;
+            int max = Math.Max(0, content.Height - host.Height);
+            float f = Math.Max(0f, Math.Min(1f, (float)hy / Math.Max(1, host.Height)));
+            SetScroll((int)Math.Round(f * max));
+        }
+
+        void PaneMouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || sender != content) return;
+            dragMoved = false;
+            if (OverBar(e.X)) { dragBar = true; BarTo(Cursor.Position.Y); return; }
+            dragPane = true;
+            dragStartY = Cursor.Position.Y;
+            dragStartScroll = scrollY;
+        }
+
+        void PaneMouseMove(object sender, MouseEventArgs e)
+        {
+            if (sender != content) return;
+            if (dragBar) { BarTo(Cursor.Position.Y); return; }
+            if (!dragPane) return;
+            int dy = Cursor.Position.Y - dragStartY;
+            if (!dragMoved && Math.Abs(dy) < S(6)) return;
+            dragMoved = true;
+            SetScroll(dragStartScroll - dy);
+        }
+
+        void PaneMouseUp(object sender, MouseEventArgs e)
+        {
+            dragBar = false;
+            dragPane = false;
         }
 
         // v2.58.0: the tab strip. Tabs are drawn like the launcher's own category tabs (accent text and underline, soft block under the mouse, LB / RB badges).
@@ -15728,7 +18800,7 @@ namespace GameLauncher
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int barH = S(TabBar);
             using (Pen line = new Pen(Theme.Wash(34), 1f)) g.DrawLine(line, 1, barH - 1, ClientSize.Width - 1, barH - 1);
-            using (Font tf = new Font("Segoe UI Semibold", 9.5f))
+            using (Font tf = AppFont.Make(AppFont.Semibold, 9.5f))
             {
                 for (int i = 0; i < TabNames.Length; i++)
                 {
@@ -15752,8 +18824,8 @@ namespace GameLauncher
             }
             if (tglPad != null && tglPad.On)
             {
-                int st = segGlyph != null ? segGlyph.Sel : Glyphs.Style;
-                using (Font bf = new Font("Segoe UI Semibold", 7.5f))
+                int st = segGlyph != null ? segGlyph.Val : Glyphs.Style;
+                using (Font bf = AppFont.Make(AppFont.Semibold, 7.5f))
                 {
                     int bw = (int)(30 * sc), bh = (int)(20 * sc), by = (barH - bh) / 2;
                     int[] bx = new int[] { S(22), ClientSize.Width - S(22) - bw };
@@ -15796,13 +18868,31 @@ namespace GameLauncher
         }
 
         // Keeps the focused control (pad, Tab or mouse) inside the visible part of the window.
+        // v2.99.3: works from the control's row in the tab being shown (also for the key box inside its own panel), keeps a row and a bit of the next options in view,
+        // and goes to the very top / bottom at the first / last option of a tab, so the last items always show. The pad also calls it after every move.
         void EnsureVisible(Control c)
         {
-            if (c == null || c.Parent != content) return;
+            if (c == null || content == null || host == null) return;
             if (c == btnCoffee) { SetScroll(content.Height); return; }      // last stop: show the whole ABOUT section down to the end
-            int pad = S(10);
-            if (c.Top - pad < scrollY) SetScroll(c.Top - pad - S(26));      // also reveals the section header above it
-            else if (c.Bottom + pad > scrollY + host.Height) SetScroll(c.Bottom + pad - host.Height);
+            Control row = c;
+            while (row != null && row.Parent != content) row = row.Parent;
+            if (row == null) return;                                        // not in the tab on screen (the footer buttons)
+            int t = row.Top, b = row.Bottom;
+            bool first = true, last = true;
+            foreach (Control o in content.Controls)
+            {
+                if (o == row || !o.Visible || !o.TabStop) continue;
+                if (o.Top < t - 2) first = false;
+                if (o.Top > t + 2) last = false;
+            }
+            if (first) { SetScroll(0); Log.Debug("Settings scroll: tab " + curTab + ", first option, scroll 0"); return; }
+            if (last) { SetScroll(int.MaxValue); Log.Debug("Settings scroll: tab " + curTab + ", last option, scroll " + scrollY + " of " + Math.Max(0, content.Height - host.Height) + " (view " + host.Height + ", content " + content.Height + ")"); return; }
+
+            int margin = S(52);
+            int before = scrollY;
+            if (t - margin < scrollY) SetScroll(t - margin);
+            else if (b + margin > scrollY + host.Height) SetScroll(b + margin - host.Height);
+            Log.Debug("Settings scroll: tab " + curTab + ", focus " + c.GetType().Name + " at " + t + "-" + b + ", scroll " + before + " -> " + scrollY + " of " + Math.Max(0, content.Height - host.Height) + " (view " + host.Height + ", content " + content.Height + ")");
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -15819,18 +18909,18 @@ namespace GameLauncher
             float sc = Native.Dpi(this) / 96f;
             PaintTabs(g, sc);
             using (Pen line = new Pen(Theme.Wash(34), 1f)) g.DrawLine(line, 1, host.Bottom, ClientSize.Width - 1, host.Bottom);
-            using (Font sf = new Font("Segoe UI", 8.5f))
-            using (Font gkf = new Font("Segoe UI Semibold", 8f))
-                Glyphs.DrawHint(g, "Esc / B  Save and close", sf, gkf, Theme.Hint, 184 * sc, (footY + 17) * sc, sc, segGlyph != null ? segGlyph.Sel : Glyphs.Style);
+            using (Font sf = AppFont.Make(AppFont.Regular, 8.5f))
+            using (Font gkf = AppFont.Make(AppFont.Semibold, 8f))
+                Glyphs.DrawHint(g, "Esc / B  Save and close", sf, gkf, Theme.Hint, 184 * sc, (footY + 17) * sc, sc, segGlyph != null ? segGlyph.Val : Glyphs.Style);
         }
 
         // Labels, section headers, the background preview and the scroll indicator (drawn inside the scrolling content).
         void PaintContent(Graphics g, int idx)
         {
             float sc = Native.Dpi(this) / 96f;
-            using (Font hf = new Font("Segoe UI Semibold", 8f))
-            using (Font lf = new Font("Segoe UI", 10f))
-            using (Font sf = new Font("Segoe UI", 8.5f))
+            using (Font hf = AppFont.Make(AppFont.Semibold, 8f))
+            using (Font lf = AppFont.Make(AppFont.Regular, 10f))
+            using (Font sf = AppFont.Make(AppFont.Regular, 8.5f))
             using (SolidBrush ab = new SolidBrush(Theme.Accent))
             using (SolidBrush xb = new SolidBrush(Theme.Text))
             using (SolidBrush db = new SolidBrush(Theme.Hint))
@@ -15842,22 +18932,6 @@ namespace GameLauncher
                 foreach (Lbl l in tabLbls[idx])
                 {
                     if (l.Grp && !grpShown) continue;
-                    if (l.Card)
-                    {
-                        RectangleF cr = new RectangleF(28 * sc, l.Y * sc, (W - 56) * sc, l.H * sc);
-                        using (GraphicsPath cp = Theme.Round(cr, 8 * sc))
-                        using (SolidBrush cfill = new SolidBrush(l.Warn ? Color.FromArgb(28, Theme.Warn) : Theme.Wash(14)))
-                        using (Pen cpen = new Pen(l.Warn ? Color.FromArgb(150, Theme.Warn) : Theme.Wash(40), 1f))
-                        {
-                            g.FillPath(cfill, cp);
-                            g.DrawPath(cpen, cp);
-                        }
-                        using (Font tfont = new Font("Segoe UI Semibold", 9.5f))
-                        using (SolidBrush wbr = new SolidBrush(l.Warn ? Theme.Warn : Theme.Text))
-                            g.DrawString(l.Text, tfont, wbr, cr.X + 14 * sc, cr.Y + 10 * sc);
-                        g.DrawString(l.Hint, sf, xb, new RectangleF(cr.X + 14 * sc, cr.Y + 34 * sc, cr.Width - 28 * sc, cr.Height - 40 * sc));
-                        continue;
-                    }
                     if (l.Header)
                     {
                         g.DrawString(l.Text, hf, ab, 28 * sc, (l.Y + 4) * sc);
@@ -15882,10 +18956,10 @@ namespace GameLauncher
                 else
                 {
                     g.SetClip(tp);
-                    Backdrop.DrawAccent(g, Rectangle.Round(tr), swAccent.Current, segDim.Sel);
+                    Backdrop.DrawAccent(g, Rectangle.Round(tr), swAccent.Current, segDim.Sel - 1);
                     g.ResetClip();
                     using (StringFormat cf = new StringFormat())
-                    using (Font nf = new Font("Segoe UI", 8.5f))
+                    using (Font nf = AppFont.Make(AppFont.Regular, 8.5f))
                     using (SolidBrush db2 = new SolidBrush(Theme.Text))
                     {
                         cf.Alignment = StringAlignment.Center;
@@ -15910,7 +18984,7 @@ namespace GameLauncher
             string k = key.Box.Text.Trim();
             if (k.Length == 0) { SetStatus("Enter a key first.", Theme.Muted); return; }
             btnTest.Enabled = false;
-            SetStatus("Testing\u2026", Theme.Muted);
+            SetStatus("Testing", Theme.Muted);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 HttpStatusCode st;
@@ -16051,7 +19125,7 @@ namespace GameLauncher
                     if (sa > da) { float w = pic.Height * da; sr = new RectangleF((pic.Width - w) / 2f, 0, w, pic.Height); }
                     else { float h = pic.Width / da; sr = new RectangleF(0, (pic.Height - h) / 2f, pic.Width, h); }
                     g.DrawImage(pic, new RectangleF(0, 0, Width, Height), sr, GraphicsUnit.Pixel);
-                    int a = Dim <= 0 ? 140 : (Dim == 1 ? 188 : 226);
+                    int a = Dim < 0 ? 0 : (Dim == 0 ? 140 : (Dim == 1 ? 188 : 226));
                     using (SolidBrush b = new SolidBrush(Color.FromArgb(a, Theme.Bg))) g.FillRectangle(b, ri);
                 }
                 else Backdrop.DrawAccent(g, ri, Accent, Dim);
@@ -16081,8 +19155,8 @@ namespace GameLauncher
                 if (gl)
                 {
                     // a sample of the controller hint bar, in the glyph set being chosen
-                    using (Font lf = new Font("Segoe UI", 8.5f))
-                    using (Font kf = new Font("Segoe UI Semibold", 8f))
+                    using (Font lf = AppFont.Make(AppFont.Regular, 8.5f))
+                    using (Font kf = AppFont.Make(AppFont.Semibold, 8f))
                     {
                         string hint = "A  Select     B  Back     X  Favorite     Y  Sort     LB / RB  Tabs";
                         float hw = Glyphs.MeasureHint(g, hint, lf, kf, k, GlyphStyle);
@@ -16116,9 +19190,9 @@ namespace GameLauncher
             "Let's make the launcher yours. It takes a minute.",
             "Game covers come from SteamGridDB.",
             "What sits behind your games, and how menus and windows appear.",
-            "Interface sounds, the start-up video, your controller and how its buttons look.",
+            "Sounds, the start-up video, your controller and its button style.",
             "What happens when you start a game.",
-            "Keep launcher windows out of the way, avoid doubled button presses and hear about new versions.",
+            "Launcher windows, doubled button presses and new versions.",
             "Here is what you picked."
         };
         int page = -1;
@@ -16222,12 +19296,12 @@ namespace GameLauncher
             origAccent = Theme.Accent;
             Sfx.Warm();
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
-            fNorm = new Font("Segoe UI", 10f);
-            fSmall = new Font("Segoe UI", 8.5f);
-            fTitle = new Font("Segoe UI Semibold", 17f);
-            fSub = new Font("Segoe UI", 9.5f);
-            fKey = new Font("Segoe UI Semibold", 8f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
+            fNorm = AppFont.Make(AppFont.Regular, 10f);
+            fSmall = AppFont.Make(AppFont.Regular, 8.5f);
+            fTitle = AppFont.Make(AppFont.Semibold, 17f);
+            fSub = AppFont.Make(AppFont.Regular, 9.5f);
+            fKey = AppFont.Make(AppFont.Semibold, 8f);
             Text = "";   // v2.28.1: no title text (the page itself says Welcome / Setup)
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -16264,8 +19338,8 @@ namespace GameLauncher
             Row(p, 46, "Accent color", "The first swatch follows your background picture", swAccent, 300, 30);
             segText = MakeSeg(new string[] { "Small", "Normal", "Large" }, cfg.TextSize == "Small" ? 0 : (cfg.TextSize == "Large" ? 2 : 1));
             Row(p, 46 + RowH, "Text size", "Game names, header and menus", segText, 250, 30);
-            segLayout = MakeSeg(new string[] { "Immersive", "Compact" }, cfg.Layout == "Compact" ? 1 : 0);
-            Row(p, 46 + 2 * RowH, "Layout", "Compact shows more games at once", segLayout, 230, 30);
+            segLayout = SegControl.Ordered(new string[] { "Immersive", "Spotlight", "Marquee" }, AppInfo.LayoutIndex(cfg.Layout), 0, 2, 1);
+            Row(p, 46 + 2 * RowH, "Layout", "How Home looks", segLayout, 290, 30);
             firstFocus.Add(swAccent);
 
             // ---- page 2: cover art / API key
@@ -16311,14 +19385,14 @@ namespace GameLauncher
             // ---- page 3: background
             p = NewPage();
             Txt(p, "Choose a picture to show behind your games. With no picture, the background is made from your accent color.", 0, 0, PW, 40, fSub, Theme.Muted);
-            btnPick = MakeBtn("Choose\u2026", false);
+            btnPick = MakeBtn("Choose", false);
             btnClear = MakeBtn("None", false);
             BtnRow(p, 46, "Background picture", "JPG, PNG, BMP or GIF. None = accent color", btnPick, 100, btnClear, 72);
-            segDim = MakeSeg(new string[] { "Light", "Medium", "Strong" }, cfg.BgDim);
-            Row(p, 46 + RowH, "Background dimming", "How dark the picture or color is behind the tiles", segDim, 250, 30);
+            segDim = MakeSeg(new string[] { "Off", "Light", "Medium", "Strong" }, cfg.BgDim + 1);
+            Row(p, 46 + RowH, "Background darkness", "How dark the picture or color is behind the tiles", segDim, 290, 30);
             tglDimW = new ToggleControl();
             tglDimW.On = cfg.DimDialogs;
-            Row(p, 46 + 2 * RowH, "Dim behind menus", "Darkens the launcher a little while a menu or window is open", tglDimW, 48, 26);
+            Row(p, 46 + 2 * RowH, "Darken behind menus", "Darkens the launcher a little while a menu or window is open", tglDimW, 48, 26);
             tglFadeW = new ToggleControl();
             tglFadeW.On = cfg.FadeMenus;
             Row(p, 46 + 3 * RowH, "Fade menus", "Soft fade for menus, windows, the intro and game launch", tglFadeW, 48, 26);
@@ -16332,26 +19406,26 @@ namespace GameLauncher
             tglIntro = new ToggleControl();
             tglIntro.On = cfg.IntroEnabled;
             Row(p, RowH, "Play intro video", "A short video when the launcher starts. Any key or click skips it", tglIntro, 48, 26);
-            btnVid = MakeBtn("Choose\u2026", false);
+            btnVid = MakeBtn("Choose", false);
             btnVidClear = MakeBtn("Reset", false);
             lblVid = BtnRow(p, 2 * RowH, "Intro video", VideoHint(cfg.IntroVideo), btnVid, 100, btnVidClear, 72);
             tglPad = new ToggleControl();
             tglPad.On = cfg.Gamepad;
             Row(p, 3 * RowH, "Game controller", "Use an Xbox or other XInput pad to move around and launch", tglPad, 48, 26);
-            segGlyph = MakeSeg((string[])Glyphs.Names.Clone(), gSel0);
-            Row(p, 4 * RowH, "Button icons", "How controller buttons are drawn: pick your controller's style", segGlyph, 330, 30);
+            segGlyph = SegControl.Ordered((string[])Glyphs.Names.Clone(), gSel0, 0, 3, 2, 1);
+            Row(p, 4 * RowH, "Button icons", "Pick your controller's style", segGlyph, 330, 30);
             firstFocus.Add(tglSound);
 
             // ---- page 5: behavior
             p = NewPage();
             Txt(p, "How the launcher acts around your games.", 0, 0, PW, 24, fSub, Theme.Muted);
-            segDisplay = MakeSeg(new string[] { "Windowed", "Fullscreen" }, cfg.DisplayMode == "Fullscreen" ? 1 : 0);
-            Row(p, 34, "Display mode", "Fullscreen or windowed. F11 also switches", segDisplay, 230, 30);
-            segAfter = MakeSeg(new string[] { "Keep open", "Minimize", "Close" }, cfg.AfterLaunch == "Minimize" ? 1 : (cfg.AfterLaunch == "Close" ? 2 : 0));
+            segDisplay = SegControl.Ordered(new string[] { "Windowed", "Fullscreen" }, cfg.DisplayMode == "Fullscreen" ? 1 : 0, 1, 0);
+            Row(p, 34, "Display mode", "Fullscreen or windowed. Press F11 to switch quickly", segDisplay, 230, 30);
+            segAfter = SegControl.Ordered(new string[] { "Keep open", "Minimize", "Close" }, cfg.AfterLaunch == "Minimize" ? 1 : (cfg.AfterLaunch == "Close" ? 2 : 0), 2, 0, 1);
             Row(p, 34 + RowH, "After launching a game", "Minimize brings the launcher back when the game closes. Close quits the launcher", segAfter, 280, 30);
             tglExit = new ToggleControl();
             tglExit.On = cfg.ExitCombo;
-            lblExitHint = Row(p, 34 + 2 * RowH, "Exit game shortcut", Glyphs.ExitHint(gSel0, cfg.ExitKey), tglExit, 154, 26);
+            lblExitHint = Row(p, 34 + 2 * RowH, "Return to launcher", Glyphs.ExitHint(gSel0, cfg.ExitKey), tglExit, 154, 26);
             ltrExit = new LetterControl(cfg.ExitKey);
             ltrExit.SetBounds(tglExit.Left, tglExit.Top - S(2), S(96), S(30));
             tglExit.Left += S(106); tglExit.Width = S(48);
@@ -16367,18 +19441,18 @@ namespace GameLauncher
             tglHide = new ToggleControl();
             tglHide.On = cfg.HideLaunchers;
             Label hideHint = Row(p, 34, "Hide launcher windows",
-                "Steam, Epic, GOG, Ubisoft, Xbox and EA often pop their own window up over your game. This minimizes it for you right after a game starts, so the start feels seamless. Only launcher windows are touched, never the game. Works with After launching = Keep open or Minimize.",
+                "Steam, Epic, GOG, Ubisoft, Xbox and EA often open their own window over your game. This minimizes it right after a game starts. Only launcher windows are touched, never the game. Needs After launching set to Keep open or Minimize.",
                 tglHide, 48, 26);
             hideHint.Height = S(64);
             tglGuard = new ToggleControl();
             tglGuard.On = cfg.BlockSteamInput;
-            Label guardHint = Row(p, 128, "Block Steam Input double presses",
-                "Steam Input can also turn controller buttons into keyboard keys, so one press arrives twice (a game launches twice, a menu opens and closes). With this on, those extra keys are ignored while Steam is running and you press a pad button. Steam itself is not changed.",
+            Label guardHint = Row(p, 128, "Fix double button presses",
+                "Steam Input can turn pad buttons into keys, so one press arrives twice. With this on, those extra keys are ignored while Steam runs. Steam itself is not changed.",
                 tglGuard, 48, 26);
             guardHint.Height = S(50);   // v2.42.0: three lines fit; the update row below is no longer covered by this box
             tglUpdW = new ToggleControl();   // v2.42.0
             tglUpdW.On = cfg.AutoUpdateCheck;
-            Row(p, 206, "Check for updates", "Looks for a new version once a day and shows a dot on Settings. Off: only when you open Settings", tglUpdW, 48, 26);
+            Row(p, 206, "Check for updates", "Checks once a day and shows a dot. Nothing installs on its own", tglUpdW, 48, 26);
             firstFocus.Add(tglHide);
 
             // ---- page 7: done
@@ -16387,7 +19461,7 @@ namespace GameLauncher
             lblSummary = Txt(p, "", 0, 42, PW, 80, fNorm, Theme.Muted);
             tglAdd = new ToggleControl();
             tglAdd.On = !rerun;
-            Row(p, 128, "Add games now", "Opens the Add games menu (Steam, Epic, Xbox, GOG...) when the launcher appears", tglAdd, 48, 26);
+            Row(p, 128, "Add games now", "Opens the Add games menu (Steam, Epic, Xbox, GOG and more) when the launcher appears", tglAdd, 48, 26);
             lblSetNote = Txt(p, SetNote(gSel0), 0, 196, PW, 54, fSmall, Theme.Dim);
             firstFocus.Add(tglAdd);
 
@@ -16438,7 +19512,7 @@ namespace GameLauncher
             segGlyph.Changed += delegate
             {
                 // the texts that name buttons, the sample in the preview and the hint line at the bottom follow the choice at once; nothing is saved until Finish
-                int st = segGlyph.Sel;
+                int st = segGlyph.Val;
                 if (lblExitHint != null) lblExitHint.Text = Glyphs.ExitHint(st, ltrExit.Letter);
                 if (lblSetNote != null) lblSetNote.Text = SetNote(st);
                 UpdatePreview();
@@ -16448,7 +19522,7 @@ namespace GameLauncher
             tglPad.Changed += delegate { Sfx.Tick(); };
             tglExit.Changed += delegate { Sfx.Tick(); };
             tglAutoW.Changed += delegate { Sfx.Tick(); };
-            ltrExit.Changed += delegate { Sfx.Tick(); lblExitHint.Text = Glyphs.ExitHint(segGlyph.Sel, ltrExit.Letter); };
+            ltrExit.Changed += delegate { Sfx.Tick(); lblExitHint.Text = Glyphs.ExitHint(segGlyph.Val, ltrExit.Letter); };
             tglUpdW.Changed += delegate { Sfx.Tick(); };
             tglAdd.Changed += delegate { Sfx.Tick(); };
             tglHide.Changed += delegate { Sfx.Tick(); };
@@ -16500,8 +19574,8 @@ namespace GameLauncher
         void UpdatePreview()
         {
             preview.Accent = swAccent.Current;
-            preview.Dim = segDim.Sel;
-            preview.GlyphStyle = (page == 3 && segGlyph != null) ? segGlyph.Sel : -1;   // page 4 shows a sample of the hint bar
+            preview.Dim = segDim.Sel - 1;
+            preview.GlyphStyle = (page == 3 && segGlyph != null) ? segGlyph.Val : -1;   // page 4 shows a sample of the hint bar
             preview.Invalidate();
         }
 
@@ -16566,7 +19640,7 @@ namespace GameLauncher
             string k = key.Box.Text.Trim();
             if (k.Length == 0) { SetStatus("Enter a key first.", Theme.Muted); return; }
             btnTest.Enabled = false;
-            SetStatus("Testing\u2026", Theme.Muted);
+            SetStatus("Testing", Theme.Muted);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 HttpStatusCode st;
@@ -16593,7 +19667,7 @@ namespace GameLauncher
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("Cover art: " + (key.Box.Text.Trim().Length > 0 ? "API key entered" : "no API key yet (add it later in Settings)") + "  \u00B7  Start with Windows " + (tglAutoW.On ? "on" : "off"));
             sb.AppendLine("Background: " + (CurrentBg().Length > 0 ? "your picture" : "accent color") + "  \u00B7  Dim " + (tglDimW.On ? "on" : "off") + "  \u00B7  Fade " + (tglFadeW.On ? "on" : "off"));
-            sb.AppendLine("Sounds " + (tglSound.On ? "on" : "off") + "  \u00B7  Intro video " + (tglIntro.On ? "on" : "off") + "  \u00B7  Controller " + (tglPad.On ? "on (" + Glyphs.Names[segGlyph.Sel] + " buttons)" : "off"));
+            sb.AppendLine("Sounds " + (tglSound.On ? "on" : "off") + "  \u00B7  Intro video " + (tglIntro.On ? "on" : "off") + "  \u00B7  Controller " + (tglPad.On ? "on (" + Glyphs.Names[segGlyph.Val] + " buttons)" : "off"));
             sb.AppendLine("Hide launcher windows " + (tglHide.On ? "on" : "off") + "  \u00B7  Block double presses " + (tglGuard.On ? "on" : "off") + "  \u00B7  Update check " + (tglUpdW.On ? "on" : "off"));
             lblSummary.Text = sb.ToString().TrimEnd();
         }
@@ -16602,14 +19676,14 @@ namespace GameLauncher
         {
             if (swAccent.Sel >= 0) cfg.Accent = SwatchControl.Values[swAccent.Sel];
             cfg.TextSize = segText.Sel == 0 ? "Small" : (segText.Sel == 2 ? "Large" : "Medium");
-            cfg.Layout = segLayout.Sel == 1 ? "Compact" : "Immersive";
-            cfg.BgDim = segDim.Sel;
+            cfg.Layout = AppInfo.LayoutName(segLayout.Val);
+            cfg.BgDim = segDim.Sel - 1;
             cfg.DimDialogs = tglDimW.On;
             cfg.FadeMenus = tglFadeW.On;
-            cfg.DisplayMode = segDisplay.Sel == 1 ? "Fullscreen" : "Windowed";
-            cfg.AfterLaunch = segAfter.Sel == 1 ? "Minimize" : (segAfter.Sel == 2 ? "Close" : "Stay");
+            cfg.DisplayMode = segDisplay.Val == 1 ? "Fullscreen" : "Windowed";
+            cfg.AfterLaunch = segAfter.Val == 1 ? "Minimize" : (segAfter.Val == 2 ? "Close" : "Stay");
             cfg.Gamepad = tglPad.On;
-            cfg.GlyphSet = Glyphs.NameOf(segGlyph.Sel);
+            cfg.GlyphSet = Glyphs.NameOf(segGlyph.Val);
             cfg.Sounds = tglSound.On;
             cfg.ExitCombo = tglExit.On;
             cfg.ExitKey = ltrExit.Letter; Glyphs.ExitLetter = cfg.ExitKey;
@@ -16715,7 +19789,7 @@ namespace GameLauncher
             {
                 cf.Alignment = StringAlignment.Center;
                 // pad hint, drawn with the glyph set currently chosen on page 4 (or the saved one before that page is built)
-                int gs = segGlyph != null ? segGlyph.Sel : Glyphs.Style;
+                int gs = segGlyph != null ? segGlyph.Val : Glyphs.Style;
                 string wh = "A  Select     B  Back     Start  Next";
                 float whw = Glyphs.MeasureHint(g, wh, fSmall, fKey, sc, gs);
                 Glyphs.DrawHint(g, wh, fSmall, fKey, Theme.Dim, 271 * sc - whw / 2f, (H - 21) * sc, sc, gs);
@@ -16771,9 +19845,9 @@ namespace GameLauncher
             CellW = logos ? 250 : 150;
             CellH = logos ? 120 : 225;
             Cols = logos ? 3 : 5;
-            status = "Loading " + Noun + "\u2026";
+            status = "Loading " + Noun + "";
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
             Text = "";   // v2.34.0: no title text, like every other window (v2.28.1)
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -17028,9 +20102,9 @@ namespace GameLauncher
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             float cs = Cs;
             RectangleF v = View(cs);
-            using (Font tf = new Font("Segoe UI Semibold", 16f))
-            using (Font sf = new Font("Segoe UI", 9.5f))
-            using (Font bf = new Font("Segoe UI Semibold", 8f))
+            using (Font tf = AppFont.Make(AppFont.Semibold, 16f))
+            using (Font sf = AppFont.Make(AppFont.Regular, 9.5f))
+            using (Font bf = AppFont.Make(AppFont.Semibold, 8f))
             using (SolidBrush xb = new SolidBrush(Theme.Text))
             using (SolidBrush mb = new SolidBrush(Theme.Muted))
             using (SolidBrush db = new SolidBrush(Theme.Dim))
@@ -17070,7 +20144,7 @@ namespace GameLauncher
                                 {
                                     cf.Alignment = StringAlignment.Center;
                                     cf.LineAlignment = StringAlignment.Center;
-                                    g.DrawString("\u2026", sf, db, r, cf);
+                                    // v2.125.0: no placeholder dots while a thumbnail loads (the tile stays empty)
                                 }
                             }
                             using (Pen pen = new Pen(on ? Theme.Accent : Theme.Wash(28), on ? 3.2f : 1f)) g.DrawPath(pen, p);
@@ -17091,7 +20165,7 @@ namespace GameLauncher
                     }
                 }
                 g.ResetClip();
-                using (Font gkf = new Font("Segoe UI Semibold", 8f))   // v2.39.0: button pictures, like the other cards
+                using (Font gkf = AppFont.Make(AppFont.Semibold, 8f))   // v2.39.0: button pictures, like the other cards
                     Glyphs.DrawHint(g, "A / Enter  Select     B / Esc  Cancel     Wheel  Scroll", sf, gkf, Theme.Dim, 28 * cs, (H - FootH + 20) * cs + sf.GetHeight(g) / 2f, cs, Glyphs.Style);
             }
         }
@@ -17136,9 +20210,9 @@ namespace GameLauncher
         readonly StringBuilder text = new StringBuilder();
         readonly List<List<Key>> rows = new List<List<Key>>();
         readonly DateTime opened = DateTime.UtcNow;
-        readonly Font keyFont = new Font("Segoe UI Semibold", 13f);
-        readonly Font smallKeyFont = new Font("Segoe UI Semibold", 10f);
-        readonly Font textFont = new Font("Segoe UI", 14f);
+        readonly Font keyFont = AppFont.Make(AppFont.Semibold, 13f);
+        readonly Font smallKeyFont = AppFont.Make(AppFont.Semibold, 10f);
+        readonly Font textFont = AppFont.Make(AppFont.Regular, 14f);
         int caret, selRow, selCol, keyH, formH;
         bool shift, symbols;
         public string Result;
@@ -17232,7 +20306,7 @@ namespace GameLauncher
             BuildRows();
             formH = KeysTop + rows.Count * (keyH + Gap) - Gap + 62;
             AutoScaleMode = AutoScaleMode.None;
-            Font = new Font("Segoe UI", 9.5f);
+            Font = AppFont.Make(AppFont.Regular, 9.5f);
             Text = "";   // v2.36.0: no title text anywhere
             FormBorderStyle = FormBorderStyle.None; CardChrome = true;
             MaximizeBox = false;
@@ -17437,8 +20511,8 @@ namespace GameLauncher
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             float cs = Cs;
-            using (Font tf = new Font("Segoe UI Semibold", 16f))
-            using (Font sf = new Font("Segoe UI", 9.5f))
+            using (Font tf = AppFont.Make(AppFont.Semibold, 16f))
+            using (Font sf = AppFont.Make(AppFont.Regular, 9.5f))
             using (SolidBrush xb = new SolidBrush(Theme.Text))
             using (SolidBrush mb = new SolidBrush(Theme.Muted))
             using (SolidBrush db = new SolidBrush(Theme.Dim))
@@ -17495,7 +20569,7 @@ namespace GameLauncher
                 string tip = numeric
                     ? "A  Type     X  Delete     Start  OK     B  Cancel"
                     : "A  Type     X  Delete     Y  Space     LB / RB  Cursor     Back  Shift     Start  OK     B  Cancel";
-                using (Font gkf = new Font("Segoe UI Semibold", 8.5f))
+                using (Font gkf = AppFont.Make(AppFont.Semibold, 8.5f))
                     Glyphs.DrawHint(g, tip, sf, gkf, Theme.Dim, 28 * cs, (formH - 36) * cs + sf.GetHeight(g) / 2f, cs, Glyphs.Style);
             }
         }
@@ -17665,6 +20739,9 @@ namespace GameLauncher
         readonly Dictionary<uint, string> hidePids = new Dictionary<uint, string>();
         DateTime hideUntil;
         bool hideFollowsWatch;
+        bool hideOverGameOnly;   // v2.122.0: a plain shortcut: nothing is minimized unless a launcher jumps over the running game
+        readonly HashSet<IntPtr> hidePopped = new HashSet<IntPtr>();
+        const int PopupGuardSec = 60;
         int hideTotal;
         string playingSig = "";      // v2.61.0: which games the "Playing" tab holds (a change rebuilds the tab and, while it is open, its list)
         Game playingJump;            // v2.61.0: the game that was just left with the exit shortcut: the launcher opens on the Playing tab with it selected
@@ -17680,8 +20757,8 @@ namespace GameLauncher
         readonly ToolTip tips = new ToolTip();
         readonly WinTimer rescanTimer = new WinTimer();
         readonly WinTimer saveTimer = new WinTimer();
-        Font titleFont = new Font("Segoe UI Semibold", 17f);
-        Font countFont = new Font("Segoe UI", 11f);
+        Font titleFont = AppFont.Make(AppFont.Semibold, 17f);
+        Font countFont = AppFont.Make(AppFont.Regular, 11f);
         FileSystemWatcher watcher;
         string filter = "";
         bool fullscreen;
@@ -17693,7 +20770,7 @@ namespace GameLauncher
         int lastClockMinute = -1;
         int battPct = -2;             // v2.32.0: battery level 0-100; -1 = this PC has no battery (nothing is drawn); -2 = not read yet
         bool battPlugged;             // charger connected
-        Font clockFont = new Font("Segoe UI", 11f);
+        Font clockFont = AppFont.Make(AppFont.Regular, 11f);
         readonly WinTimer watchTimer = new WinTimer();
         readonly HashSet<int> watchBase = new HashSet<int>();
         readonly HashSet<int> watchTracked = new HashSet<int>();
@@ -17724,6 +20801,16 @@ namespace GameLauncher
         DateTime watchHandoffUntil = DateTime.MinValue;        // the tracked launcher ended but something it started is still alive: wait for that one's window until then
         int kinScanTick;
         const int HandoffSeconds = 90;
+        // v2.88.0: the order the game's programs and windows appeared in (the last is the newest = the real game after a launcher's Play button)
+        readonly List<int> watchOrder = new List<int>();
+        DateTime watchLastTracked = DateTime.MinValue;
+        IntPtr watchLastWin = IntPtr.Zero;                       // the newest window of the game that was seen appear (zero: use the newest program's)
+        readonly HashSet<IntPtr> watchWins = new HashSet<IntPtr>();
+        bool watchWinsKnown;
+        readonly Dictionary<int, DateTime> lateFirstSeen = new Dictionary<int, DateTime>();
+        readonly HashSet<int> lateSkip = new HashSet<int>();
+        int lateScanTick;
+        int frontWait;
         bool cardPending;              // the game card is on its way (the launcher is fading in): the launcher takes no input meanwhile
         bool comboQHeld;               // Ctrl + Alt + Q fired the card and Q is still down (KeyHoldGuard drops it)
         List<FrozenProc> holdFrozen;   // the game's processes, frozen while the game card is open (no pad input reaches the game)
@@ -17827,6 +20914,7 @@ namespace GameLauncher
         bool exitingAll;        // the games are being closed for the exit: the watch must not bring the launcher back meanwhile
         bool exitAllDone;
         KeyHoldGuard keyGuard;
+        FetchGate fetchGate;   // v2.123.2
         int exitKeyHold;
         bool exitKeyFired;
         readonly WinTimer exitKeyTimer = new WinTimer();
@@ -17861,7 +20949,8 @@ namespace GameLauncher
         static readonly HashSet<string> LauncherProcs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "steam", "steamwebhelper", "epicgameslauncher", "epicwebhelper", "galaxyclient", "upc", "ubisoftconnect",
-            "eadesktop", "ealauncher", "origin", "battle.net", "xboxpcapp"
+            "eadesktop", "ealauncher", "origin", "battle.net", "xboxpcapp",
+            "eacefsubprocess", "uplaywebcore", "galaxyclient helper"
         };
         // Installers, redistributables and Windows service hosts that a launcher runs BEFORE the game (Steam's "Running install script").
         // They can own a window for a few seconds but are never the game, so tracking must not latch onto them.
@@ -17891,7 +20980,7 @@ namespace GameLauncher
             "battle.net", "explorer", "applicationframehost", "textinputhost", "shellexperiencehost", "startmenuexperiencehost", "searchhost",
             "conhost", "cmd", "powershell", "windowsterminal", "dllhost", "rundll32", "taskmgr", "msedge", "chrome", "firefox", "msedgewebview2",
             "discord", "gamelauncher", "es-de", "ally-ds4-motion", "egpu-status", "igpu-egpu-autoswitch", "gamebar", "gamebarftserver", "nvcontainer", "armourycrate.usersessionhelper",
-            "pickerhost", "systemsettings", "widgets", "widgetservice", "runtimebroker", "backgroundtaskhost", "lockapp", "searchapp", "sihost", "ctfmon",
+            "pickerhost", "systemsettings", "widgets", "widgetservice", "xboxgamebarwidgets", "gamebarpresencewriter", "xboxgamebar", "runtimebroker", "backgroundtaskhost", "lockapp", "searchapp", "sihost", "ctfmon",
             "credentialuibroker", "consent", "werfault", "notepad", "notepad++", "wordpad", "calc", "calculatorapp", "mspaint", "snippingtool",
             "screenclippinghost", "regedit", "mmc", "code", "devenv", "xboxpcapp"
         };
@@ -17901,7 +20990,9 @@ namespace GameLauncher
             EnsureFolders();
             bool hadConfig = File.Exists(Paths.Config);
             cfg = Settings.Load();
+            if (!hadConfig) cfg.ApplyNewUserDefaults();   // v2.125.0: a brand new folder starts with these choices (the wizard shows them); an existing config.ini is left alone
             Log.TestOn = cfg.TestLog;
+            Log.Deep = cfg.DeepTrace;
             Glyphs.Style = Glyphs.FromName(cfg.GlyphSet);
             if (!hadConfig) cfg.Save();
             Theme.ApplyMode(cfg.ColorMode);   // before the accent: a bright accent is fitted to the Light theme
@@ -17909,6 +21000,8 @@ namespace GameLauncher
             AutoStart.Heal(cfg);   // Start with Windows: keeps the stored path right if this folder was moved
             lib = new LibraryData();
             lib.Load();
+            lib.PinKey = LibraryData.PinKeyFor(cfg.Layout);
+            lib.MigratePins(delegate(string f) { return File.Exists(Path.Combine(Paths.Shortcuts, f)); });
             ImportKeyTxt();
             // First-run setup: a brand new folder always gets it. An older setup that already has a key is simply marked done;
             // one without a key gets the wizard once (it asks for the key).
@@ -17987,6 +21080,7 @@ namespace GameLauncher
                 return ProcNameOfWindow(KeyProbe.Foreground());
             };   // v2.49.2
             pad.Pressed += OnPad;
+            pad.RightStick += OnPadStick;   // v2.99.5
             pad.ExitHold += OfferExitGame;
             pad.GuideHold += OnGuideHold;   // v2.60.0: L3 + R3 held on the launcher = the controls guide
             exitKeyTimer.Interval = 150;
@@ -17999,8 +21093,10 @@ namespace GameLauncher
             echoGuard = new SteamEchoGuard(pad);
             echoGuard.Enabled = cfg.BlockSteamInput;
             Application.AddMessageFilter(echoGuard);
-            clickBlock = new ClickBlocker(this, delegate { return launching || minimizing || cardPending || progressCard != null || Switching || InputShield.Active; });   // v2.28.3 (v2.44.0: and while the game card is on its way)
+            clickBlock = new ClickBlocker(this, delegate { return launching || minimizing || cardPending || progressCard != null || Switching || InputShield.Active || FetchBlocksClick(); });   // v2.28.3 (v2.44.0: and while the game card is on its way; v2.123.2: and while artwork downloads)
             Application.AddMessageFilter(clickBlock);
+            fetchGate = new FetchGate(this, delegate { return grid != null && grid.NavPaused; }, delegate { grid.NavRefused(); });   // v2.123.2
+            Application.AddMessageFilter(fetchGate);
             keyGuard = new KeyHoldGuard(delegate { return exitOpen || cardPending || comboQHeld; });   // v2.44.0
             Application.AddMessageFilter(keyGuard);
             hideTimer.Interval = 750;
@@ -18032,7 +21128,7 @@ namespace GameLauncher
             watchTimer.Interval = 2000;
             watchTimer.Tick += delegate { WatchTick(); };
             launchTimer.Interval = 1500;
-            launchTimer.Tick += delegate { launchTimer.Stop(); FinishLaunch(); };
+            launchTimer.Tick += delegate { launchTimer.Stop(); FinishLaunchOrWaitForScaler(); };
             frontTimer.Tick += delegate
             {
                 frontTries++;
@@ -18062,6 +21158,7 @@ namespace GameLauncher
             search.Box.KeyDown += OnSearchKey;
             btnSort.Click += delegate { ToggleSort(); };
             tabs.Picked += SetCategory;
+            tabs.Locked = delegate { return grid != null && grid.NavPaused; };   // v2.123.1
             grid.FocusMoved += delegate { Invalidate(new Rectangle(0, 0, (int)(190 * (Native.Dpi(this) / 96f)), (int)(Backdrop.HeaderPx * (Native.Dpi(this) / 96f)))); };   // the position count at the top left
             btnRefresh.Click += delegate { DoRefresh(); };
             btnAdd.Click += delegate { AddGameMenu(); };
@@ -18098,6 +21195,9 @@ namespace GameLauncher
                     + ", glyphs=" + cfg.GlyphSet + ", text=" + cfg.TextSize + ", layout=" + cfg.Layout + ", accent=" + cfg.Accent + ", after=" + cfg.AfterLaunch + ", sort=" + cfg.Sort + ", bg=" + (string.IsNullOrEmpty(cfg.Background) ? "none" : cfg.Background)
                     + ", key=" + (string.IsNullOrEmpty(cfg.ApiKey) ? "missing" : "set") + ", start with Windows=" + (cfg.StartWithWindows ? "on" : "off") + ", detailed log=" + (cfg.Debug || cfg.Perf ? "on" : "off") + ", self-check=" + (cfg.TestLog ? "on" : "off"));
                 UiStallWatch.Start();   // v2.49.6
+                RunAfter(4000, ScalerPruneNow);   // v2.81.0: leftovers of an earlier run (Lossless Scaling was open then) are taken back now
+                ScalerGuardInit();
+                grid.ScalerMark = delegate(Game x) { return cfg.UseScaler && ScalerFile(x.FileName); };
                 if (!string.IsNullOrEmpty(cfg.Background)) SettingsForm.WarmThumb(Path.Combine(Paths.AppDir, cfg.Background));   // v2.55.8: so Settings opens without decoding the wallpaper
                 if (cfg.TestLog) FunctionCheck();
                 grid.Focus();
@@ -18287,7 +21387,7 @@ namespace GameLauncher
             g.LogoPath = Path.Combine(Paths.Logos, NameUtil.SafeFile(g.FileName) + ".png");
             g.LastPlayed = lib.GetLong(g.FileName, "last", 0);
             g.Favorite = lib.GetLong(g.FileName, "fav", 0) == 1;
-            g.Pin = lib.GetLong(g.FileName, "pin", 0);
+            g.Pin = lib.GetLong(g.FileName, lib.PinKey, 0);
             g.State = File.Exists(g.CachePath) ? ArtState.Ready : ArtState.Pending;
             g.LogoState = File.Exists(g.LogoPath) ? ArtState.Ready : ArtState.Pending;
             g.NameKey = NameUtil.Norm(g.Name);
@@ -18463,6 +21563,7 @@ namespace GameLauncher
                 foreach (Game cand in grid.Items)
                     if (string.Equals(cand.FileName, wantName, StringComparison.OrdinalIgnoreCase)) { grid.FocusGame(cand); break; }
             }
+            UpdateHints();   // v2.77.0: Home has no Y  Sort in the hint bar
             RequestSave();
         }
 
@@ -18478,13 +21579,73 @@ namespace GameLauncher
             catch (Exception ex) { Log.Write("Restore last game failed: " + ex.Message); }
         }
 
+        // v2.100.0: the games on Home, six at most (AppInfo.HomeCards): the games that are open (running / paused) always have their card; then the pinned ones in the order they were pinned
+        // (up to AppInfo.HomePins, 4); then the games played most recently fill the free places, at most AppInfo.HomeRecent (2). Nothing is stored: the recent ones come from the
+        // "last played" time the launcher already keeps.
+        // v2.104.0: Spotlight keeps 4 pinned + 2 recent (six cards); Immersive shows 3 pinned + 1 recent (four, bigger covers).
+        int HomePinsCap() { return cfg.Layout != "Immersive" ? AppInfo.HomePins : 3; }
+        int HomeRecentCap() { return cfg.Layout != "Immersive" ? AppInfo.HomeRecent : 1; }
+        int HomeCardsCap() { return HomePinsCap() + HomeRecentCap(); }
+
+        List<Game> HomeSet()
+        {
+            List<Game> r = new List<Game>();
+            int capAll = HomeCardsCap(), capPins = HomePinsCap(), capRecent = HomeRecentCap();
+            try
+            {
+                List<Game> open = new List<Game>();
+                List<Game> pins = new List<Game>();
+                List<Game> recent = new List<Game>();
+                foreach (Game g in all)
+                {
+                    if (g.Removed) continue;
+                    if (g.RunState != 0) open.Add(g);
+                    if (g.Pin > 0) pins.Add(g);
+                    else if (g.RunState == 0 && g.LastPlayed > 0 && g.LastPlayed <= DateTime.MaxValue.Ticks) recent.Add(g);
+                }
+                open.Sort(delegate(Game a, Game b) { return a.PlaySeq.CompareTo(b.PlaySeq); });
+                pins.Sort(delegate(Game a, Game b) { return a.Pin.CompareTo(b.Pin); });
+                recent.Sort(delegate(Game a, Game b)
+                {
+                    int c = b.LastPlayed.CompareTo(a.LastPlayed);
+                    return c != 0 ? c : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+                });
+                // v2.107.0: the pinned games always come first, in the order they were pinned, and are never pushed out or moved by running games (before, every open game was
+                // added first and, with enough of them, took the places of the pinned ones). Running games that are not pinned take the free places after the pinned ones
+                // (the most recently started win when there are more than fit; the others are still in All), then the recent games fill what is left.
+                // v2.108.0: ALL open games get a card. The window of the row is fixed by the layout (HomeCardsCap), but the row may be longer: the cards beyond the window are reached by gliding
+                // sideways (TileGrid.ComputeLayout / HomeShiftInto). Order: the pinned games (the layout's number of pins, in the order they were pinned), then every other open game in the
+                // order they were started; the recent games only fill what is still free INSIDE the window, so they never push an open game out of sight.
+                List<Game> extra = new List<Game>();
+                int pinned = 0;
+                foreach (Game g in pins)
+                {
+                    if (pinned < capPins) { r.Add(g); pinned++; }
+                    else if (g.RunState != 0) extra.Add(g);   // a pin beyond what this layout holds still shows while it is running or suspended
+                }
+                foreach (Game g in open) if (g.Pin <= 0) extra.Add(g);
+                extra.Sort(delegate(Game a, Game b) { return a.PlaySeq.CompareTo(b.PlaySeq); });   // shown in the order they joined
+                r.AddRange(extra);
+                int added = 0;
+                foreach (Game g in recent)
+                {
+                    if (r.Count >= capAll || added >= capRecent) break;   // only free places inside the window
+                    r.Add(g);
+                    added++;
+                }
+            }
+            catch (Exception ex) { Log.Write("Home set: " + ex.Message); r.Clear(); }
+            return r;
+        }
+
         void ApplyFilterSort()
         {
             IEnumerable<Game> q = all;
             bool onHome = category == CategoryTabs.PlayingKey;   // v2.61.0 (v2.71.0: this tab is Home)
-            bool playingTab = onHome && filter.Length == 0;      // v2.71.0: Home's own list; a search typed on Home looks through every game instead
+            bool playingTab = onHome;      // v2.71.0: Home's own list; v2.87.2: a search typed on Home now looks only through Home's games (it showed every game as a plain grid, and Home was gone); All searches every game
+            HashSet<Game> recentSet = playingTab ? new HashSet<Game>(HomeSet()) : new HashSet<Game>();   // v2.100.0: the (at most six) games on Home
             if (playingTab)
-                q = q.Where(x => x.Pin > 0 || x.RunState != 0);   // v2.71.0: the pinned games and whatever is running or suspended
+                q = q.Where(x => recentSet.Contains(x));   // v2.100.0: the pinned games, whatever is running or suspended and the recent ones, six at most (HomeSet)
             else if (!onHome && category != "All")
                 q = q.Where(x => x.Source == category);
             if (filter.Length > 0)
@@ -18493,7 +21654,7 @@ namespace GameLauncher
                 q = q.Where(x => x.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 || (fkey.Length > 0 && x.NameKey != null && x.NameKey.Contains(fkey)));
             }
             if (playingTab)   // v2.65.0: a card never changes place when a game is suspended or resumed; v2.71.0: the pinned games first, in the order they were pinned, then the running ones that are not pinned in the order they joined
-                q = q.OrderBy(x => x.Pin > 0 ? 0 : 1).ThenBy(x => x.Pin).ThenBy(x => x.PlaySeq).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
+                q = q.OrderBy(x => x.Pin > 0 ? 0 : (x.RunState != 0 ? 1 : 2)).ThenBy(x => x.Pin).ThenBy(x => (x.Pin == 0 && x.RunState == 0) ? -x.LastPlayed : x.PlaySeq).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
             else if (cfg.Sort == "Favorites")
                 q = q.Where(x => x.Favorite).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase);
             else if (cfg.Sort == "Recent")
@@ -18509,7 +21670,7 @@ namespace GameLauncher
 
             grid.Showcase = playingTab;   // v2.62.0: centred, larger games with a caption (v2.71.0: and the big time and date)
             grid.HomeLine1 = all.Count == 0 ? "No games yet" : "Pin your favorite games here";   // v2.71.0: what an empty Home says
-            grid.HomeLine2 = all.Count == 0 ? "Press + to add games from Steam, or drop shortcuts into the Shortcuts folder." : "Open a game's menu in All and choose Pin to Home. Up to " + AppInfo.HomePins.ToString(CultureInfo.InvariantCulture) + " games.";
+            grid.HomeLine2 = all.Count == 0 ? "Use the + button to add games, or drop shortcuts into the Shortcuts folder." : "Open a game's menu in All and choose Pin to Home. Up to " + HomePinsCap().ToString(CultureInfo.InvariantCulture) + " pinned games.";
             grid.EmptyIsFilter = filter.Length > 0 && all.Count > 0;
             grid.EmptyIsFavorites = cfg.Sort == "Favorites" && !playingTab && filter.Length == 0 && all.Count > 0;
             grid.SetItems(list);
@@ -18539,6 +21700,38 @@ namespace GameLauncher
             return n.ToString(CultureInfo.InvariantCulture) + (n == 1 ? " game" : " games");
         }
 
+        // v2.123.1: safety net. If the download line stays the same for 20 s (a download that hangs, a state that never ends) moving is released, so the list
+        // can never stay frozen; the next change of the line pauses it again.
+        string navSig;
+        DateTime navSigAt = DateTime.UtcNow;
+        bool navStale, navWatchOn;
+
+        // v2.123.2: a mouse click on the main window while artwork downloads is dropped (with the soft thud)
+        bool FetchBlocksClick()
+        {
+            if (grid == null || !grid.NavPaused) return false;
+            grid.NavRefused();
+            return true;
+        }
+
+        void NavWatchdog()
+        {
+            try
+            {
+                if (IsDisposed) return;
+                if (navSig == null) { navWatchOn = false; return; }
+                if (!navStale && (DateTime.UtcNow - navSigAt).TotalSeconds >= 20)
+                {
+                    navStale = true;
+                    grid.HoverPaused = false;
+                    grid.Invalidate();
+                    Log.Write("Artwork download line unchanged for 20 s: moving is released until it changes");
+                }
+                RunAfter(5000, NavWatchdog);
+            }
+            catch (Exception) { navWatchOn = false; }
+        }
+
         void UpdateBanner()
         {
             string text = null;
@@ -18559,14 +21752,17 @@ namespace GameLauncher
             string status = null;
             if (!click)
             {
-                if (capsules > 0) status = "Fetching artwork for " + GamesText(capsules) + "\u2026";
+                if (capsules > 0) status = "Fetching artwork for " + GamesText(capsules) + "";
                 else
                 {
                     int logos = all.Count(x => x.LogoState == ArtState.Fetching);
-                    if (logos > 0) status = "Fetching logos for " + GamesText(logos) + "\u2026";
+                    if (logos > 0) status = "Fetching logos for " + GamesText(logos) + "";
                 }
             }
             grid.StatusText = status;
+            if (status != navSig) { navSig = status; navSigAt = DateTime.UtcNow; navStale = false; }   // v2.123.1: progress (the count changed) or the end of the downloads
+            grid.HoverPaused = status != null && cfg.PauseNavOnFetch && !navStale;   // v2.123.0 / v2.123.1: moving is paused exactly while the download line is shown
+            if (status != null && !navWatchOn) { navWatchOn = true; RunAfter(5000, NavWatchdog); }
             bool changed = grid.Banner != text;
             grid.Banner = text;
             grid.BannerClickable = click;
@@ -18952,19 +22148,2647 @@ namespace GameLauncher
             Log.Write("Launch cancelled");
         }
 
+        // ---------------- v2.79.0: Lossless Scaling, per game, for people who own it
+        // Nothing of it is included, copied or downloaded: it is a paid app on Steam. The launcher only (1) asks once, in Settings > Play ("I own Lossless Scaling", off by default),
+        // (2) offers the per-game choice in a game's menu only when Steam has it installed, and (3) starts it through Steam (steam://rungameid) before that game starts,
+        // if it is not running yet. It then runs as any helper app (never paused, see BackgroundNames); its own profiles and scale key stay in Lossless Scaling.
+        const int ScalerAppId = SteamLib.LosslessScalingAppId;
+        int scalerWait;   // half seconds waited for it to appear
+        bool scalerStarted;
+        bool scalerViaSteam;     // v2.81.0: the copy found is inside a Steam library
+        bool scalerRestarting;   // v2.80.4: closing Lossless Scaling so a profile can be written
+
+        void ScalerCard(string t)
+        {
+            try
+            {
+                LaunchCardForm f = launchCard;
+                if (f != null && !f.IsDisposed) f.SetTitle(t);
+            }
+            catch (Exception) { }
+        }
+
+        static bool ScalerFound()
+        {
+            return SteamLib.LosslessScalingInstalled();
+        }
+
+        static bool ScalerRunning()
+        {
+            try
+            {
+                Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                bool any = ps.Length > 0;
+                foreach (Process p in ps) p.Dispose();
+                return any;
+            }
+            catch (Exception) { return false; }
+        }
+
+        bool ScalerFile(string file)
+        {
+            try { return !string.IsNullOrEmpty(file) && lib.GetLong(file, "scaler", 0) == 1; }
+            catch (Exception) { return false; }
+        }
+
+        // the menu entry: the person said they own it, Steam has it, and this tile is a real game (not Lossless Scaling or another helper app)
+        bool ScalerOffered(Game g)
+        {
+            try { return cfg.UseScaler && ScalerFound() && !IsBackgroundApp(g.Name, g.FileName, new List<int>()); }
+            catch (Exception) { return false; }
+        }
+
+        // v2.85.0: after a setting of a game's Lossless Scaling page changes, Lossless Scaling applies it for real. Its file can only be written while it is closed,
+        // so: not running = the file is written now; started by this launcher = closed, written, and started again if a game is running that uses it;
+        // started outside the launcher = left alone (the log says to close it once). Waits 1.2 s after the last change so cycling a row does not restart it each time.
+        int scalerApplyGen;
+        Game scalerPending;   // v2.123.7: a change still waiting out its 1.2 s
+        DateTime scalerApplyAsked = DateTime.MinValue;   // v2.123.3: when the last change was made (UTC)
+
+        // v2.123.3: the earliest start time (UTC) of a running Lossless Scaling; MinValue when none runs or it cannot be read
+        static DateTime ScalerStartUtc()
+        {
+            DateTime best = DateTime.MinValue;
+            try
+            {
+                Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                foreach (Process p in ps)
+                {
+                    try { DateTime t = p.StartTime.ToUniversalTime(); if (best == DateTime.MinValue || t < best) best = t; } catch (Exception) { }
+                    try { p.Dispose(); } catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
+            return best;
+        }
+
+        void ScalerChanged(Game g)
+        {
+            try
+            {
+                scalerApplyAsked = DateTime.UtcNow;
+                int gen = ++scalerApplyGen;
+                scalerPending = g;
+                RunAfter(1200, delegate { if (gen == scalerApplyGen && !IsDisposed) ScalerApplyNow(g); });
+            }
+            catch (Exception) { }
+        }
+
+        void ScalerApplyNow(Game g)
+        {
+            try
+            {
+                if (exitingAll) return;
+                if (launching || exitFlowBusy) { int rgen = scalerApplyGen; RunAfter(1000, delegate { if (rgen == scalerApplyGen && !IsDisposed) ScalerApplyNow(g); }); return; }   // v2.123.3: a launch can cancel it
+                scalerPending = null;
+                int focusGen = secureGen;   // v2.123.7
+                if (!ScalerFile(g.FileName))
+                {
+                    if (ScalerRunning() && scalerOwned && ActiveNow() && string.Equals(watchFile, g.FileName, StringComparison.OrdinalIgnoreCase)) ScalerCloseAsync("because it was turned off");
+                    else ScalerPruneNow();
+                    return;
+                }
+                if (!ScalerRunning()) { ApplyScalerProfile(g); return; }
+                DateTime lsStart = ScalerStartUtc();   // v2.123.3: a Lossless Scaling started after the change read the new file when it started: closing it would only stop the game's scaling
+                if (lsStart != DateTime.MinValue && scalerApplyAsked != DateTime.MinValue && lsStart >= scalerApplyAsked.AddMilliseconds(-200))
+                {
+                    Log.Write("Lossless Scaling already has the new settings of " + g.Name + " (it started after the change): no restart");
+                    return;
+                }
+                scalerOwned = true;   // v2.88.0: restarted whoever started it
+                scalerBusyUntil = DateTime.UtcNow.AddSeconds(12);
+                string exe = ScalerExePath();
+                bool again = exe != null && !string.IsNullOrEmpty(watchFile) && ScalerFile(watchFile) && (ActiveNow() || (watchTimer.Enabled && !watchSeen));   // v2.123.3: a game that is still starting counts
+                bool front = ReferenceEquals(Form.ActiveForm, this);
+                Log.Write("Lossless Scaling restarts so the new settings of " + g.Name + " apply" + (again ? "" : " (no game is running that uses it, so it stays closed until one starts)"));
+                ScalerCloseAsync("to apply new settings", delegate
+                {
+                    try
+                    {
+                        ApplyScalerProfile(g);
+                        if (launching) return;
+                        if (!again)
+                        {
+                            scalerBusyUntil = DateTime.MinValue;   // v2.123.7: it stays closed on purpose: a switch right now must be able to start it (v2.123.6 log, 19:05:21: 13 s unscaled)
+                            if (ActiveNow()) ScalerWatchStart();
+                            return;
+                        }
+                        if (ScalerRunning()) { Log.Write("Lossless Scaling did not close (is it running as administrator?): the new settings wait for its next start"); return; }
+                        ScalerPageForm.HoldUntil = DateTime.UtcNow.AddSeconds(4);
+                        scalerDone.Clear();
+                        RunAfter(4000, delegate { try { if (!IsDisposed && ActiveNow()) ScalerWatchStart(); } catch (Exception) { } });
+                        ScalerHideAfterApply();   // v2.87.0: its window no longer comes up over the launcher
+                        ProcessStartInfo rpsi = new ProcessStartInfo(exe);
+                        rpsi.UseShellExecute = true;
+                        rpsi.WindowStyle = ProcessWindowStyle.Minimized;
+                        rpsi.WorkingDirectory = Path.GetDirectoryName(exe);
+                        ScalerQuiet();
+                        Process.Start(rpsi);
+                        Log.Write("Lossless Scaling started again with the new settings");
+                        ScalerRefrontWatch(10);   // v2.123.6: its window takes the focus about 2 s from now: the game is brought back
+                        if (front) RunAfter(1500, delegate { try { if (!launching && !IsDisposed && focusGen == secureGen) Activate(); } catch (Exception) { } });
+                    }
+                    catch (Exception rex) { Log.Write("Lossless Scaling restart: " + rex.Message); }
+                });
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling apply: " + ex.Message); }
+        }
+
+        void ToggleScaler(Game g)
+        {
+            try
+            {
+                ScalerMigrate(g.FileName);   // v2.95.0: before "scaler" changes, so an old game is read the old way
+                bool now = !ScalerFile(g.FileName);
+                lib.Set(g.FileName, "scaler", now ? (object)1L : null);
+                RequestSave();
+                Log.Write((now ? "Lossless Scaling starts with: " : "Lossless Scaling no longer starts with: ") + g.FileName);
+                if (now) ScalerChanged(g);
+                if (!now) ScalerPruneNow();   // v2.81.0: its profile in Lossless Scaling's file is taken back (now, or as soon as Lossless Scaling is closed)
+                grid.ShowToast(now ? "Lossless Scaling will start with " + g.Name : g.Name + " starts without Lossless Scaling");
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling tick: " + ex.Message); }
+        }
+
+        // ---------------- v2.95.0: per-game Lossless Scaling options, ONE model for every row
+        // Every option is a field of Lossless Scaling's own Settings.xml. Nothing chosen = the game follows Lossless Scaling's Default profile, read from
+        // that file (LsFactory is used only when the file or the field is missing: the values of a fresh Lossless Scaling install). A row always shows the
+        // real value (never the word "Default"); a value that differs from the Default profile is drawn in the accent colour. Choosing the default value
+        // again clears the choice, and that field is written back from the Default profile once (lsrevert), so the old value does not stay in the file.
+        static readonly Dictionary<string, string> LsFactory = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "FrameGeneration", "Off" }, { "LSFG3Mode1", "FIXED" }, { "LSFG3Multiplier", "2" }, { "LSFG3Target", "75" }, { "LSFG2Mode", "X2" },
+            { "LSFGFlowScale", "100" }, { "LSFGSize", "BALANCED" }, { "DrawFps", "true" }, { "CaptureApi", "DXGI" }, { "AutoScaleDelay", "0" },
+            { "ScalingType", "Off" }, { "FSRType", "ORIGINAL" }, { "LS1Type", "BALANCED" }, { "Sharpness", "5" }, { "LS1Sharpness", "1" },
+            { "Anime4kType", "S" }, { "VRS", "false" }, { "ScalingFitMode", "AspectRatio" }, { "ScalingMode", "Auto" }, { "ScaleFactor", "1.5" },
+            { "ResizeBeforeScaling", "false" }, { "ClipCursor", "true" }, { "AdjustCursorSpeed", "false" }, { "HideCursor", "false" }, { "ScaleCursor", "false" },
+            { "SyncMode", "DEFAULT" }, { "MaxFrameLatency", "3" }, { "QueueTarget", "1" }, { "HdrSupport", "false" }, { "GsyncSupport", "true" }, { "MultiDisplayMode", "false" }
+        };
+
+        static readonly string[] SOnLabels = new string[] { "Off", "On" };   // v2.100.0: Off first (alphabetical, and like the switches: Off on the left)
+        static readonly string[] SOnValues = new string[] { "false", "true" };
+
+        static string[] SNums(params int[] n)
+        {
+            string[] r = new string[n.Length];
+            for (int i = 0; i < n.Length; i++) r[i] = n[i].ToString(CultureInfo.InvariantCulture);
+            return r;
+        }
+
+        static string[] SWith(string[] values, string pre, string post)
+        {
+            string[] r = new string[values.Length];
+            for (int i = 0; i < values.Length; i++) r[i] = pre + values[i] + post;
+            return r;
+        }
+
+        static ScalerOpt SOpt(string key, string tag, string text, string[] labels, string[] values, string help)
+        {
+            ScalerOpt o = new ScalerOpt();
+            o.Key = key; o.Tag = tag; o.Text = text; o.Labels = labels; o.Values = values; o.Help = help;
+            return o;
+        }
+
+        static ScalerOpt SVirtual(ScalerOpt o) { o.Virtual = true; return o; }
+        static ScalerOpt SSuffix(ScalerOpt o, string s) { o.Suffix = s; return o; }
+
+        static readonly string[] LsFactors = new string[] { "1", "1.25", "1.5", "1.75", "2", "2.5", "3", "4", "5", "6", "8", "10" };
+
+        static readonly ScalerOpt[] ScalerOpts = new ScalerOpt[]
+        {
+            // main page
+            SVirtual(SOpt("lsfg", "FrameGeneration", "Frame generation", new string[] { "Off", "\u00D72", "\u00D73", "\u00D74", "Adaptive" }, new string[] { "Off", "X2", "X3", "X4", "ADAPTIVE" },
+                "Adds frames between the game's own for smoother motion. Can add input lag or visual glitches")),
+            SSuffix(SOpt("lstarget", "LSFG3Target", "Target FPS", SWith(SNums(60, 75, 90, 100, 120, 144, 165, 180, 240), "", " FPS"), SNums(60, 75, 90, 100, 120, 144, 165, 180, 240),
+                "The frame rate Adaptive aims for. Pick your screen's refresh rate or a little under"), " FPS"),
+            SSuffix(SOpt("lsflow", "LSFGFlowScale", "Frame gen detail", SWith(SNums(25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100), "", "%"), SNums(25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100),
+                "Flow scale. Lower is lighter on the graphics card; try 75% at 1440p"), "%"),
+            SOpt("lssize", "LSFGSize", "Performance mode", SOnLabels, new string[] { "BALANCED", "PERFORMANCE" },
+                "A lighter frame generation model for weaker graphics cards, at a small cost in quality"),
+            SOpt("lsscale", "ScalingType", "Upscaling", new string[] { "Off", "Anime4K", "Bicubic CAS", "FSR", "Integer", "LS1", "Nearest Neighbor", "NIS", "SGSR", "Sharp Bilinear", "xBR" },
+                new string[] { "Off", "Anime4K", "BicubicCAS", "FSR", "Integer", "LS1", "Nearest", "NIS", "SGSR", "SharpBilinear", "XBR" },
+                "Stretches a small or windowed game to fill the screen. Integer and Nearest Neighbor keep pixel art crisp"),
+            SOpt("lssharp", "Sharpness", "Sharpness", SNums(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), SNums(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), "How much FSR sharpens the upscaled picture"),
+            SOpt("lssharp1", "LS1Sharpness", "Sharpness", SNums(0, 1, 2, 3, 4), SNums(0, 1, 2, 3, 4), "How much LS1 sharpens the upscaled picture"),
+            SOpt("lsfpsc", "DrawFps", "FPS counter", SOnLabels, SOnValues, "Shows the frame rate in the top-left corner of the game"),
+            // Scaling options page
+            SOpt("lsfsr", "FSRType", "FSR style", new string[] { "Optimized", "Original" }, new string[] { "OPTIMIZED", "ORIGINAL" }, "Optimized is a little faster, Original is AMD's own version"),
+            SOpt("lsls1q", "LS1Type", "LS1 mode", new string[] { "Balanced", "Performance" }, new string[] { "BALANCED", "PERFORMANCE" }, "Performance is lighter, Balanced looks a little better"),
+            SOpt("lsanime", "Anime4kType", "Anime4K size", new string[] { "Small", "Medium", "Large", "Very large", "Ultra large" }, new string[] { "S", "M", "L", "VL", "UL" }, "Bigger looks better and needs a stronger graphics card"),
+            SOpt("lsvrs", "VRS", "Power saving shading", SOnLabels, SOnValues, "Variable rate shading: saves graphics power on flat areas of the picture"),
+            SOpt("lsfit", "ScalingFitMode", "Screen fit", new string[] { "Aspect ratio", "Fullscreen" }, new string[] { "AspectRatio", "Fullscreen" }, "Aspect ratio keeps the shape (black bars). Fullscreen stretches to the edges"),
+            SOpt("lsmode", "ScalingMode", "Scaling mode", new string[] { "Auto", "Custom" }, new string[] { "Auto", "Custom" }, "Auto fills the screen. Custom uses your own scale factor"),
+            SOpt("lsfactor", "ScaleFactor", "Scale factor", SWith(LsFactors, "\u00D7", ""), LsFactors, "How many times bigger the game is drawn (Custom mode)"),
+            SOpt("lsresize", "ResizeBeforeScaling", "Resize before scaling", SOnLabels, SOnValues, "Makes the game window smaller first, so the scale factor fits the screen"),
+            // Advanced page
+            SVirtual(SOpt("lsver", "FrameGeneration", "Frame generation version", new string[] { "LSFG 1.1", "LSFG 2.3", "LSFG 3.1" }, new string[] { "LSFG1", "LSFG2", "LSFG3" },
+                "LSFG 3.1 is the newest and best for most games. Older versions only for a game that has problems with it")),
+            SSuffix(SOpt("lsdelay", "AutoScaleDelay", "Scaling delay", new string[] { "None", "3 s", "5 s", "10 s" }, SNums(0, 3, 5, 10),
+                "Waits this long after the game window appears. Helps games that show a launcher or logo first"), " s"),
+            SOpt("lscap", "CaptureApi", "Capture method", new string[] { "DXGI", "WGC" }, new string[] { "DXGI", "WGC" }, "How the game picture is read. Try WGC only if the picture stutters or stays black"),
+            SOpt("lsclip", "ClipCursor", "Clip cursor", SOnLabels, SOnValues, "Keeps the mouse pointer inside the game"),
+            SOpt("lscuradj", "AdjustCursorSpeed", "Adjust cursor speed", SOnLabels, SOnValues, "Keeps mouse speed the same while the game is scaled"),
+            SOpt("lshide", "HideCursor", "Hide cursor", SOnLabels, SOnValues, "Hides the mouse pointer while scaling"),
+            SOpt("lscurscale", "ScaleCursor", "Scale cursor", SOnLabels, SOnValues, "Draws the mouse pointer at the scaled size"),
+            SOpt("lssync", "SyncMode", "Sync mode", new string[] { "Default", "Off (allow tearing)", "V-Sync", "V-Sync \u00BD", "V-Sync \u2153" }, new string[] { "DEFAULT", "OFF", "VSYNC1", "VSYNC2", "VSYNC3" },
+                "Off has the lowest delay but can tear. Leave it unless you know you need it"),
+            SOpt("lslat", "MaxFrameLatency", "Max frame latency", SNums(1, 2, 3, 4, 5, 6, 8, 10, 15), SNums(1, 2, 3, 4, 5, 6, 8, 10, 15), "Frames queued ahead. Lower feels more responsive, higher is smoother"),
+            SOpt("lsqueue", "QueueTarget", "Frame buffer", SNums(0, 1, 2), SNums(0, 1, 2), "Frame generation buffering. Lower = less delay, higher = steadier"),
+            SOpt("lshdr", "HdrSupport", "HDR support", SOnLabels, SOnValues, "Only for games that run in HDR"),
+            SOpt("lsgsync", "GsyncSupport", "G-Sync support", SOnLabels, SOnValues, "For G-Sync and FreeSync screens"),
+            SOpt("lsmulti", "MultiDisplayMode", "Multi-display mode", SOnLabels, SOnValues, "Only when the game and the scaled picture are on different screens")
+        };
+
+        static readonly string[] ScalerMainKeys = new string[] { "lsfg", "lstarget", "lsflow", "lssize", "lsscale", "lssharp", "lssharp1", "lsfpsc", "lsfsr", "lsdelay", "lscap" };
+        static readonly string[] ScalerScalingKeys = new string[] { "lsls1q", "lsanime", "lsvrs", "lsfit", "lsmode", "lsfactor", "lsresize" };
+        static readonly string[] ScalerAdvancedKeys = new string[] { "lsver", "lsclip", "lscuradj", "lshide", "lscurscale", "lssync", "lslat", "lsqueue", "lshdr", "lsgsync", "lsmulti" };
+        static readonly string[] ScalerFgTags = new string[] { "FrameGeneration", "LSFG3Mode1", "LSFG3Multiplier", "LSFG2Mode" };
+        static readonly string[] ScalerOldKeys = new string[] { "lsx", "lsadaptive", "lsfps", "lsperf", "lswgc" };   // v2.94.0 and older
+
+        static ScalerOpt ScalerOptByKey(string key)
+        {
+            foreach (ScalerOpt o in ScalerOpts) if (o.Key == key) return o;
+            return null;
+        }
+
+        // the index of a value in the option's list; numbers match by value ("1.50" = "1.5"), -1 = not on the list
+        static int ScalerOptIdx(ScalerOpt o, string v)
+        {
+            if (o == null || v == null) return -1;
+            for (int i = 0; i < o.Values.Length; i++) if (string.Equals(o.Values[i], v, StringComparison.OrdinalIgnoreCase)) return i;
+            double a, b;
+            if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out a))
+                for (int i = 0; i < o.Values.Length; i++)
+                    if (double.TryParse(o.Values[i], NumberStyles.Float, CultureInfo.InvariantCulture, out b) && Math.Abs(a - b) < 0.0001) return i;
+            return -1;
+        }
+
+        // the field of Lossless Scaling's own Default profile; cached until Settings.xml changes
+        static Dictionary<string, string> lsDefMap;
+        static DateTime lsDefStamp = DateTime.MinValue;
+
+        static string ScalerDefaultTag(string tag)
+        {
+            try
+            {
+                string file = ScalerSettingsFile();
+                if (!File.Exists(file)) return null;
+                DateTime st = File.GetLastWriteTimeUtc(file);
+                if (lsDefMap == null || st != lsDefStamp)
+                {
+                    string text;
+                    using (FileStream fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (StreamReader sr = new StreamReader(fs, Encoding.UTF8)) text = sr.ReadToEnd();
+                    Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.Ordinal);
+                    foreach (Match m in Regex.Matches(text, "<Profile>.*?</Profile>", RegexOptions.Singleline))
+                    {
+                        if (Regex.IsMatch(m.Value, "<Path>([^<]*)</Path>") || m.Value.IndexOf("<Title>Default</Title>", StringComparison.Ordinal) < 0) continue;
+                        foreach (Match t in Regex.Matches(m.Value, "<([A-Za-z0-9]+)>([^<]*)</\\1>")) map[t.Groups[1].Value] = ScalerUnescape(t.Groups[2].Value);
+                        break;
+                    }
+                    lsDefMap = map;
+                    lsDefStamp = st;
+                }
+                string v;
+                return lsDefMap.TryGetValue(tag, out v) ? v : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        // the Default profile's value, or the value of a fresh install when the file or the field is missing
+        static string ScalerDefaultRaw(string tag)
+        {
+            string v = ScalerDefaultTag(tag);
+            if (v == null) LsFactory.TryGetValue(tag, out v);
+            return v;
+        }
+
+        // what a game that chose nothing gets for this option
+        static string ScalerOptDefault(ScalerOpt o)
+        {
+            if (o == null) return null;
+            string fg = ScalerDefaultRaw("FrameGeneration");
+            if (o.Key == "lsver")
+            {
+                int vi = ScalerOptIdx(o, fg);
+                return vi >= 0 ? o.Values[vi] : "LSFG3";   // with frame generation Off in the Default profile, LSFG 3.1 is what turning it on uses
+            }
+            if (o.Key == "lsfg")
+            {
+                if (fg == null || string.Equals(fg, "Off", StringComparison.OrdinalIgnoreCase)) return "Off";
+                if (string.Equals(fg, "LSFG2", StringComparison.OrdinalIgnoreCase))
+                {
+                    string m2 = (ScalerDefaultRaw("LSFG2Mode") ?? "X2").ToUpperInvariant();
+                    return (m2 == "X3" || m2 == "X4") ? m2 : "X2";
+                }
+                if (string.Equals(fg, "LSFG3", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (string.Equals(ScalerDefaultRaw("LSFG3Mode1"), "ADAPTIVE", StringComparison.OrdinalIgnoreCase)) return "ADAPTIVE";
+                    string m3 = ScalerDefaultRaw("LSFG3Multiplier");
+                    int mi;
+                    if (m3 != null && int.TryParse(m3, NumberStyles.Integer, CultureInfo.InvariantCulture, out mi) && mi > 2) return "X" + mi.ToString(CultureInfo.InvariantCulture);
+                    return "X2";
+                }
+                return "X2";   // LSFG 1.1 has one mode
+            }
+            return ScalerDefaultRaw(o.Tag);
+        }
+
+        // the value this game has chosen, or null = it follows the Default profile
+        string ScalerOptGet(string f, ScalerOpt o)
+        {
+            if (o == null) return null;
+            int i = ScalerOptIdx(o, lib.GetString(f, o.Key));
+            return i >= 0 ? o.Values[i] : null;
+        }
+
+        // what Lossless Scaling will really use
+        string ScalerOptEff(string f, ScalerOpt o)
+        {
+            if (o == null) return null;
+            if (o.Key == "lsfg") return ScalerFgEff(f);
+            string v = ScalerOptGet(f, o);
+            return v ?? ScalerOptDefault(o);
+        }
+
+        // frame generation as it will run: LSFG 2.3 has no Adaptive, LSFG 1.1 only one mode
+        string ScalerFgEff(string f)
+        {
+            ScalerOpt fo = ScalerOptByKey("lsfg");
+            string v = ScalerOptGet(f, fo) ?? ScalerOptDefault(fo);
+            if (string.Equals(v, "Off", StringComparison.OrdinalIgnoreCase)) return "Off";
+            string ver = ScalerOptEff(f, ScalerOptByKey("lsver"));
+            if (ver == "LSFG1") return "X2";
+            if (ver == "LSFG2" && (v == "ADAPTIVE" || ScalerOptIdx(fo, v) < 0)) return "X2";
+            return v;
+        }
+
+        bool ScalerOptAllowed(string f, ScalerOpt o, string v)
+        {
+            if (o.Key != "lsfg") return true;
+            string ver = ScalerOptEff(f, ScalerOptByKey("lsver"));
+            if (ver == "LSFG1") return v == "Off" || v == "X2";
+            if (ver == "LSFG2") return v != "ADAPTIVE";
+            return true;
+        }
+
+        bool ScalerOptChanged(string f, ScalerOpt o)
+        {
+            string c = ScalerOptGet(f, o);
+            if (c == null) return false;
+            return ScalerOptIdx(o, ScalerOptDefault(o)) != ScalerOptIdx(o, c);
+        }
+
+        string ScalerOptText(string f, ScalerOpt o)
+        {
+            string v = ScalerOptEff(f, o);
+            int i = ScalerOptIdx(o, v);
+            if (i >= 0) return o.Labels[i];
+            if (v == null) return "As in Lossless Scaling";
+            if (o.Key == "lsfg" && v.Length > 1 && (v[0] == 'X' || v[0] == 'x')) return "\u00D7" + v.Substring(1);   // a multiplier set in Lossless Scaling itself (x5 and up)
+            return v + (o.Suffix ?? "");
+        }
+
+        bool ScalerTypeIs(string f, string name)
+        {
+            return string.Equals(ScalerOptEff(f, ScalerOptByKey("lsscale")), name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        bool ScalerFgOn(string f)
+        {
+            return !string.Equals(ScalerFgEff(f), "Off", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // seconds Lossless Scaling waits after the game window appears (used by the focus / hook checks)
+        int ScalerDelay(string f)
+        {
+            int d;
+            string v = ScalerOptEff(f, ScalerOptByKey("lsdelay"));
+            if (v != null && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out d) && d > 0 && d <= 60) return d;
+            return 0;
+        }
+
+        // short text for the game menu: what Lossless Scaling does for this game
+        string ScalerSummary(string f)
+        {
+            List<string> parts = new List<string>();
+            if (ScalerFgOn(f))
+            {
+                string fg = ScalerOptText(f, ScalerOptByKey("lsfg"));
+                string fl = ScalerOptEff(f, ScalerOptByKey("lsflow"));
+                parts.Add(fg + (fl != null && fl != "100" ? " \u00B7 " + fl + "%" : ""));
+            }
+            if (!ScalerTypeIs(f, "Off")) parts.Add(ScalerOptText(f, ScalerOptByKey("lsscale")));
+            return parts.Count == 0 ? "On, nothing turned on yet" : string.Join(" \u00B7 ", parts.ToArray());
+        }
+
+        // fields a person set back to the default: written once with the Default profile's value so the old choice does not stay in the file, then forgotten
+        List<string> ScalerRevertList(string f)
+        {
+            List<string> l = new List<string>();
+            string s = lib.GetString(f, "lsrevert");
+            if (!string.IsNullOrEmpty(s)) foreach (string p in s.Split(',')) if (p.Length > 0 && !l.Contains(p)) l.Add(p);
+            return l;
+        }
+
+        void ScalerRevertSet(string f, string tag, bool on)
+        {
+            List<string> l = ScalerRevertList(f);
+            if (on == l.Contains(tag)) return;
+            if (on) l.Add(tag); else l.Remove(tag);
+            lib.Set(f, "lsrevert", l.Count == 0 ? null : (object)string.Join(",", l.ToArray()));
+        }
+
+        // stores a choice; the default value (or null) clears it
+        void ScalerOptPut(string f, ScalerOpt o, string val)
+        {
+            bool isDef = val == null || ScalerOptIdx(o, val) < 0 || ScalerOptIdx(o, ScalerOptDefault(o)) == ScalerOptIdx(o, val);
+            lib.Set(f, o.Key, isDef ? null : (object)o.Values[ScalerOptIdx(o, val)]);
+            ScalerRevertSet(f, o.Virtual ? "FrameGeneration" : o.Tag, isDef);
+        }
+
+        // dir = +1 next, -1 previous
+        bool ScalerOptStep(Game g, ScalerOpt o, int dir)
+        {
+            try
+            {
+                string f = g.FileName;
+                ScalerMigrate(f);
+                int n = o.Values.Length;
+                int idx = ScalerOptIdx(o, ScalerOptEff(f, o));
+                int next = idx < 0 ? (dir > 0 ? -1 : 0) : idx;   // a value set in Lossless Scaling itself: the first step lands on the list
+                if (idx >= 0 && n > 2)   // v2.100.0: a choice with many values stops at its ends (no wrapping round to the other end)
+                {
+                    int found = -1;
+                    for (int c = idx + dir; c >= 0 && c < n; c += dir)
+                        if (ScalerOptAllowed(f, o, o.Values[c])) { found = c; break; }
+                    if (found < 0) return false;
+                    next = found;
+                }
+                else
+                {
+                    for (int t = 0; t < n; t++)
+                    {
+                        next = ((next + dir) % n + n) % n;
+                        if (ScalerOptAllowed(f, o, o.Values[next])) break;
+                    }
+                }
+                ScalerOptPut(f, o, o.Values[next]);
+                if (o.Key == "lsver")   // the new version may not have the frame generation mode that was chosen
+                {
+                    ScalerOpt fo = ScalerOptByKey("lsfg");
+                    string fc = ScalerOptGet(f, fo);
+                    if (fc != null && !ScalerOptAllowed(f, fo, fc)) ScalerOptPut(f, fo, "X2");
+                }
+                RequestSave();
+                Log.Write("Lossless Scaling option for " + f + ": " + o.Text + " = " + ScalerOptText(f, o) + (ScalerOptChanged(f, o) ? "" : " (Lossless Scaling's default)"));
+                return true;
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling option: " + ex.Message); return false; }
+        }
+
+        // v2.95.0: games set up with v2.94.0 or older keep what they had: frame generation stays on (it was the whole feature then) with their
+        // multiplier, and every value they chose stays. What the launcher used to write on its own (FPS counter off, performance mode on, DXGI, no delay)
+        // goes back to Lossless Scaling's real defaults. Runs once per game (lsm = 2).
+        void ScalerMigrate(string f)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(f) || lib.GetLong(f, "lsm", 0) >= 2) return;
+                bool used = lib.GetLong(f, "scaler", 0) == 1;
+                bool old = false;
+                foreach (string k in ScalerOldKeys) if (lib.GetString(f, k) != null) old = true;
+                foreach (string k in new string[] { "lsver", "lsflow", "lstarget", "lsdelay" }) if (lib.GetString(f, k) != null) old = true;
+                if (used || old)
+                {
+                    string oldVer = lib.GetString(f, "lsver");
+                    bool fgOff = string.Equals(oldVer, "Off", StringComparison.OrdinalIgnoreCase);
+                    bool fgOn = !fgOff && (used || oldVer != null || lib.GetString(f, "lsx") != null || lib.GetString(f, "lsadaptive") != null);
+                    long x = lib.GetLong(f, "lsx", 2);
+                    if (x != 3 && x != 4) x = 2;
+                    bool adaptive = lib.GetLong(f, "lsadaptive", 0) == 1 && !string.Equals(oldVer, "LSFG2", StringComparison.OrdinalIgnoreCase) && !string.Equals(oldVer, "LSFG1", StringComparison.OrdinalIgnoreCase);
+                    string tgt = lib.GetString(f, "lstarget");
+                    string flow = lib.GetString(f, "lsflow");
+                    string delay = lib.GetString(f, "lsdelay");
+                    bool fps = lib.GetLong(f, "lsfps", 0) == 1;
+                    bool perfOff = lib.GetLong(f, "lsperf", 0) == 2;
+                    bool wgc = lib.GetLong(f, "lswgc", 0) == 1;
+                    foreach (string k in ScalerOldKeys) lib.Set(f, k, null);
+                    foreach (string k in new string[] { "lsver", "lsflow", "lstarget", "lsdelay" }) lib.Set(f, k, null);
+                    ScalerOpt vo = ScalerOptByKey("lsver");
+                    ScalerOptPut(f, vo, !fgOff && ScalerOptIdx(vo, oldVer) >= 0 ? oldVer : null);
+                    ScalerOptPut(f, ScalerOptByKey("lsfg"), fgOff ? "Off" : (fgOn ? (adaptive ? "ADAPTIVE" : "X" + x.ToString(CultureInfo.InvariantCulture)) : null));
+                    ScalerOptPut(f, ScalerOptByKey("lstarget"), adaptive ? tgt : null);
+                    ScalerOptPut(f, ScalerOptByKey("lsflow"), flow);
+                    ScalerOptPut(f, ScalerOptByKey("lsdelay"), delay);
+                    ScalerOptPut(f, ScalerOptByKey("lsfpsc"), fps ? "true" : null);
+                    ScalerOptPut(f, ScalerOptByKey("lssize"), perfOff ? "BALANCED" : null);
+                    ScalerOptPut(f, ScalerOptByKey("lscap"), wgc ? "WGC" : null);
+                    Log.Write("Lossless Scaling: settings of " + f + " moved to the v2.95.0 layout (frame generation " + ScalerOptText(f, ScalerOptByKey("lsfg")) + ")");
+                }
+                lib.Set(f, "lsm", 2L);
+                RequestSave();
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling settings move: " + ex.Message); }
+        }
+
+        // what the profile gets: field -> value, or null = copy the Default profile's value
+        Dictionary<string, string> ScalerExtras(string f)
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                ScalerMigrate(f);
+                foreach (ScalerOpt o in ScalerOpts)
+                {
+                    if (o.Virtual) continue;
+                    string v = ScalerOptGet(f, o);
+                    if (v != null) d[o.Tag] = v;
+                }
+                ScalerOpt fo = ScalerOptByKey("lsfg"), vo = ScalerOptByKey("lsver");
+                if (ScalerOptGet(f, fo) != null || ScalerOptGet(f, vo) != null)
+                {
+                    string fg = ScalerFgEff(f);
+                    if (fg == "Off") d["FrameGeneration"] = "Off";
+                    else
+                    {
+                        string ver = ScalerOptEff(f, vo);
+                        int mult = 2;
+                        if (fg.Length > 1 && fg[0] == 'X' && !int.TryParse(fg.Substring(1), NumberStyles.Integer, CultureInfo.InvariantCulture, out mult)) mult = 2;
+                        if (mult < 2) mult = 2;
+                        d["FrameGeneration"] = ver;
+                        if (ver == "LSFG3")
+                        {
+                            d["LSFG3Mode1"] = fg == "ADAPTIVE" ? "ADAPTIVE" : "FIXED";
+                            if (fg != "ADAPTIVE") d["LSFG3Multiplier"] = mult.ToString(CultureInfo.InvariantCulture);
+                        }
+                        else if (ver == "LSFG2") d["LSFG2Mode"] = "X" + Math.Min(4, mult).ToString(CultureInfo.InvariantCulture);
+                    }
+                }
+                foreach (string t in ScalerRevertList(f))
+                {
+                    if (t == "FrameGeneration") { foreach (string ft in ScalerFgTags) if (!d.ContainsKey(ft)) d[ft] = null; }
+                    else if (!d.ContainsKey(t)) d[t] = null;
+                }
+            }
+            catch (Exception) { }
+            return d;
+        }
+
+        int ScalerChangedCount(string f, string[] keys)
+        {
+            int n = 0;
+            foreach (string k in keys) { ScalerOpt o = ScalerOptByKey(k); if (o != null && ScalerOptChanged(f, o)) n++; }
+            return n;
+        }
+
+        bool ScalerAnyChanged(string f)
+        {
+            foreach (ScalerOpt o in ScalerOpts) if (ScalerOptGet(f, o) != null) return true;
+            return false;
+        }
+
+        // "Back to default settings": "Use for this game" goes off and every option goes back to Lossless Scaling's Default profile
+        void ScalerResetAll(Game g)
+        {
+            try
+            {
+                string f = g.FileName;
+                ScalerMigrate(f);
+                foreach (ScalerOpt o in ScalerOpts) if (ScalerOptGet(f, o) != null) ScalerOptPut(f, o, null);
+                foreach (string k in ScalerOldKeys) lib.Set(f, k, null);
+                lib.Set(f, "scaler", null);   // v2.101.3: the default is off
+                RequestSave();
+                ScalerChanged(g);
+                Log.Write("Lossless Scaling: every option of " + f + " is back to Lossless Scaling's defaults");
+                grid.Invalidate();
+                grid.ShowToast(g.Name + ": Lossless Scaling is off and back to its default settings");
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling reset: " + ex.Message); }
+        }
+
+        void ShowScalerMenu(Game g)
+        {
+            scalerOwner = null;   // v2.121.0: from a game's menu the pages belong to the main window
+            scalerOnDone = null;
+            ShowScalerPage(g);
+        }
+
+        // v2.101.0: Lossless Scaling's own window, opened from Settings (each game's profile is named like the game)
+        void ScalerOpenApp()
+        {
+            ScalerShowHidden();
+            try
+            {
+                int wait = 150;
+                if (DateTime.UtcNow < scalerBusyUntil) wait = 4500;   // a restart for a new setting is under way
+                RunAfter(wait, delegate
+                {
+                    try
+                    {
+                        IntPtr h = IntPtr.Zero;
+                        Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                        foreach (Process p in ps)
+                        {
+                            try { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) h = p.MainWindowHandle; } catch (Exception) { }
+                            try { p.Dispose(); } catch (Exception) { }
+                        }
+                        if (h != IntPtr.Zero) { Native.RestoreAndFront(h); Log.Write("Lossless Scaling: its own window was brought forward (from Settings)"); }
+                        else
+                        {
+                            string exe = ScalerExePath();
+                            if (exe == null) { grid.ShowToast("Lossless Scaling was not found on this PC"); return; }
+                            ProcessStartInfo psi = new ProcessStartInfo(exe);
+                            psi.UseShellExecute = true;
+                            psi.WorkingDirectory = Path.GetDirectoryName(exe);
+                            Process.Start(psi);
+                            Log.Write("Lossless Scaling: opened its own window (from Settings)");
+                        }
+                    }
+                    catch (Exception ex2) { Log.Write("Lossless Scaling: could not open its window: " + ex2.Message); }
+                });
+            }
+            catch (Exception) { }
+        }
+
+        ScalerRow ScalerOptRow(Game g, string key, string glyph, Func<bool> shown)
+        {
+            string f = g.FileName;
+            ScalerOpt o = ScalerOptByKey(key);
+            ScalerRow r = new ScalerRow();
+            r.Glyph = glyph;
+            r.Text = o.Text;
+            r.Help = o.Help;
+            r.Shown = shown;
+            r.Value = delegate { return ScalerOptText(f, o); };
+            r.Changed = delegate { return ScalerOptChanged(f, o); };   // differs from Lossless Scaling's default: accent colour
+            r.Step = delegate(int d) { return ScalerOptStep(g, o, d); };
+            r.Switch = o.Values.Length <= 2;   // v2.100.0
+            return r;
+        }
+
+        // a row that opens one of the two pages behind the main page, with how many options there differ from the defaults
+        ScalerRow ScalerPageRow(Game g, string glyph, string text, string help, string[] keys, Func<bool> shown, MethodInvoker open)
+        {
+            string f = g.FileName;
+            ScalerRow r = new ScalerRow();
+            r.Glyph = glyph;
+            r.Text = text;
+            r.Help = help;
+            r.Shown = shown;
+            r.Value = delegate { int n = ScalerChangedCount(f, keys); return n > 0 ? n.ToString(CultureInfo.InvariantCulture) + " changed" : ""; };
+            r.Changed = delegate { return ScalerChangedCount(f, keys) > 0; };
+            r.Act = delegate { scalerBackRow = text; ScalerRunLater(open); };
+            return r;
+        }
+
+        // runs one page; every row that changes a value saves it and applies it at once. Returns the action row that was chosen, if any.
+        string scalerBackRow;   // v2.119.2: the row that opened a sub page, selected again on the way back
+
+        // v2.121.0: opened from Settings (Games using it), the pages sit on top of Settings and the list comes back when the last page closes.
+        IWin32Window scalerOwner;
+        MethodInvoker scalerOnDone;
+        IWin32Window ScalerOwner() { return scalerOwner != null ? scalerOwner : (IWin32Window)this; }
+
+        void ScalerChainEnd(bool reopen)
+        {
+            MethodInvoker d = scalerOnDone;
+            scalerOnDone = null;
+            scalerOwner = null;
+            if (reopen && d != null) { try { d(); } catch (Exception) { } }
+        }
+
+        MethodInvoker ScalerRunPage(Game g, string title, List<ScalerRow> rows) { return ScalerRunPage(g, title, rows, 8); }
+
+        MethodInvoker ScalerRunPage(Game g, string title, List<ScalerRow> rows, int cap)
+        {
+            foreach (ScalerRow r in rows)   // v2.88.0: every change is saved and applied at once
+            {
+                if (r.Step == null) continue;
+                var step = r.Step;
+                r.Step = delegate(int d) { bool res = step(d); RequestSave(); ScalerChanged(g); return res; };
+            }
+            MethodInvoker chosen = null;
+            using (ScalerPageForm pf = new ScalerPageForm(title, rows, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds, cap))
+            {
+                if (scalerBackRow != null && pf.SelectRow(scalerBackRow)) scalerBackRow = null;
+                IWin32Window so = ScalerOwner();
+                using (Scrim.Over(so)) { pf.ShowDialog(so); }
+                chosen = pf.Chosen;
+            }
+            return chosen;
+        }
+
+        // the two pages behind the main page; closing one (Esc / B) goes back to the main page
+        void ScalerSubPage(Game g, string title, List<ScalerRow> rows)
+        {
+            if (launching || exitFlowBusy) { ScalerChainEnd(false); return; }
+            try
+            {
+                MethodInvoker c = ScalerRunPage(g, title, rows);
+                if (c != null) c();
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling page failed: " + ex.Message); }
+            RunAfter(60, delegate { try { if (!IsDisposed) ShowScalerPage(g); } catch (Exception) { } });
+        }
+
+        void ScalerAskReset(Game g)
+        {
+            try
+            {
+                if (ConfirmForm.Ask(ScalerOwner(), "Lossless Scaling", "Back to default settings?",
+                    "Lossless Scaling turns off for " + g.Name + " and every option you changed goes back to its default.", "Reset", "Cancel"))
+                    ScalerResetAll(g);
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling reset card: " + ex.Message); }
+            RunAfter(60, delegate { try { if (!IsDisposed) ShowScalerPage(g); } catch (Exception) { } });
+        }
+
+        void ShowScalerScalingPage(Game g)
+        {
+            string f = g.FileName;
+            Func<bool> ls1 = delegate { return ScalerTypeIs(f, "LS1"); };
+            Func<bool> a4k = delegate { return ScalerTypeIs(f, "Anime4K"); };
+            Func<bool> custom = delegate { return string.Equals(ScalerOptEff(f, ScalerOptByKey("lsmode")), "Custom", StringComparison.OrdinalIgnoreCase); };
+            List<ScalerRow> rows = new List<ScalerRow>();
+            rows.Add(ScalerOptRow(g, "lsls1q", "\uE740", ls1));
+            rows.Add(ScalerOptRow(g, "lsanime", "\uE740", a4k));
+            rows.Add(ScalerOptRow(g, "lsvrs", "\uE9E9", a4k));
+            rows.Add(new ScalerRow { Divider = true, Shown = delegate { return ls1() || a4k(); } });
+            rows.Add(ScalerOptRow(g, "lsfit", "\uE9A6", null));
+            rows.Add(ScalerOptRow(g, "lsmode", "\uE8B9", null));
+            rows.Add(ScalerOptRow(g, "lsfactor", "\uE8B9", custom));
+            rows.Add(ScalerOptRow(g, "lsresize", "\uE8B9", custom));
+            ScalerSubPage(g, "Scaling \u00B7 " + g.Name, rows);
+        }
+
+        void ShowScalerAdvancedPage(Game g)
+        {
+            string f = g.FileName;
+            Func<bool> fg = delegate { return ScalerFgOn(f); };
+            List<ScalerRow> rows = new List<ScalerRow>();
+            rows.Add(ScalerOptRow(g, "lsver", "\uE945", fg));
+            rows.Add(new ScalerRow { Divider = true });
+            rows.Add(ScalerOptRow(g, "lsclip", "\uE962", null));
+            rows.Add(ScalerOptRow(g, "lscuradj", "\uE962", null));
+            rows.Add(ScalerOptRow(g, "lshide", "\uE962", null));
+            rows.Add(ScalerOptRow(g, "lscurscale", "\uE962", null));
+            rows.Add(new ScalerRow { Divider = true });
+            rows.Add(ScalerOptRow(g, "lssync", "\uE713", null));
+            rows.Add(ScalerOptRow(g, "lslat", "\uE713", null));
+            rows.Add(ScalerOptRow(g, "lsqueue", "\uE713", fg));
+            rows.Add(ScalerOptRow(g, "lshdr", "\uE706", null));
+            rows.Add(ScalerOptRow(g, "lsgsync", "\uE7F4", null));
+            rows.Add(ScalerOptRow(g, "lsmulti", "\uE7F4", null));
+            ScalerSubPage(g, "Advanced \u00B7 " + g.Name, rows);
+        }
+
+        // v2.95.0: the game's Lossless Scaling page. Every row shows the real value; what differs from Lossless Scaling's defaults is in the accent colour;
+        // the line at the bottom says what the selected row does. Rows that mean nothing for the current choice are hidden.
+        void ShowScalerList(IWin32Window owner)
+        {
+            try
+            {
+                while (true)
+                {
+                    Game openGame = null;   // v2.121.0: a game chosen in the list opens its own Lossless Scaling page
+                    List<ScalerRow> rows = new List<ScalerRow>();
+                    foreach (Game x in all.OrderBy(y => y.Name, StringComparer.OrdinalIgnoreCase))
+                    {
+                        ScalerMigrate(x.FileName);
+                        if (!ScalerFile(x.FileName)) continue;
+                        Game gx = x;
+                        string f = x.FileName, name = x.Name;
+                        bool custom = ScalerAnyChanged(f);
+                        string summary = ScalerSummary(f);
+                        rows.Add(new ScalerRow
+                        {
+                            List = true, Glyph = "\uE7F4", Text = name,
+                            Value = delegate { return summary; },
+                            Changed = delegate { return custom; },
+                            Help = (custom ? "Has custom settings." : "Uses the default settings.") + " Press A or click to change this game's settings",
+                            Act = delegate { openGame = gx; }
+                        });
+                    }
+                    int count = rows.Count;
+                    if (count == 0) rows.Add(new ScalerRow { Info = true, Glyph = "\uE946", Text = "No games use it yet", Help = "Turn it on in a game's menu > Lossless Scaling" });
+                    List<Game> changed = all.Where(y => ScalerFile(y.FileName) || ScalerAnyChanged(y.FileName)).ToList();   // v2.101.2: on, or with custom settings
+                    rows.Add(new ScalerRow { Divider = true });
+                    bool reset = false;
+                    rows.Add(new ScalerRow
+                    {
+                        Glyph = "\uE777", Text = "Turn off and reset all",
+                        Help = changed.Count == 0 ? "Nothing to reset" : "Turns it off for every game and removes all custom settings",
+                        Dim = delegate { return changed.Count == 0; },
+                        Info = changed.Count == 0,
+                        Act = delegate { reset = true; }
+                    });
+                    using (ScalerPageForm pf = new ScalerPageForm("Games using Lossless Scaling (" + count.ToString(CultureInfo.InvariantCulture) + ")", rows, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
+                    {
+                        using (Scrim.Over(owner)) { pf.ShowDialog(owner); }
+                        if (pf.Chosen == null) return;
+                        pf.Chosen();
+                    }
+                    if (openGame != null)
+                    {
+                        scalerOwner = owner;   // v2.121.0: the game's pages open on top of Settings; this list comes back when the last one closes
+                        scalerOnDone = delegate { RunAfter(60, delegate { try { if (!IsDisposed) ShowScalerList(owner); } catch (Exception) { } }); };
+                        ShowScalerPage(openGame);
+                        return;
+                    }
+                    if (!reset) return;
+                    if (!ConfirmForm.Ask(owner, "Lossless Scaling", "Turn off and reset all games?",
+                        "Lossless Scaling turns off for " + changed.Count.ToString(CultureInfo.InvariantCulture) + (changed.Count == 1 ? " game" : " games") + " and every custom setting will be gone. This can't be undone.",
+                        "Reset all", "Cancel", 20)) continue;
+                    foreach (Game x in changed)
+                    {
+                        foreach (ScalerOpt o in ScalerOpts) if (ScalerOptGet(x.FileName, o) != null) ScalerOptPut(x.FileName, o, null);
+                        foreach (string key in ScalerOldKeys) lib.Set(x.FileName, key, null);
+                        lib.Set(x.FileName, "scaler", null);
+                    }
+                    RequestSave();
+                    grid.Invalidate();   // the LS tags go away
+                    Game apply = changed.FirstOrDefault(y => string.Equals(y.FileName, watchFile, StringComparison.OrdinalIgnoreCase)) ?? changed[0];   // the game being played first, so its Lossless Scaling is closed
+                    ScalerChanged(apply);
+                    Log.Write("Lossless Scaling: custom settings of " + changed.Count.ToString(CultureInfo.InvariantCulture) + " game(s) turned off and reset from Settings");
+                }
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling list: " + ex.Message); }
+        }
+
+        void ShowScalerPage(Game g)
+        {
+            if (launching || exitFlowBusy) { ScalerChainEnd(false); return; }
+            try
+            {
+                string f = g.FileName;
+                ScalerMigrate(f);
+                Func<bool> shown = null;   // v2.105.0: the whole list is there even while "Use for this game" is Off (greyed), instead of a card with one switch
+                Func<bool> fg = delegate { return ScalerFgOn(f); };
+                Func<bool> notLs1 = delegate { return fg() && ScalerOptEff(f, ScalerOptByKey("lsver")) != "LSFG1"; };
+                Func<bool> upscale = delegate { return !ScalerTypeIs(f, "Off"); };
+                bool lsInstalled = SteamLib.LosslessScalingInstalled();   // asked once per page, not on every redraw
+                List<ScalerRow> rows = new List<ScalerRow>();
+                rows.Add(new ScalerRow
+                {
+                    Glyph = "\uE7F4", Text = "Use for this game", Switch = true,
+                    Help = "Starts Lossless Scaling with this game and applies the settings below",
+                    Value = delegate { return ScalerFile(f) ? "On" : "Off"; },
+                    Step = delegate(int d)
+                    {
+                        bool now = !ScalerFile(f);
+                        lib.Set(f, "scaler", now ? (object)1L : null);
+                        RequestSave();
+                        return true;
+                    }
+                });
+                rows.Add(new ScalerRow { Divider = true, Shown = shown });
+                int firstList = rows.Count;   // v2.121.0: every row from here on is in the scrolling list (7 at a time); only "Use for this game" stays in place
+                rows.Add(ScalerOptRow(g, "lsfg", "\uE945", shown));
+                rows.Add(ScalerOptRow(g, "lstarget", "\uE916", delegate { return fg() && ScalerFgEff(f) == "ADAPTIVE"; }));
+                rows.Add(ScalerOptRow(g, "lsflow", "\uE9E9", notLs1));
+                rows.Add(ScalerOptRow(g, "lssize", "\uEC4A", notLs1));
+                rows.Add(ScalerOptRow(g, "lsscale", "\uE740", shown));
+                rows.Add(ScalerOptRow(g, "lsfsr", "\uE740", delegate { return ScalerTypeIs(f, "FSR"); }));
+                rows.Add(ScalerOptRow(g, "lssharp", "\uE706", delegate { return ScalerTypeIs(f, "FSR"); }));
+                rows.Add(ScalerOptRow(g, "lssharp1", "\uE706", delegate { return ScalerTypeIs(f, "LS1"); }));
+                rows.Add(ScalerOptRow(g, "lsfpsc", "\uE9D9", shown));
+                rows.Add(ScalerOptRow(g, "lsdelay", "\uE916", shown));
+                rows.Add(ScalerOptRow(g, "lscap", "\uE7F4", shown));
+                rows.Add(ScalerPageRow(g, "\uE8B9", "Scaling options", "Screen fit, scaling mode and the options of the upscaler you picked",
+                    ScalerScalingKeys, upscale, delegate { ShowScalerScalingPage(g); }));
+                rows.Add(ScalerPageRow(g, "\uE713", "Advanced", "Frame generation version, cursor and sync. Most games never need to change these",
+                    ScalerAdvancedKeys, shown, delegate { ShowScalerAdvancedPage(g); }));
+                ScalerRow defRow = new ScalerRow
+                {
+                    Glyph = "\uE8A7", Text = "Change default settings",
+                    Shown = delegate { return lsInstalled; },
+                    Help = "Opens Lossless Scaling. Options you did not change here follow its Default profile",
+                    Value = delegate { return ""; },
+                    Act = delegate { ScalerRunLater(delegate { ScalerChainEnd(false); ScalerOpenApp(); }); }
+                };
+                rows.Add(defRow);
+                rows.Add(new ScalerRow
+                {
+                    Glyph = "\uE777", Text = "Back to default settings", Shown = shown,
+                    Help = "Turns it off for this game and puts every option back to default",
+                    Value = delegate { return ""; },
+                    Act = delegate { ScalerRunLater(delegate { ScalerAskReset(g); }); }
+                });
+                for (int ri = 1; ri < rows.Count; ri++)
+                {
+                    rows[ri].Dim = delegate { return !ScalerFile(f); };   // v2.105.0: greyed while it is off, still selectable
+                    if (ri >= firstList) rows[ri].List = true;
+                }
+                defRow.Dim = null;   // it belongs to the app, not to this game
+                MethodInvoker chosen = ScalerRunPage(g, "Lossless Scaling \u00B7 " + g.Name, rows, 7);
+                grid.Invalidate();   // v2.101.0: the cover badge follows "Use for this game"
+                if (chosen != null) chosen(); else ScalerChainEnd(true);
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling menu failed: " + ex.Message); ScalerChainEnd(false); }
+        }
+
+        // a page that was chosen from another page opens a moment after that one has closed
+        void ScalerRunLater(MethodInvoker m)
+        {
+            RunAfter(30, delegate { try { if (!IsDisposed) m(); } catch (Exception ex) { Log.Write("Lossless Scaling page: " + ex.Message); } });
+        }
+
+        static string ScalerSettingsFile()
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lossless Scaling\\Settings.xml");
+        }
+
+        static readonly HashSet<string> ScalerNotGame = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "losslessscaling.exe", "nvngx_update.exe", "steam.exe", "explorer.exe", "cmd.exe", "powershell.exe", "epicgameslauncher.exe", "galaxyclient.exe", "xboxgamebarwidgets.exe", "gamebar.exe", "gamebarftserver.exe", "gamebarpresencewriter.exe", "gamingservices.exe", "xboxpcapp.exe" };
+
+        // The program Lossless Scaling has to recognise: learned while the game ran, else the target of the tile, else the only exe of a Steam game's folder.
+        string ScalerExeFor(Game g)
+        {
+            try
+            {
+                string saved = LearnedExeFor(g.FileName);   // v2.90.0: also found again after the game moved it
+                if (!string.IsNullOrEmpty(saved)) return saved;
+                string t = ShortcutTarget(g.FullPath);
+                if (!string.IsNullOrEmpty(t) && t.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(t) && !ScalerNotGame.Contains(Path.GetFileName(t))) return t;
+                if (g.SteamAppId > 0)
+                {
+                    string dir = SteamLib.InstallFolder(g.SteamAppId);
+                    if (dir != null)
+                    {
+                        string one = null;
+                        int count = 0;
+                        foreach (string f in Directory.GetFiles(dir, "*.exe", SearchOption.TopDirectoryOnly))
+                        {
+                            string n = Path.GetFileName(f).ToLowerInvariant();
+                            if (n.StartsWith("unins") || n.IndexOf("crash") >= 0 || n.IndexOf("redist") >= 0 || n.IndexOf("setup") >= 0) continue;
+                            one = f;
+                            count++;
+                        }
+                        if (count == 1) return one;
+                    }
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        // While the game runs: remember which program it really is (for games started through Steam, Epic or another launcher).
+        void RememberScalerExe(int pid)
+        {
+            try
+            {
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;
+                string exe = ProcPath.Of(pid);
+                if (string.IsNullOrEmpty(exe) || !File.Exists(exe) || ScalerNotGame.Contains(Path.GetFileName(exe))) return;
+                string saved = lib.GetString(wf, "lsexe");
+                if (string.Equals(saved, exe, StringComparison.OrdinalIgnoreCase)) return;
+                // v2.88.0: the first window of a session can be the game's own launcher: a program that is already known (and still there) is only replaced by a LATER window, the last one is the game
+                if (!string.IsNullOrEmpty(saved) && File.Exists(saved) && watchOrder.Count <= 1) return;
+                Game gm = null;
+                foreach (Game x in all) if (string.Equals(x.FileName, wf, StringComparison.OrdinalIgnoreCase)) { gm = x; break; }
+                string before = gm != null ? ScalerExeFor(gm) : null;
+                if (gm != null && !string.IsNullOrEmpty(saved) && File.Exists(saved) && !ScalerNotGame.Contains(Path.GetFileName(saved))
+                    && string.Equals(exe, ShortcutTarget(gm.FullPath), StringComparison.OrdinalIgnoreCase)) return;
+                lib.Set(wf, "lsexe", exe);
+                RequestSave();
+                Log.Write("Lossless Scaling: learned the program of " + wf + ": " + exe);
+                if (gm != null && !string.Equals(before, exe, StringComparison.OrdinalIgnoreCase))
+                {
+                    Log.Write("Lossless Scaling: the game's real program is " + exe + ", not " + (before ?? "an unknown program") + ": its profile is rewritten for it");
+                    ScalerLearnedApply(gm, 0);
+                }
+            }
+            catch (Exception) { }
+        }
+
+        // v2.88.0: the profile of the real program is written now (Lossless Scaling closed) or Lossless Scaling the launcher started restarts with it; waits while a launch or an exit is under way
+        // v2.88.0: every 2 s while a game that uses Lossless Scaling is in front: learn the program that is really
+        // in front, and start Lossless Scaling again if it is missing (3 tries per game).
+        System.Windows.Forms.Timer scalerGuard;
+        DateTime scalerBusyUntil = DateTime.MinValue;
+        string scalerGuardFile;
+        int scalerMissing, scalerStarts;
+
+        [DllImport("user32.dll", EntryPoint = "ShowWindow")] static extern bool LsShow(IntPtr h, int cmd);
+        [DllImport("user32.dll", EntryPoint = "GetWindowLong")] static extern int LsStyle(IntPtr h, int index);
+        [DllImport("user32.dll", EntryPoint = "PostMessage")] static extern bool LsPost(IntPtr h, int msg, IntPtr w, IntPtr l);
+        readonly List<IntPtr> lsHidden = new List<IntPtr>();
+        System.Windows.Forms.Timer lsQuiet;
+        DateTime lsQuietUntil;
+        DateTime lsStartedAt = DateTime.MinValue;   // v2.122.0: when this launcher last started Lossless Scaling
+
+        // v2.89.0: for 10 s after the launcher starts it, hide its titled window (scaling and counter windows have no title bar)
+        void ScalerQuiet()
+        {
+            lsStartedAt = DateTime.UtcNow;
+            lsQuietUntil = DateTime.UtcNow.AddSeconds(10);
+            if (lsQuiet == null)
+            {
+                lsQuiet = new System.Windows.Forms.Timer();
+                lsQuiet.Interval = 100;
+                lsQuiet.Tick += delegate
+                {
+                    if (DateTime.UtcNow > lsQuietUntil) { lsQuiet.Stop(); return; }
+                    List<int> ids = new List<int>();
+                    foreach (Process p in Process.GetProcessesByName("LosslessScaling")) using (p) ids.Add(p.Id);
+                    if (ids.Count == 0) return;
+                    WEnum cb = delegate(IntPtr h, IntPtr l)
+                    {
+                        if (ids.Contains(GameFreeze.WindowPid(h)) && IsWindowVisible(h) && (LsStyle(h, -16) & 0x00C00000) == 0x00C00000)
+                        {
+                            LsShow(h, 0);
+                            if (!lsHidden.Contains(h)) lsHidden.Add(h);
+                        }
+                        return true;
+                    };
+                    EnumWindows(cb, IntPtr.Zero);
+                    GC.KeepAlive(cb);
+                };
+            }
+            lsQuiet.Start();
+        }
+
+        // v2.122.0: a slow start (or Steam) can open the window after the 10 s are over, on top of the game that has just started
+        void ScalerQuietThroughLaunch()
+        {
+            if (lsQuiet == null || (DateTime.UtcNow - lsStartedAt).TotalSeconds > 60) return;
+            DateTime until = DateTime.UtcNow.AddSeconds(25);
+            if (until > lsQuietUntil) lsQuietUntil = until;
+            lsQuiet.Start();
+        }
+
+        void ScalerShowHidden()
+        {
+            lsStartedAt = DateTime.MinValue;   // the person wants to see it
+            if (lsQuiet != null) lsQuiet.Stop();
+            foreach (IntPtr h in lsHidden) if (GameFreeze.WindowAlive(h)) LsShow(h, 9);
+            lsHidden.Clear();
+        }
+
+        void ScalerGuardInit()
+        {
+            FormClosed += delegate { ScalerShowHidden(); };
+            scalerGuard = new System.Windows.Forms.Timer();
+            scalerGuard.Interval = 2000;
+            scalerGuard.Tick += delegate { ScalerGuardTick(); };
+            scalerGuard.Start();
+        }
+
+        void ScalerGuardTick()
+        {
+            try
+            {
+                if (IsDisposed || launching || exitFlowBusy || exitingAll || scalerRestarting || DateTime.UtcNow < scalerBusyUntil) return;
+                string wf = watchFile;
+                if (!ActiveNow() || string.IsNullOrEmpty(wf) || !ScalerFile(wf)) { scalerMissing = 0; return; }
+                int pid = GameFreeze.WindowPid(KeyProbe.Foreground());
+                if (!watchTracked.Contains(pid)) { scalerMissing = 0; return; }
+                if (wf != scalerGuardFile) { scalerGuardFile = wf; scalerStarts = 0; scalerMissing = 0; }
+                RememberScalerExe(pid);
+                if (ScalerRunning())
+                {
+                    scalerMissing = 0;
+                    if (scalerStarts > 0) { DateTime lsUp = ScalerStartUtc(); if (lsUp != DateTime.MinValue && (DateTime.UtcNow - lsUp).TotalSeconds > 20) scalerStarts = 0; }   // v2.123.6: it stayed up: the limit counts crashes in a row, not a whole session
+                    return;
+                }
+                if (++scalerMissing < 2 || scalerStarts >= 3) return;
+                string exe = ScalerExePath();
+                if (exe == null) return;
+                foreach (Game x in all) if (string.Equals(x.FileName, wf, StringComparison.OrdinalIgnoreCase)) { ApplyScalerProfile(x); break; }
+                scalerStarts++;
+                scalerMissing = 0;
+                scalerOwned = true;
+                scalerBusyUntil = DateTime.UtcNow.AddSeconds(10);
+                ScalerHideAfterApply();
+                ProcessStartInfo psi = new ProcessStartInfo(exe);
+                psi.WindowStyle = ProcessWindowStyle.Minimized;
+                psi.WorkingDirectory = Path.GetDirectoryName(exe);
+                ScalerQuiet();
+                Process.Start(psi);
+                scalerDone.Clear();
+                Log.Write("Lossless Scaling was not running while " + wf + " is in front: started it again");
+                ScalerRefrontWatch(10);   // v2.123.6
+                RunAfter(4000, delegate { try { if (!IsDisposed && ActiveNow()) ScalerWatchStart(); } catch (Exception) { } });
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling guard: " + ex.Message); }
+        }
+
+        void ScalerLearnedApply(Game g, int n)
+        {
+            try
+            {
+                if (IsDisposed) return;
+                if ((launching || exitFlowBusy || exitingAll) && n < 12) { RunAfter(1000, delegate { ScalerLearnedApply(g, n + 1); }); return; }
+                ScalerApplyNow(g);
+                RunAfter(5000, delegate { try { if (!IsDisposed && ActiveNow()) ScalerWatchStart(); } catch (Exception) { } });
+            }
+            catch (Exception) { }
+        }
+
+        static string ScalerUnescape(string s)
+        {
+            return s.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&apos;", "'").Replace("&amp;", "&");
+        }
+
+        // v2.118.0: Lossless Scaling's scale hotkey as virtual-key codes. ScalerHotkey=Off = never; a chord such as Ctrl+Alt+S = that one; Auto (default) = what Settings.xml says
+        // (v2.118.1: its <Hotkey> and <HotkeyModifierKeys> tags together), else Lossless Scaling's own default Ctrl+Alt+S. Null = do not send.
+        static int[] ScalerParseChord(string v)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(v)) return null;
+                List<int> mods = new List<int>(); int key = 0;
+                foreach (string raw in Regex.Split(v, "[+\\s,]+"))
+                {
+                    string t = raw.Trim().ToLowerInvariant();
+                    if (t.Length == 0) continue;
+                    int vk = 0;
+                    if (t == "ctrl" || t == "control" || t == "lctrl") vk = 0x11;
+                    else if (t == "alt" || t == "lalt" || t == "menu") vk = 0x12;
+                    else if (t == "shift" || t == "lshift") vk = 0x10;
+                    else if (t == "win" || t == "windows" || t == "lwin") vk = 0x5B;
+                    if (vk != 0) { if (!mods.Contains(vk)) mods.Add(vk); continue; }
+                    if (key != 0) return null;
+                    int n;
+                    if (t.Length == 1 && ((t[0] >= 'a' && t[0] <= 'z') || (t[0] >= '0' && t[0] <= '9'))) key = char.ToUpperInvariant(t[0]);
+                    else if (t[0] == 'f' && int.TryParse(t.Substring(1), out n) && n >= 1 && n <= 24) key = 0x70 + n - 1;
+                    else return null;
+                }
+                if (key == 0) return null;
+                mods.Add(key);
+                return mods.ToArray();
+            }
+            catch (Exception) { return null; }
+        }
+
+        // v2.118.1: Lossless Scaling's own hotkey as WPF names (Key: S, F12, D1, NumPad1, Insert...; ModifierKeys: "Alt Control", "Control, Shift", "None") to virtual-key codes,
+        // modifiers first. A letter, digit or space with no modifier is refused: sent alone it would also be typed into the game.
+        static int[] ScalerWpfChord(string key, string mods, out string why)
+        {
+            why = null;
+            try
+            {
+                List<int> list = new List<int>();
+                foreach (string raw in Regex.Split(mods ?? "", "[\\s,|+]+"))
+                {
+                    string t = raw.Trim().ToLowerInvariant();
+                    int vk = 0;
+                    if (t.Length == 0 || t == "none") continue;
+                    if (t == "control" || t == "ctrl") vk = 0x11;
+                    else if (t == "alt") vk = 0x12;
+                    else if (t == "shift") vk = 0x10;
+                    else if (t == "windows" || t == "win") vk = 0x5B;
+                    else { why = "unknown modifier \"" + raw.Trim() + "\""; return null; }
+                    if (!list.Contains(vk)) list.Add(vk);
+                }
+                string k = (key ?? "").Trim();
+                int kv = 0, n;
+                string kl = k.ToLowerInvariant();
+                bool typing = false;
+                if (k.Length == 1 && char.IsLetter(k[0]) && k[0] < 128) { kv = char.ToUpperInvariant(k[0]); typing = true; }
+                else if (k.Length == 2 && (k[0] == 'D' || k[0] == 'd') && char.IsDigit(k[1])) { kv = k[1]; typing = true; }
+                else if (k.Length == 1 && char.IsDigit(k[0])) { kv = k[0]; typing = true; }
+                else if (kl.Length >= 2 && kl[0] == 'f' && int.TryParse(kl.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out n) && n >= 1 && n <= 24) kv = 0x70 + n - 1;
+                else if (kl.StartsWith("numpad") && kl.Length == 7 && char.IsDigit(kl[6])) kv = 0x60 + (kl[6] - '0');
+                else
+                {
+                    switch (kl)
+                    {
+                        case "space": kv = 0x20; typing = true; break;
+                        case "insert": kv = 0x2D; break;
+                        case "delete": kv = 0x2E; break;
+                        case "home": kv = 0x24; break;
+                        case "end": kv = 0x23; break;
+                        case "pageup": case "prior": kv = 0x21; break;
+                        case "pagedown": case "next": kv = 0x22; break;
+                        case "pause": kv = 0x13; break;
+                        case "scroll": kv = 0x91; break;
+                        case "tab": kv = 0x09; break;
+                        case "multiply": kv = 0x6A; break;
+                        case "add": kv = 0x6B; break;
+                        case "subtract": kv = 0x6D; break;
+                        case "divide": kv = 0x6F; break;
+                        case "decimal": kv = 0x6E; break;
+                    }
+                }
+                if (kv == 0) { why = k.Length == 0 || kl == "none" ? "no key is set" : "the key \"" + k + "\" is not one this version sends"; return null; }
+                if (typing && list.Count == 0) { why = "a single typing key with no Ctrl / Alt / Shift / Win would also reach the game"; return null; }
+                list.Add(kv);
+                return list.ToArray();
+            }
+            catch (Exception) { why = "it could not be read"; return null; }
+        }
+
+        static int[] ScalerHotkeyVks(string setting, out string source)
+        {
+            source = "Lossless Scaling's default Ctrl+Alt+S";
+            try
+            {
+                string s = (setting ?? "Auto").Trim();
+                if (s.Equals("Off", StringComparison.OrdinalIgnoreCase)) { source = "switched off (ScalerHotkey=Off)"; return null; }
+                if (!s.Equals("Auto", StringComparison.OrdinalIgnoreCase))
+                {
+                    int[] mine = ScalerParseChord(s);
+                    source = mine == null ? "ScalerHotkey= could not be read" : "ScalerHotkey=" + s;
+                    return mine;
+                }
+                string file = ScalerSettingsFile();
+                if (File.Exists(file))
+                {
+                    // v2.118.1: Lossless Scaling keeps the scale hotkey in two tags, <Hotkey>S</Hotkey> and <HotkeyModifierKeys>Alt Control</HotkeyModifierKeys>
+                    // (WPF Key and ModifierKeys names). v2.118.0 took the first tag with "hotkey" in its name alone, so it would have sent a bare S to the game.
+                    string text = File.ReadAllText(file);
+                    int a = text.IndexOf("<GameProfiles>", StringComparison.Ordinal), b = text.IndexOf("</GameProfiles>", StringComparison.Ordinal);
+                    if (a >= 0 && b > a) text = text.Substring(0, a) + text.Substring(b);
+                    Match mk = Regex.Match(text, "<Hotkey>([^<]*)</Hotkey>");
+                    Match mm = Regex.Match(text, "<HotkeyModifierKeys>([^<]*)</HotkeyModifierKeys>");
+                    if (mk.Success)
+                    {
+                        string key = ScalerUnescape(mk.Groups[1].Value).Trim(), mods = mm.Success ? ScalerUnescape(mm.Groups[1].Value).Trim() : "";
+                        string why;
+                        int[] fromXml = ScalerWpfChord(key, mods, out why);
+                        string shown = "Settings.xml Hotkey=" + key + " HotkeyModifierKeys=" + (mm.Success ? (mods.Length > 0 ? mods : "(empty)") : "(missing)");
+                        if (fromXml != null) { source = shown; return fromXml; }
+                        source = shown + ": " + why + ": not sending a key (set ScalerHotkey=Ctrl+Alt+S in config.ini to name it yourself)";
+                        return null;
+                    }
+                }
+                return ScalerParseChord("Ctrl+Alt+S");
+            }
+            catch (Exception) { return null; }
+        }
+
+        // v2.118.0: how long the Lossless Scaling process has been alive (seconds); 99 when unknown. It only scales a window that comes to the front AFTER it has loaded.
+        static double ScalerUptime()
+        {
+            double best = -1;
+            try
+            {
+                foreach (Process p in Process.GetProcessesByName("LosslessScaling"))
+                {
+                    try { double u = (DateTime.Now - p.StartTime).TotalSeconds; if (u > best) best = u; }
+                    catch (Exception) { }
+                    finally { p.Dispose(); }
+                }
+            }
+            catch (Exception) { }
+            return best < 0 ? 99 : best;
+        }
+
+        // v2.123.5: every field of a game's profile that follows the Default profile until the game's page changes it: the options of the page and the frame generation fields
+        static List<string> scalerFollow;
+
+        static List<string> ScalerFollowTags()
+        {
+            if (scalerFollow != null) return scalerFollow;
+            List<string> t = new List<string>();
+            foreach (ScalerOpt o in ScalerOpts) if (!o.Virtual && !t.Contains(o.Tag)) t.Add(o.Tag);
+            foreach (string f in ScalerFgTags) if (!t.Contains(f)) t.Add(f);
+            t.Remove("AutoScale");   // always on: the launcher's profile starts by itself
+            scalerFollow = t;
+            return t;
+        }
+
+        static string ScalerTagOf(string block, string tag)
+        {
+            Match m = Regex.Match(block, "<" + tag + ">([^<]*)</" + tag + ">");
+            return m.Success ? ScalerUnescape(m.Groups[1].Value) : null;
+        }
+
+        static string ScalerSetTag(string block, string tag, string value, ref bool changed)
+        {
+            Match m = Regex.Match(block, "(<" + tag + ">)([^<]*)(</" + tag + ">)");
+            if (!m.Success || m.Groups[2].Value == value) return block;
+            changed = true;
+            return block.Substring(0, m.Index) + m.Groups[1].Value + value + m.Groups[3].Value + block.Substring(m.Index + m.Length);
+        }
+
+        // Puts this game's profile into Lossless Scaling's Settings.xml (a copy of the Default profile with a few values set). Only called while Lossless Scaling is NOT running.
+        // True when the file holds the wanted profile afterwards. Never throws; on any doubt it changes nothing.
+        static DateTime lsWroteAt = DateTime.MinValue;   // v2.92.0
+        static DateTime lsClosedByUsAt = DateTime.MinValue;   // v2.92.0: the launcher last asked Lossless Scaling to close
+
+        static bool ScalerWriteProfile(string title, string exe, Dictionary<string, string> extra, bool apply, out string why)
+        {
+            why = null;
+            string file = ScalerSettingsFile();
+            try
+            {
+                if (!File.Exists(file)) { why = "Lossless Scaling has no Settings.xml yet (start it once first)"; return false; }
+                byte[] raw = File.ReadAllBytes(file);
+                bool bom = raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF;
+                int skip = bom ? 3 : 0;
+                string text = new UTF8Encoding(false).GetString(raw, skip, raw.Length - skip);
+                if (text.IndexOf("<GameProfiles>", StringComparison.Ordinal) < 0 || text.IndexOf("</GameProfiles>", StringComparison.Ordinal) < 0) { why = "the file has a layout this version does not know"; return false; }
+                MatchCollection all = Regex.Matches(text, "<Profile>.*?</Profile>", RegexOptions.Singleline);
+                Match found = null, def = null, last = null;
+                foreach (Match m in all)
+                {
+                    last = m;
+                    Match pm = Regex.Match(m.Value, "<Path>([^<]*)</Path>");
+                    if (pm.Success)
+                    {
+                        if (found == null && string.Equals(ScalerUnescape(pm.Groups[1].Value), exe, StringComparison.OrdinalIgnoreCase)) found = m;
+                    }
+                    else if (def == null && m.Value.IndexOf("<Title>Default</Title>", StringComparison.Ordinal) >= 0) def = m;
+                }
+                bool changed = false;
+                string block;
+                if (found != null) block = found.Value;
+                else
+                {
+                    if (def == null || last == null) { why = "no Default profile to copy"; return false; }
+                    block = def.Value;
+                    Match tm = Regex.Match(block, "(\r?\n[ \t]*)<Title>Default</Title>");
+                    if (!tm.Success) { why = "the Default profile has a layout this version does not know"; return false; }
+                    block = block.Substring(0, tm.Index) + tm.Groups[1].Value + "<Title>" + System.Security.SecurityElement.Escape(title) + "</Title>" + tm.Groups[1].Value + "<Path>" + System.Security.SecurityElement.Escape(exe) + "</Path>" + block.Substring(tm.Index + tm.Length);
+                    changed = true;
+                }
+                string[] need = new string[] { "FrameGeneration", "LSFG3Mode1", "LSFG3Multiplier", "LSFGFlowScale", "AutoScale", "DrawFps" };
+                foreach (string tag in need)
+                    if (block.IndexOf("<" + tag + ">", StringComparison.Ordinal) < 0) { why = "the profile has no " + tag + " field"; return false; }
+                block = ScalerSetTag(block, "AutoScale", "true", ref changed);   // the profile starts by itself when the game window comes up; v2.95.0: every other field only when the game chose it (or set it back)
+                if (extra != null)   // v2.94.0: the options of the game; null = back to what the Default profile of Lossless Scaling has; a field this version does not have is left alone
+                    foreach (KeyValuePair<string, string> kv in extra)
+                    {
+                        string val = kv.Value;
+                        if (val == null && def != null) val = ScalerTagOf(def.Value, kv.Key);
+                        if (val == null) continue;
+                        block = ScalerSetTag(block, kv.Key, System.Security.SecurityElement.Escape(val), ref changed);
+                    }
+                if (found != null && def != null)   // v2.123.5: an option the game did not choose follows the Default profile AS IT IS NOW (it kept the value copied when the profile was made, so a later change of the Default profile in the app never reached the game)
+                    foreach (string tag in ScalerFollowTags())
+                    {
+                        if (extra != null && extra.ContainsKey(tag)) continue;   // chosen on the game's page (or set back just now, handled above)
+                        string dv = ScalerTagOf(def.Value, tag);
+                        if (dv == null) continue;
+                        block = ScalerSetTag(block, tag, System.Security.SecurityElement.Escape(dv), ref changed);
+                    }
+                if (!changed) return true;
+                if (!apply) { why = "stale"; return false; }   // v2.80.4: only asked whether the file already holds this profile
+                string result;
+                if (found != null) result = text.Substring(0, found.Index) + block + text.Substring(found.Index + found.Length);
+                else
+                {
+                    int ls = def.Index;
+                    while (ls > 0 && (text[ls - 1] == ' ' || text[ls - 1] == '\t')) ls--;
+                    string lead = text.Substring(ls, def.Index - ls);
+                    string eol = text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
+                    result = text.Substring(0, last.Index + last.Length) + eol + lead + block + text.Substring(last.Index + last.Length);
+                }
+                int after = Regex.Matches(result, "<Profile>.*?</Profile>", RegexOptions.Singleline).Count;
+                if (after != all.Count + (found == null ? 1 : 0) || !result.StartsWith("<?xml", StringComparison.Ordinal) || result.IndexOf("</Settings>", StringComparison.Ordinal) < 0)
+                {
+                    why = "the edited file did not look right, nothing was changed";
+                    return false;
+                }
+                Dictionary<string, string[]> own = ScalerOwnedLoad();   // v2.81.0: what the launcher added or changed, so it can be taken back
+                if (!own.ContainsKey(exe))
+                {
+                    own[exe] = found == null ? new string[] { "created", "" } : new string[] { "modified", Convert.ToBase64String(new UTF8Encoding(false).GetBytes(found.Value)) };
+                    ScalerOwnedSave(own);
+                }
+                string orig = file + ".GameLauncher-original";
+                if (!File.Exists(orig)) File.Copy(file, orig, false);
+                string prev = file + ".GameLauncher-last";
+                File.Copy(file, prev, true);
+                byte[] body = new UTF8Encoding(false).GetBytes(result);
+                byte[] outb;
+                if (bom)
+                {
+                    outb = new byte[body.Length + 3];
+                    outb[0] = 0xEF; outb[1] = 0xBB; outb[2] = 0xBF;
+                    Buffer.BlockCopy(body, 0, outb, 3, body.Length);
+                }
+                else outb = body;
+                string tmp = file + ".GameLauncher-tmp";
+                File.WriteAllBytes(tmp, outb);
+                File.Copy(tmp, file, true);
+                lsWroteAt = DateTime.Now;   // v2.92.0: so the log can say whether Lossless Scaling started before or after this write
+                try { File.Delete(tmp); } catch (Exception) { }
+                byte[] back = File.ReadAllBytes(file);
+                bool same = back.Length == outb.Length;
+                for (int i = 0; same && i < back.Length; i++) if (back[i] != outb[i]) same = false;
+                if (!same)
+                {
+                    File.Copy(prev, file, true);
+                    why = "the written file did not match, the previous one was put back";
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                why = ex.Message;
+                return false;
+            }
+        }
+
+        // ---------------- v2.81.0: taking back what the launcher added to Lossless Scaling's Settings.xml
+        static readonly string ScalerOwnedFile = Path.Combine(Paths.AppDir, "lossless-profiles.txt");
+
+        // exe -> { "created" | "modified", base64 of the profile as it was before (modified only) }
+        static Dictionary<string, string[]> ScalerOwnedLoad()
+        {
+            Dictionary<string, string[]> d = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!File.Exists(ScalerOwnedFile)) return d;
+                foreach (string line in File.ReadAllLines(ScalerOwnedFile, Encoding.UTF8))
+                {
+                    string[] p = line.Split('\t');
+                    if (p.Length >= 2 && (p[0] == "created" || p[0] == "modified")) d[p[1]] = new string[] { p[0], p.Length > 2 ? p[2] : "" };
+                }
+            }
+            catch (Exception) { }
+            return d;
+        }
+
+        static void ScalerOwnedSave(Dictionary<string, string[]> d)
+        {
+            try
+            {
+                if (d.Count == 0) { if (File.Exists(ScalerOwnedFile)) File.Delete(ScalerOwnedFile); return; }
+                List<string> lines = new List<string>();
+                foreach (KeyValuePair<string, string[]> kv in d) lines.Add(kv.Value[0] + "\t" + kv.Key + "\t" + kv.Value[1]);
+                File.WriteAllLines(ScalerOwnedFile, lines.ToArray(), new UTF8Encoding(false));
+            }
+            catch (Exception) { }
+        }
+
+        static bool ScalerPutFile(string file, string result, bool bom, out string why)
+        {
+            why = null;
+            try
+            {
+                string prev = file + ".GameLauncher-last";
+                File.Copy(file, prev, true);
+                byte[] body = new UTF8Encoding(false).GetBytes(result);
+                byte[] outb;
+                if (bom)
+                {
+                    outb = new byte[body.Length + 3];
+                    outb[0] = 0xEF; outb[1] = 0xBB; outb[2] = 0xBF;
+                    Buffer.BlockCopy(body, 0, outb, 3, body.Length);
+                }
+                else outb = body;
+                string tmp = file + ".GameLauncher-tmp";
+                File.WriteAllBytes(tmp, outb);
+                File.Copy(tmp, file, true);
+                lsWroteAt = DateTime.Now;   // v2.92.0: so the log can say whether Lossless Scaling started before or after this write
+                try { File.Delete(tmp); } catch (Exception) { }
+                byte[] back = File.ReadAllBytes(file);
+                bool same = back.Length == outb.Length;
+                for (int i = 0; same && i < back.Length; i++) if (back[i] != outb[i]) same = false;
+                if (!same)
+                {
+                    File.Copy(prev, file, true);
+                    why = "the written file did not match, the previous one was put back";
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex) { why = ex.Message; return false; }
+        }
+
+        // Removes the profiles the launcher created (and puts back the ones it changed) for every program NOT in keep. Only while Lossless Scaling is closed.
+        // When nothing of the launcher is left in the file, its backup copies are deleted too. Returns how many profiles were taken back. Never throws.
+        static int ScalerRestore(HashSet<string> keep, out string why)
+        {
+            why = null;
+            int n = 0;
+            try
+            {
+                Dictionary<string, string[]> own = ScalerOwnedLoad();
+                List<string> drop = new List<string>();
+                foreach (string e in own.Keys) if (keep == null || !keep.Contains(e)) drop.Add(e);
+                string file = ScalerSettingsFile();
+                if (drop.Count == 0 && !(own.Count == 0 && File.Exists(file + ".GameLauncher-last"))) return 0;
+                bool ok = true;
+                if (drop.Count > 0 && File.Exists(file))
+                {
+                    byte[] raw = File.ReadAllBytes(file);
+                    bool bom = raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF;
+                    int skip = bom ? 3 : 0;
+                    string text = new UTF8Encoding(false).GetString(raw, skip, raw.Length - skip);
+                    string result = text;
+                    int before = Regex.Matches(text, "<Profile>.*?</Profile>", RegexOptions.Singleline).Count;
+                    int removed = 0;
+                    foreach (string e in drop)
+                    {
+                        Match hit = null;
+                        foreach (Match m in Regex.Matches(result, "<Profile>.*?</Profile>", RegexOptions.Singleline))
+                        {
+                            Match pm = Regex.Match(m.Value, "<Path>([^<]*)</Path>");
+                            if (pm.Success && string.Equals(ScalerUnescape(pm.Groups[1].Value), e, StringComparison.OrdinalIgnoreCase)) { hit = m; break; }
+                        }
+                        if (hit == null) continue;   // already gone
+                        string[] rec = own[e];
+                        if (rec[0] == "modified" && rec[1].Length > 0)
+                            result = result.Substring(0, hit.Index) + new UTF8Encoding(false).GetString(Convert.FromBase64String(rec[1])) + result.Substring(hit.Index + hit.Length);
+                        else
+                        {
+                            int s0 = hit.Index;
+                            while (s0 > 0 && (result[s0 - 1] == ' ' || result[s0 - 1] == '\t')) s0--;
+                            int e0 = hit.Index + hit.Length;
+                            if (e0 < result.Length && result[e0] == '\r') e0++;
+                            if (e0 < result.Length && result[e0] == '\n') e0++;
+                            result = result.Substring(0, s0) + result.Substring(e0);
+                            removed++;
+                        }
+                        n++;
+                    }
+                    if (n > 0)
+                    {
+                        int after = Regex.Matches(result, "<Profile>.*?</Profile>", RegexOptions.Singleline).Count;
+                        if (after != before - removed || !result.StartsWith("<?xml", StringComparison.Ordinal) || result.IndexOf("</Settings>", StringComparison.Ordinal) < 0)
+                        {
+                            why = "the file did not look right after taking the profiles back, nothing was changed";
+                            return 0;
+                        }
+                        ok = ScalerPutFile(file, result, bom, out why);
+                        if (!ok) return 0;
+                    }
+                }
+                foreach (string e in drop) own.Remove(e);
+                ScalerOwnedSave(own);
+                if (own.Count == 0)
+                {
+                    foreach (string suffix in new string[] { ".GameLauncher-original", ".GameLauncher-last", ".GameLauncher-tmp" })
+                        try { if (File.Exists(file + suffix)) File.Delete(file + suffix); } catch (Exception) { }
+                }
+                return n;
+            }
+            catch (Exception ex) { why = ex.Message; return n; }
+        }
+
+        // The profiles of games that no longer use Lossless Scaling (or all of them when the option is off) are taken back. Runs only while it is closed.
+        void ScalerPruneNow()
+        {
+            try
+            {
+                if (IsDisposed) return;
+                if (ScalerRunning()) return;   // it would overwrite its file when it closes: ScalerCloseAsync runs this again then
+                HashSet<string> keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (Game x in ScalerGames())
+                {
+                    string e = ScalerExeFor(x);
+                    if (e != null) keep.Add(e);
+                }
+                string why;
+                int n = ScalerRestore(keep, out why);
+                if (n > 0) Log.Write("Lossless Scaling: " + n.ToString(CultureInfo.InvariantCulture) + " profile(s) the launcher had added were taken back");
+                if (why != null) Log.Write("Lossless Scaling: taking profiles back failed: " + why);
+            }
+            catch (Exception) { }
+        }
+
+        // v2.81.0: after the last game: no Lossless Scaling (or the Steam the launcher started for it) window may stay in front.
+        void ScalerAfterGame()
+        {
+            RunAfter(700, ScalerFrontCheck);
+            RunAfter(2000, ScalerFrontCheck);
+            RunAfter(4500, ScalerFrontCheck);
+        }
+
+        void ScalerFrontCheck()
+        {
+            try
+            {
+                if (IsDisposed || launching || exitOpen || exitFlowBusy || exitingAll || watchTracked.Count > 0) return;
+                foreach (ParkedGame pg in parkedGames) if (!pg.Background) return;
+                HashSet<string> names = scalerHideSteam ? ScalerAndSteamNames : ScalerNames;
+                Native.MinimizeWindowsOf(names, new Dictionary<IntPtr, int>(), new Dictionary<uint, string>(), selfPid, 1);
+                IntPtr fg = KeyProbe.Foreground();
+                if (fg == IntPtr.Zero || GameFreeze.WindowPid(fg) == selfPid) return;
+                string fn = ProcNameOfWindow(fg);
+                if (fn != null && names.Contains(fn))
+                {
+                    Log.Write("Lossless Scaling: " + fn + " was still in front after the game: bringing the launcher back");
+                    BringLauncherBack(null);
+                }
+            }
+            catch (Exception) { }
+        }
+
+        // v2.93.0: which processes' windows are restored when a game comes back. A game that starts through its own launcher (the learned program is not the tile's program)
+        // and whose real window is known: only the real game's process. Its launcher window stays minimized, so it can never take the focus before the game does.
+        List<int> RestoreIdsFor(List<int> ids)
+        {
+            try
+            {
+                string wf = watchFile;
+                if (!string.IsNullOrEmpty(wf) && ScalerFile(wf))
+                {
+                    IntPtr rw = RealGameWindow();
+                    string learned = LearnedExeFor(wf);
+                    if (rw != IntPtr.Zero && !string.IsNullOrEmpty(learned) && !string.IsNullOrEmpty(realTarget) && realFor == wf
+                        && !string.Equals(learned, realTarget, StringComparison.OrdinalIgnoreCase))
+                    {
+                        int pid = GameFreeze.WindowPid(rw);
+                        if (pid != 0) { List<int> one = new List<int>(); one.Add(pid); return one; }
+                    }
+                }
+            }
+            catch (Exception) { }
+            return ids;
+        }
+
+        // v2.81.3: Lossless Scaling starts scaling when a window of a game with a profile comes to the front. A game that shows its own launcher first, or opens its real window
+        // a little later, or that came to the front while Lossless Scaling was still starting, can stay unscaled until Alt+Tab (log v2.81.2: the counter was missing after every start and
+        // resume). While a game that uses Lossless Scaling is in front, this looks every 2 s: when the window in front is one of the game's (any process of its program), has been in front
+        // for two checks and Lossless Scaling has no scaling window up, focus goes to the taskbar and back after 0.4 s, which is what Alt+Tab does. At most 2 times per window, 6 s apart.
+        [DllImport("user32.dll", EntryPoint = "FindWindowW", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowByClass(string cls, string title);
+        int scalerWatchGen;
+        IntPtr scalerWatchWin;
+        int scalerWatchSame;
+        int scalerWatchIdle;
+        readonly HashSet<IntPtr> scalerUpLogged = new HashSet<IntPtr>();
+        DateTime scalerLastNudge = DateTime.MinValue;
+        DateTime scalerWinSince = DateTime.MinValue;   // v2.81.9: when the window in front was first seen, so a scaling delay is waited out before any focus switch
+        readonly Dictionary<IntPtr, int> scalerNudges = new Dictionary<IntPtr, int>();
+
+        // v2.93.0: the quick hook check. Lossless Scaling scales a window when the window in front CHANGES to it after Lossless Scaling has loaded; when the game
+        // was already in front, or a launcher window of the game had the focus, it stays unscaled until something changes the focus. Every 0.25 s for up to 15 s after the
+        // game came to the front: (a) the game's launcher window has the focus while the real game window is up: bring the real one forward (at most 4 times);
+        // (b) the game is in front and Lossless Scaling has no window up for 0.9 s (+ its scaling delay): focus to the taskbar and back, like Alt+Tab (at most 3 times, 1.5 s apart).
+        int hookGen, hookNudges, hookFixes;
+        double hookFirstWait = 1.0;   // v2.120.0: seconds the game window must have been in front before the first focus nudge (plus the game's own Lossless Scaling delay); v2.121.1: 1.0 for every case
+        DateTime hookT0 = DateTime.MinValue, hookFrontSince = DateTime.MinValue, hookLastNudge = DateTime.MinValue, hookLastFix = DateTime.MinValue;
+        IntPtr hookFrontWin = IntPtr.Zero;   // v2.121.0: the window the front timer is counting for, and its size: a window that is still changing size is not ready yet
+        long hookFrontSize = -1;
+
+        [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
+
+        // v2.99.0: first try is quiet (focus to the desktop, which never covers the game); later tries use the taskbar as before. Returns ms until the focus goes back, 0 = no nudge.
+        int NudgeAway(int attempt)
+        {
+            IntPtr desk = GetShellWindow();
+            if (attempt == 0 && desk != IntPtr.Zero) { Native.FocusOnly(desk); return 150; }
+            IntPtr tray = FindWindowByClass("Shell_TrayWnd", null);
+            if (tray == IntPtr.Zero) return 0;
+            Native.ForceForeground(tray);
+            return 350;
+        }
+
+        // v2.99.0: only the scaling window counts; Lossless Scaling's own settings window (class HwndWrapper...) is not scaling
+        bool ScalingWindowUp()
+        {
+            foreach (string c in Native.VisibleWindowsOf(ScalerNames, scalerSeen, selfPid))
+                if (c != null && !c.StartsWith("HwndWrapper", StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        // v2.123.0: the optional "it hooked" chime (Settings > More > Lossless Scaling).
+        // v2.123.8: a chime EVERY time Lossless Scaling starts scaling the game (launch, resume, restart, recovery). ScaleEvent already
+        // drops a window that is only swapped for another one, so one scale is one chime.
+        bool chimedUp;   // only for the fallback check (no window events)
+
+        void ChimeNow(string how)
+        {
+            try
+            {
+                if (IsDisposed || !cfg.ScalerChime) return;
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;   // only for a game of the launcher that uses it
+                if (GameFreeze.WindowPid(KeyProbe.Foreground()) == selfPid) return;   // Lossless Scaling caught the launcher: not a hook on the game
+                Sfx.Hooked();
+                if (TraceOn()) Log.Write("[hook] chime played " + how);
+            }
+            catch (Exception) { }
+        }
+
+        // fallback, used only when Windows gives no window events: once each time a check finds the scaling window newly up
+        void ScalerChime()
+        {
+            if (ScaleEvent.Active || chimedUp) return;
+            chimedUp = true;
+            ChimeNow("(Lossless Scaling's scaling window is up on the game)");
+        }
+
+        // v2.123.4: called by ScaleEvent the moment Lossless Scaling's scaling window is shown, so the chime comes with the FPS counter
+        void ScalerChimeNow(IntPtr scaleWin)
+        {
+            try
+            {
+                if (!(ActiveNow() || watchTimer.Enabled)) return;
+                ChimeNow("the moment Lossless Scaling's scaling window came up");
+            }
+            catch (Exception) { }
+        }
+
+        // v2.123.7: which Lossless Scaling start has scaled which game. In the v2.123.6 log an instance that had scaled one game
+        // never scaled the other one (19:09:11 Brotato, 19:09:30 Parasite Eve 2), and a fresh start scaled it in 0.25 s.
+        string lsScaledFile;
+        DateTime lsScaledStart = DateTime.MinValue;
+
+        void NoteScaled()
+        {
+            lsScaledFile = watchFile;
+            lsScaledStart = ScalerStartUtc();
+        }
+
+        bool ScalerUsedByOtherGame(string wf)
+        {
+            if (lsScaledStart == DateTime.MinValue || string.Equals(lsScaledFile, wf, StringComparison.OrdinalIgnoreCase)) return false;
+            DateTime started = ScalerStartUtc();
+            return started != DateTime.MinValue && Math.Abs((started - lsScaledStart).TotalSeconds) < 1;
+        }
+
+        void ScalerFreshInFront(string wf)
+        {
+            string exe = ScalerExePath();
+            if (exe == null) return;
+            lsScaledStart = DateTime.MinValue;   // once only: no restart loop, even when it cannot be closed
+            hookGen++;
+            scalerWatchGen++;
+            scalerOwned = true;
+            scalerBusyUntil = DateTime.UtcNow.AddSeconds(12);
+            Log.Write("[hook] this Lossless Scaling last scaled another game and has not taken " + wf + ": starting it fresh");
+            ScalerCloseAsync("for a fresh start", delegate
+            {
+                try
+                {
+                    scalerBusyUntil = DateTime.MinValue;
+                    if (IsDisposed || launching || exitingAll || !ActiveNow() || !string.Equals(watchFile, wf, StringComparison.OrdinalIgnoreCase)) return;   // you left: the next switch or the guard starts it
+                    if (ScalerRunning()) { Log.Write("Lossless Scaling did not close (is it running as administrator?)"); ScalerWatchStart(); return; }
+                    foreach (Game x in all) if (string.Equals(x.FileName, wf, StringComparison.OrdinalIgnoreCase)) { ApplyScalerProfile(x); break; }
+                    ScalerHideAfterApply();
+                    ProcessStartInfo psi = new ProcessStartInfo(exe);
+                    psi.WindowStyle = ProcessWindowStyle.Minimized;
+                    psi.WorkingDirectory = Path.GetDirectoryName(exe);
+                    ScalerQuiet();
+                    Process.Start(psi);
+                    scalerDone.Clear();
+                    ScalerRefrontWatch(10);
+                    ScalerWatchStart();
+                }
+                catch (Exception ex) { Log.Write("Lossless Scaling fresh start: " + ex.Message); }
+            });
+        }
+
+        void ScalerHookStart() { ScalerHookStart(1.0); }
+
+        void ScalerHookStart(double firstWait)
+        {
+            try
+            {
+                string wf = watchFile;
+                hookFirstWait = firstWait;
+                chimedUp = false;
+                scalerSeen.Clear();   // v2.119.5: Windows reuses process ids; a stale name here hid Lossless Scaling's scaling window for its whole run
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;
+                hookT0 = DateTime.UtcNow;
+                hookFrontSince = DateTime.MinValue;
+                hookLastNudge = DateTime.MinValue;
+                hookLastFix = DateTime.MinValue;
+                hookNudges = 0;
+                hookFixes = 0;
+                refrontCount = 0;   // v2.123.6
+                refrontStolenSince = DateTime.MinValue;
+                hookWaitLogged = false;
+                int gen = ++hookGen;
+                RunAfter(250, delegate { ScalerHookTick(gen); });
+            }
+            catch (Exception) { }
+        }
+
+        // v2.121.2: Back or Ctrl + Alt + letter is being held: the game is about to be left, so no focus nudge (a nudge here starts scaling just as the game is minimized)
+        bool LeavingByHold()
+        {
+            return cfg.ExitCombo && (pad.HoldingBack || (exitKeyHold != 0 && !exitKeyFired));
+        }
+
+        // v2.123.6: Lossless Scaling's own settings window takes the focus for a moment each time it starts, and then it is tucked away: nothing is in front and Lossless Scaling
+        // never sees the game come to the front (the person had to touch the screen). The focus on nothing, on the desktop / taskbar or on that window (class HwndWrapper...,
+        // never its scaling window) is never what a game that uses it should have, so the game's window is brought back, once it has stayed that way for 0.35 s.
+        int refrontGen, refrontCount;
+        DateTime refrontLast = DateTime.MinValue, refrontStolenSince = DateTime.MinValue;
+
+        bool ScalerFocusStolen(IntPtr fg)
+        {
+            try
+            {
+                if (fg == IntPtr.Zero) return true;
+                int pid = GameFreeze.WindowPid(fg);
+                if (pid == 0) return true;
+                if (pid == selfPid) return false;
+                string cls = GameFreeze.ClassOf(fg);
+                if (cls == "XamlExplorerHostIslandWindow" || cls == "MultitaskingViewFrame" || cls == "ForegroundStaging") return false;   // the Windows task switcher is never fought
+                if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd") return true;
+                return string.Equals(ProcNameOfWindow(fg), "LosslessScaling", StringComparison.OrdinalIgnoreCase) && cls != null && cls.StartsWith("HwndWrapper", StringComparison.Ordinal);
+            }
+            catch (Exception) { return false; }
+        }
+
+        // true = the game was brought back to the front now
+        bool ScalerRefront(string why)
+        {
+            try
+            {
+                if (IsDisposed || !watchSeen || launching || exitOpen || exitFlowBusy || exitingAll || freezeBusy || !ActiveNow() || LeavingByHold()) { refrontStolenSince = DateTime.MinValue; return false; }
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf) || OpenLauncherDialog() != null) { refrontStolenSince = DateTime.MinValue; return false; }
+                DateTime now = DateTime.UtcNow;
+                if ((now - scalerLastNudge).TotalSeconds < 2.0 || (now - hookLastNudge).TotalSeconds < 2.0) { refrontStolenSince = DateTime.MinValue; return false; }   // a focus nudge moves the focus away on purpose
+                IntPtr fg = KeyProbe.Foreground();
+                if (!ScalerFocusStolen(fg)) { refrontStolenSince = DateTime.MinValue; return false; }
+                if (refrontStolenSince == DateTime.MinValue) refrontStolenSince = now;
+                if ((now - refrontStolenSince).TotalSeconds < 0.35 || (now - refrontLast).TotalSeconds < 0.7 || refrontCount >= 8) return false;
+                List<int> ids = new List<int>(watchTracked);
+                IntPtr t = RealGameWindow();
+                if (t == IntPtr.Zero && !GameStillStarting()) t = ScalableWindow(ids);
+                if (t == IntPtr.Zero || !ScalableWindowOk(t)) return false;
+                refrontLast = now;
+                refrontCount++;
+                refrontStolenSince = DateTime.MinValue;
+                Log.Write("[hook] " + why + ": " + (fg == IntPtr.Zero ? "nothing" : ProcNameOfWindow(fg) + " [" + GameFreeze.ClassOf(fg) + "]") + " had the focus, not the game: bringing the game back to the front (" + refrontCount.ToString(CultureInfo.InvariantCulture) + ")");
+                Native.ForceForeground(t);
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        // v2.123.6: a short keeper that starts the moment the launcher starts or restarts Lossless Scaling (its window takes the focus about 2 s later)
+        void ScalerRefrontWatch(int seconds)
+        {
+            try
+            {
+                int gen = ++refrontGen;
+                refrontCount = 0;
+                refrontStolenSince = DateTime.MinValue;
+                DateTime until = DateTime.UtcNow.AddSeconds(seconds);
+                RunAfter(200, delegate { ScalerRefrontTick(gen, until); });
+            }
+            catch (Exception) { }
+        }
+
+        void ScalerRefrontTick(int gen, DateTime until)
+        {
+            try
+            {
+                if (gen != refrontGen || IsDisposed || DateTime.UtcNow > until) return;
+                ScalerRefront("after Lossless Scaling started");
+                RunAfter(200, delegate { ScalerRefrontTick(gen, until); });
+            }
+            catch (Exception) { }
+        }
+
+        void ScalerHookTick(int gen)
+        {
+            try
+            {
+                if (gen != hookGen || IsDisposed) return;
+                if (!watchSeen || launching || exitOpen || exitFlowBusy || exitingAll || freezeBusy || !ActiveNow()) return;   // paused, closed or switching: the next verified focus starts it again
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;
+                DateTime now = DateTime.UtcNow;
+                double age = (now - hookT0).TotalSeconds;
+                if (age > 15) return;
+                if (!ScalerRunning()) { RunAfter(300, delegate { ScalerHookTick(gen); }); return; }
+                if (LeavingByHold()) { hookFrontSince = DateTime.MinValue; RunAfter(250, delegate { ScalerHookTick(gen); }); return; }   // v2.121.2
+                IntPtr fg = KeyProbe.Foreground();
+                List<int> ids = new List<int>(watchTracked);
+                IntPtr rwg = RealGameWindow();
+                if (rwg == IntPtr.Zero && !GameStillStarting()) rwg = ScalableWindow(ids);   // v2.120.0: a game whose launcher is its own program (Parasite Eve 2) has no "real" window: its biggest normal window is the one to scale
+                int fgPid = fg == IntPtr.Zero ? 0 : GameFreeze.WindowPid(fg);
+                bool mine = fg != IntPtr.Zero && !IsIconic(fg) && fgPid != selfPid && (ids.Contains(fgPid) || SameProgramInFront(fg, ids) || ScalerProgramInFront(fg, wf));
+                bool game = mine;
+                if (game && rwg != IntPtr.Zero && fg != rwg && (fgPid != GameFreeze.WindowPid(rwg) || !ScalableWindowOk(fg))) game = false;   // the game's launcher window (or a tiny helper window of the game) is not the game
+                bool up = ScalingWindowUp();
+                if (game && up)
+                {
+                    if (fg != IntPtr.Zero) scalerWinDone.Add(fg);   // v2.121.0: scaled already: the new-window check must not hook this window a second time
+                    ScalerChime();
+                    NoteScaled();
+                    if (TraceOn()) Log.Write("[hook] Lossless Scaling is scaling the game " + Secs(age) + " s after it came to the front" + (hookNudges > 0 ? " (after " + hookNudges.ToString(CultureInfo.InvariantCulture) + " focus nudge(s))" : " (no nudge needed)"));
+                    return;
+                }
+                if (!game)
+                {
+                    hookFrontSince = DateTime.MinValue;
+                    if (mine && rwg != IntPtr.Zero && age >= 0.6 && hookFixes < 4 && (now - hookLastFix).TotalSeconds >= 1.0)
+                    {
+                        hookFixes++;
+                        hookLastFix = now;
+                        Log.Write("[hook] another window of the game (" + ProcNameOfWindow(fg) + " [" + GameFreeze.ClassOf(fg) + "]) has the focus: bringing the main game window forward (" + hookFixes.ToString(CultureInfo.InvariantCulture) + ")");
+                        Native.ForceForeground(rwg);
+                    }
+                    else if (!mine) ScalerRefront("hook");   // v2.123.6: Lossless Scaling's own window, the desktop or nothing has the focus
+                }
+                else if (rwg == IntPtr.Zero && GameStillStarting())
+                {
+                    // v2.93.1: the game's own launcher is in front and its real window is not up: Lossless Scaling has nothing to scale yet, a focus nudge only flickers
+                    hookFrontSince = DateTime.MinValue;
+                    hookT0 = now;   // the 15 s start again when the real window shows
+                    if (!hookWaitLogged) { hookWaitLogged = true; Log.Write("[hook] the game's real window is not up yet (its own launcher is in front): no focus nudge until it shows"); }
+                    RunAfter(500, delegate { ScalerHookTick(gen); });
+                    return;
+                }
+                else
+                {
+                    WRect hwr;
+                    long hsz = GetWindowRect(fg, out hwr) ? ((long)(hwr.R - hwr.L)) * 1048576L + (long)(hwr.B - hwr.T) : -1L;
+                    if (hookFrontSince == DateTime.MinValue || fg != hookFrontWin || hsz != hookFrontSize) { hookFrontSince = now; hookFrontWin = fg; hookFrontSize = hsz; }   // v2.121.0
+                    double front = (now - hookFrontSince).TotalSeconds;
+                    if (front >= hookFirstWait + ScalerDelay(wf) && hookNudges < 3 && (now - hookLastNudge).TotalSeconds >= 1.5)
+                    {
+                        if (hookNudges == 1 && ScalerUsedByOtherGame(wf)) { ScalerFreshInFront(wf); return; }   // v2.123.7
+                        int wait = NudgeAway(hookNudges);
+                        if (wait > 0)
+                        {
+                            hookNudges++;
+                            hookLastNudge = now;
+                            scalerLastNudge = now;   // the slower re-trigger waits 6 s after this
+                            IntPtr back = rwg != IntPtr.Zero ? rwg : fg;
+                            Log.Write("[hook] no scaling window " + Secs(front) + " s after the game came to the front: nudge " + hookNudges.ToString(CultureInfo.InvariantCulture) + " of 3");
+                            RunAfter(wait, delegate
+                            {
+                                if (gen != hookGen || IsDisposed || !ActiveNow()) return;
+                                if (GameFreeze.WindowAlive(back)) Native.ForceForeground(back);
+                            });
+                        }
+                    }
+                    else if (hookNudges >= 3 && (now - hookLastNudge).TotalSeconds >= 2.0)
+                    {
+                        Log.Write("[hook] Lossless Scaling still has no scaling window after 3 nudges: giving up here; the slower re-trigger keeps looking");
+                        return;
+                    }
+                }
+                RunAfter(250, delegate { ScalerHookTick(gen); });
+            }
+            catch (Exception) { }
+        }
+
+        // v2.120.0: a window Lossless Scaling can scale: big, visible, not minimized, and not a tool / click-through / no-activate window (Parasite Eve 2 keeps a 16x16
+        // click-through helper window that can hold the focus while the real game window is up; Lossless Scaling does nothing with that one).
+        bool ScalableWindowOk(IntPtr h)
+        {
+            try
+            {
+                if (h == IntPtr.Zero || !GameFreeze.WindowAlive(h) || !IsWindowVisible(h) || IsIconic(h)) return false;
+                WRect r;
+                if (!GetWindowRect(h, out r) || r.R - r.L < 200 || r.B - r.T < 120) return false;
+                int ex = LsStyle(h, -20);
+                return (ex & (0x00000080 | 0x08000000 | 0x00000020)) == 0;   // TOOLWINDOW, NOACTIVATE, TRANSPARENT
+            }
+            catch (Exception) { return false; }
+        }
+
+        // v2.120.0: the window of the game that should be in front and scaled: the real game window when there is one, else the newest window of the game that
+        // is big and normal, else the biggest one. Never a helper window and never a window of another program.
+        IntPtr ScalableWindow(ICollection<int> ids)
+        {
+            try
+            {
+                if (ids == null || ids.Count == 0) return IntPtr.Zero;
+                IntPtr rw = RealGameWindow();
+                if (rw != IntPtr.Zero && ids.Contains(GameFreeze.WindowPid(rw)) && ScalableWindowOk(rw)) return rw;
+                if (watchLastWin != IntPtr.Zero && ids.Contains(GameFreeze.WindowPid(watchLastWin)) && ScalableWindowOk(watchLastWin)) return watchLastWin;
+                IntPtr best = IntPtr.Zero;
+                long bestArea = -1;
+                foreach (IntPtr h in BigWindowsOf(ids))
+                {
+                    if (!ScalableWindowOk(h)) continue;
+                    WRect r;
+                    if (!GetWindowRect(h, out r)) continue;
+                    long a = (long)(r.R - r.L) * (r.B - r.T);
+                    if (a > bestArea) { bestArea = a; best = h; }
+                }
+                return best;
+            }
+            catch (Exception) { return IntPtr.Zero; }
+        }
+
+        // v2.120.0: every new window a game that uses Lossless Scaling shows (the first launch had no hook at all: v2.119.5 log, Parasite Eve 2 and its --play window)
+        // gets the same treatment as a resume: it is brought to the front if it is not, and Lossless Scaling gets the game's own scaling delay plus 0.25 s to scale it,
+        // then the hook nudges the focus (away and back to THIS window) up to 3 times. Called every second from LateScan with the big windows of the game.
+        readonly HashSet<IntPtr> scalerWinDone = new HashSet<IntPtr>();
+        void ScalerNewWindows(List<IntPtr> wins)
+        {
+            try
+            {
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;
+                if (scalerWinDone.Count > 200) scalerWinDone.RemoveWhere(delegate(IntPtr h) { return !GameFreeze.WindowAlive(h); });
+                if (cfg.AfterLaunch == "Close" || launching || exitOpen || cardPending || exitFlowBusy || exitingAll || freezeBusy || watchExitAsked || OpenLauncherDialog() != null) return;
+                foreach (IntPtr h in wins)
+                {
+                    if (scalerWinDone.Contains(h) || !ScalableWindowOk(h)) continue;
+                    scalerWinDone.Add(h);
+                    if (GameFreeze.IsFrozenPid(GameFreeze.WindowPid(h))) continue;
+                    IntPtr rw = RealGameWindow();
+                    if (rw != IntPtr.Zero && GameFreeze.WindowPid(rw) != GameFreeze.WindowPid(h)) continue;   // the game's launcher window while the real one is up: the real one gets this
+                    Log.Write("[hook] new game window " + ProcNameOfWindow(h) + " [" + GameFreeze.ClassOf(h) + "]: Lossless Scaling gets 1 s + its own delay to scale it, then a focus nudge");
+                    if (rw == IntPtr.Zero) watchLastWin = h;
+                    if (!Native.IsForeground(h)) FrontNewGame();
+                    ScalerWatchStart(1.0);
+                    return;
+                }
+            }
+            catch (Exception) { }
+        }
+
+        void ScalerWatchStart() { ScalerWatchStart(1.0); }
+
+        void ScalerWatchStart(double firstWait)
+        {
+            try
+            {
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;
+                if (!ScalerRunning() && !launching) { scalerMissing = 1; ScalerGuardTick(); }   // v2.123.6: a resume or new window of a game that uses it finds it closed: start it now, not after two 2 s checks
+                ScalerHookStart(firstWait);   // v2.93.0   // v2.92.2: every After launch choice (it was Stay only, so with Minimize nothing ever re-triggered Lossless Scaling)
+                scalerNudges.Clear();
+                scalerUpLogged.Clear();
+                scalerWatchWin = IntPtr.Zero;
+                scalerWatchSame = 0;
+                scalerWatchIdle = 0;
+                scalerLastNudge = DateTime.MinValue;
+                int gen = ++scalerWatchGen;
+                RunAfter(1500, delegate { ScalerWatchTick(gen); });   // v2.92.2: was 2500
+            }
+            catch (Exception) { }
+        }
+
+        // v2.81.4: the window in front belongs to the program Lossless Scaling has the profile for (the exe it learned for this game), whichever process the watch tracks:
+        // the real game window of a game with its own launcher (Parasite Eve 2 after Play) counts even before the watch has re-attached to it.
+        bool ScalerProgramInFront(IntPtr fg, string wf)
+        {
+            try
+            {
+                string exe = LearnedExeFor(wf);
+                if (string.IsNullOrEmpty(exe)) return false;
+                int pid = GameFreeze.WindowPid(fg);
+                if (pid == 0 || pid == selfPid) return false;
+                string path = ProcPath.Of(pid);
+                return !string.IsNullOrEmpty(path) && string.Equals(path, exe, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { return false; }
+        }
+
+        void ScalerWatchTick(int gen)
+        {
+            try
+            {
+                if (gen != scalerWatchGen || IsDisposed) return;
+                if (!watchSeen || launching || exitOpen || exitFlowBusy || exitingAll || freezeBusy) return;   // paused, closed or switching: the next verified focus starts the watch again
+                if (watchTracked.Count == 0)
+                {
+                    // v2.81.4: the game's own launcher has ended and the real game is not tracked yet (Parasite Eve 2 after Play): keep looking for up to a minute
+                    if (++scalerWatchIdle > 30) return;
+                    RunAfter(2000, delegate { ScalerWatchTick(gen); });
+                    return;
+                }
+                scalerWatchIdle = 0;
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !ScalerFile(wf)) return;
+                LsWatch();   // v2.92.0
+                if (!ScalerRunning()) ScaleTrace(KeyProbe.Foreground(), false, false, IntPtr.Zero);
+                if (ScalerRunning())
+                {
+                    IntPtr fg = KeyProbe.Foreground();
+                    List<int> ids = new List<int>(watchTracked);
+                    bool game = fg != IntPtr.Zero && !IsIconic(fg) && (ids.Contains(GameFreeze.WindowPid(fg)) || SameProgramInFront(fg, ids) || ScalerProgramInFront(fg, wf));
+                    if (game)   // v2.90.0: while the real game window is up, the game's launcher in front is not the game in front (the 1 s guard brings the real one forward)
+                    {
+                        IntPtr rwg = RealGameWindow();
+                        if (rwg != IntPtr.Zero && fg != rwg && GameFreeze.WindowPid(fg) != GameFreeze.WindowPid(rwg)) game = false;
+                    }
+                    ScaleTrace(fg, true, game, RealGameWindow());   // v2.92.0
+                    if (game)
+                    {
+                        if (fg == scalerWatchWin) scalerWatchSame++; else { scalerWatchWin = fg; scalerWatchSame = 1; scalerWinSince = DateTime.UtcNow; }
+                        bool scalingUp = ScalingWindowUp();   // v2.123.0: one look for the three uses below
+                        if (scalingUp) { scalerNudges.Remove(fg); ScalerChime(); NoteScaled(); }
+                        int done;
+                        scalerNudges.TryGetValue(fg, out done);
+                        bool missing = !scalingUp;
+                        if (missing) chimedUp = false;   // the next time it is up again it chimes
+                        int lsDelay = ScalerDelay(wf);   // v2.81.9: Lossless Scaling is meant to wait this long, so it is not "missing" before delay + 3 s
+                        if (missing && !LeavingByHold() && scalerWatchSame >= 2 && !GameStillStarting() && (DateTime.UtcNow - scalerLastNudge).TotalSeconds > (done < 3 ? 6 : (done < 6 ? 15 : 60)) && (lsDelay == 0 || (DateTime.UtcNow - scalerWinSince).TotalSeconds >= lsDelay + 3))
+                        {
+                            int wait = NudgeAway(done);
+                            if (wait > 0)
+                            {
+                                scalerNudges[fg] = done + 1;
+                                scalerLastNudge = DateTime.UtcNow;
+                                Log.Write("[watch] the game is in front without Lossless Scaling's scaling window: nudge " + (done + 1).ToString(CultureInfo.InvariantCulture));
+                                IntPtr back = fg;
+                                RunAfter(wait, delegate
+                                {
+                                    if (gen != scalerWatchGen || IsDisposed || !ActiveNow()) return;
+                                    if (GameFreeze.WindowAlive(back)) Native.ForceForeground(back);
+                                });
+                            }
+                        }
+                    }
+                    else { scalerWatchWin = IntPtr.Zero; scalerWatchSame = 0; }
+                }
+                RunAfter(scalerWatchSame == 1 ? 1000 : 2000, delegate { ScalerWatchTick(gen); });   // v2.92.2: the second look comes after 1 s
+            }
+            catch (Exception) { }
+        }
+
+        // v2.81.0: Lossless Scaling scales only the window that is in front: a game that uses it is kept in front after it started (the same check as after a resume).
+        void ScalerFrontGame()
+        {
+            try
+            {
+                string wf = watchFile;
+                if (cfg.AfterLaunch != "Stay" || string.IsNullOrEmpty(wf) || !ScalerFile(wf) || !ScalerRunning()) return;
+                int gen = ++secureGen;
+                RunAfter(900, delegate
+                {
+                    if (gen != secureGen || IsDisposed) return;
+                    SecureGameFocus(new List<int>(watchTracked), IntPtr.Zero, gen, 0, 0);
+                });
+            }
+            catch (Exception) { }
+        }
+
+        // v2.80.4: every game that uses Lossless Scaling has its profile in the file before Lossless Scaling starts, so switching between games
+        // (running or suspended) is handled by Lossless Scaling itself: it picks the profile of the window that is in front.
+        List<Game> ScalerGames()
+        {
+            List<Game> res = new List<Game>();
+            foreach (Game x in all)
+            {
+                try { if (ScalerOffered(x) && ScalerFile(x.FileName)) res.Add(x); }
+                catch (Exception) { }
+            }
+            return res;
+        }
+
+        // True when the file already holds every wanted profile (a game whose program is not known yet cannot be checked and is skipped).
+        bool ScalerProfilesCurrent()
+        {
+            try
+            {
+                foreach (Game x in ScalerGames())
+                {
+                    string exe = ScalerExeFor(x);
+                    if (exe == null) continue;
+                    string why;
+                    bool ok = ScalerWriteProfile(x.Name, exe, ScalerExtras(x.FileName), false, out why);
+                    if (!ok && why == "stale") return false;
+                }
+            }
+            catch (Exception) { }
+            return true;
+        }
+
+        void ApplyScalerProfile(Game g)
+        {
+            try
+            {
+                if (ScalerExeFor(g) == null)
+                    Log.Write("Lossless Scaling: the program of " + g.Name + " is not known yet; the launcher learns it while the game runs, its settings apply from the next start");
+                foreach (Game x in ScalerGames())
+                {
+                    string exe = ScalerExeFor(x);
+                    if (exe == null) continue;
+                    string why;
+                    bool ok = ScalerWriteProfile(x.Name, exe, ScalerExtras(x.FileName), true, out why);
+                    if (ok) lib.Set(x.FileName, "lsrevert", null);   // v2.94.0: fields set back to the default are in the file now
+                    if (ok) Log.Write("Lossless Scaling profile ready for " + x.Name + ": " + ScalerSummary(x.FileName) + " (" + ScalerChangedCount(x.FileName, ScalerMainKeys).ToString(CultureInfo.InvariantCulture) + " main, " + ScalerChangedCount(x.FileName, ScalerScalingKeys).ToString(CultureInfo.InvariantCulture) + " scaling and " + ScalerChangedCount(x.FileName, ScalerAdvancedKeys).ToString(CultureInfo.InvariantCulture) + " advanced options differ from Lossless Scaling's defaults), auto scale on, exe " + exe);
+                    else Log.Write("Lossless Scaling profile not written for " + x.Name + ": " + why + "; it starts with its own settings");
+                }
+            }
+            catch (Exception ex) { Log.Write("Lossless Scaling profile: " + ex.Message); }
+        }
+
+        // v2.80.1: keeps Lossless Scaling's own window out of the way (it opens maximized and would cover the game)
+        static readonly HashSet<string> ScalerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "LosslessScaling" };
+        readonly Dictionary<IntPtr, int> scalerDone = new Dictionary<IntPtr, int>();
+        readonly Dictionary<uint, string> scalerSeen = new Dictionary<uint, string>();
+        DateTime scalerHideUntil = DateTime.MinValue;
+        bool scalerHiding;
+        int scalerSettle;   // half seconds waited after it appeared
+        int scalerLimit = 16;   // half seconds the launch may wait for it
+        bool scalerDirect, scalerFellBack;   // v2.80.2: started from its own folder; asked Steam after all
+        bool scalerOwned;      // v2.80.3: this launcher started it for a game, so it closes it again after that game
+        bool scalerHideSteam;  // v2.80.3: Steam itself had to be started: its windows are kept minimized too
+        static readonly HashSet<string> ScalerSteamOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "steam", "steamwebhelper" };   // v2.81.2
+        static readonly HashSet<string> ScalerAndSteamNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "LosslessScaling", "steam", "steamwebhelper" };
+
+        void CloseScalerWithGame()
+        {
+            try
+            {
+                if (!scalerOwned) return;
+                foreach (ParkedGame pg in parkedGames)
+                    if (!pg.Background) return;   // another game is still open and may be using it
+                scalerOwned = false;
+                ScalerCloseAsync("with the game");
+                ScalerAfterGame();   // v2.81.0
+            }
+            catch (Exception) { }
+        }
+
+        // v2.81.1: the game was paused with "Go to the launcher": nothing is scaled any more, so the Lossless Scaling the launcher started closes too.
+        // scalerOwned stays on: resuming the game starts it again (fresh, with every profile).
+        void ScalerPauseWithGame(string file)
+        {
+            try
+            {
+                if (!scalerOwned || launching || string.IsNullOrEmpty(file) || !ScalerFile(file) || !ScalerRunning()) return;
+                if (ActiveNow()) return;
+                foreach (ParkedGame pg in parkedGames)
+                    if (!pg.Background && !pg.Suspended) return;   // a game that runs on may still be scaled
+                Log.Write("Lossless Scaling closes while " + file + " is paused: it starts fresh when the game is resumed");
+                ScalerCloseAsync("while the game is paused");
+            }
+            catch (Exception) { }
+        }
+
+        // Asks Lossless Scaling to close (it saves its file then), ends it after 4 s if it does not answer. Runs off the UI thread.
+        void ScalerCloseAsync(string tag) { ScalerCloseAsync(tag, null); }
+
+        void ScalerCloseAsync(string tag, MethodInvoker after)
+        {
+            lsClosedByUsAt = DateTime.UtcNow;   // v2.92.0
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                    if (ps.Length == 0) { if (after != null) { try { if (IsHandleCreated && !IsDisposed) BeginInvoke(after); } catch (Exception) { } } return; }
+                    foreach (Process a in ps) { try { a.CloseMainWindow(); } catch (Exception) { } }
+                    foreach (IntPtr h in lsHidden.ToArray()) LsPost(h, 0x10, IntPtr.Zero, IntPtr.Zero);
+                    bool force = false;
+                    foreach (Process b in ps) { try { if (!b.WaitForExit(4000)) force = true; } catch (Exception) { } }
+                    if (force)
+                        foreach (Process c in ps) { try { if (!c.HasExited) c.Kill(); c.WaitForExit(3000); } catch (Exception) { } }
+                    foreach (Process d in ps) { try { d.Dispose(); } catch (Exception) { } }
+                    Log.Write("Lossless Scaling closed " + tag + (force ? " (ended: it did not answer the close request)" : ""));
+                    try { if (IsHandleCreated && !IsDisposed) BeginInvoke(new MethodInvoker(delegate { ScalerPruneNow(); if (after != null) after(); })); } catch (Exception) { }   // v2.81.0: now its file can be put in order; v2.85.0: then whatever should follow
+                }
+                catch (Exception ex2) { Log.Write("Closing Lossless Scaling: " + ex2.Message); }
+            });
+        }
+
+        // LosslessScaling.exe in the folder Steam's manifest gives for the app: only there when the person installed it through Steam.
+        string ScalerExePath()
+        {
+            return ScalerLocator.Find();   // v2.81.0: wherever it is installed
+        }
+
+        void StartScalerViaSteam()
+        {
+            ScalerQuiet(); lsQuietUntil = DateTime.UtcNow.AddSeconds(30);   // Steam may take a while
+            // v2.80.4: when Steam is not running it is started silent (tray, no window) with the app to run; otherwise the usual steam:// request
+            try
+            {
+                if (!ScalerSteamUp())
+                {
+                    string steam = SteamLib.FindSteamPath();
+                    string sx = steam == null ? null : Path.Combine(steam, "steam.exe");
+                    if (sx != null && File.Exists(sx))
+                    {
+                        ProcessStartInfo sp = new ProcessStartInfo(sx, "-silent -applaunch " + ScalerAppId.ToString(CultureInfo.InvariantCulture));
+                        sp.UseShellExecute = true;
+                        sp.WorkingDirectory = steam;
+                        Process.Start(sp);
+                        Log.Write("Steam is not running: starting it silent (no window) with Lossless Scaling");
+                        return;
+                    }
+                }
+            }
+            catch (Exception sex) { Log.Write("Silent Steam start failed: " + sex.Message + "; using the steam:// request"); }
+            ProcessStartInfo psi = new ProcessStartInfo("steam://rungameid/" + ScalerAppId.ToString(CultureInfo.InvariantCulture));
+            psi.UseShellExecute = true;
+            ScalerQuiet();
+            Process.Start(psi);
+        }
+
+        static bool ScalerSteamUp()
+        {
+            try
+            {
+                Process[] ps = Process.GetProcessesByName("steam");
+                bool any = ps.Length > 0;
+                foreach (Process p in ps) p.Dispose();
+                return any;
+            }
+            catch (Exception) { return true; }
+        }
+
+        void KeepScalerHidden(int secs)
+        {
+            try
+            {
+                DateTime until = DateTime.UtcNow.AddSeconds(secs);
+                if (until > scalerHideUntil) scalerHideUntil = until;
+                if (scalerHiding) return;
+                scalerHiding = true;
+                scalerDone.Clear();
+                RunAfter(300, ScalerHideTick);
+            }
+            catch (Exception) { scalerHiding = false; }
+        }
+
+        // v2.81.6: while Lossless Scaling is being (re)started the launcher itself is on top of everything (TopMost), so the window Lossless Scaling opens for a moment
+        // before it is minimized can never show over the screen: no flicker. Off again before the game is started or resumed (a fullscreen game must be able to cover the launcher).
+        bool scalerTopSet;
+        int scalerTopGuard;
+
+        void ScalerTop(bool on)
+        {
+            try
+            {
+                if (IsDisposed) return;
+                if (on)
+                {
+                    if (!scalerTopSet && !TopMost) { scalerTopSet = true; TopMost = true; }
+                    else if (scalerTopSet && !TopMost) TopMost = true;   // EnsureFront turned it off meanwhile
+                    if (scalerTopSet && scalerTopGuard == 0)
+                    {
+                        scalerTopGuard = 1;
+                        RunAfter(1000, ScalerTopGuardTick);
+                    }
+                }
+                else if (scalerTopSet)
+                {
+                    scalerTopSet = false;
+                    TopMost = false;
+                }
+            }
+            catch (Exception) { }
+        }
+
+        // safety net: whatever path ends the launch (cancel, error, timeout), the launcher does not stay on top for more than a minute
+        void ScalerTopGuardTick()
+        {
+            try
+            {
+                if (IsDisposed) return;
+                if (!scalerTopSet || !launching || ++scalerTopGuard > 60)
+                {
+                    scalerTopGuard = 0;
+                    ScalerTop(false);
+                    return;
+                }
+                if (!TopMost) TopMost = true;
+                RunAfter(1000, ScalerTopGuardTick);
+            }
+            catch (Exception) { scalerTopGuard = 0; }
+        }
+
+        bool scalerApplyHide;   // v2.87.0: the restart after "Apply changes": its window is kept minimized for 3 s
+
+        void ScalerHideAfterApply()
+        {
+            try
+            {
+                scalerApplyHide = true;
+                KeepScalerHidden(3);
+                RunAfter(3600, delegate { scalerApplyHide = false; });
+            }
+            catch (Exception) { }
+        }
+
+        void ScalerHideTick()
+        {
+            try
+            {
+                if (IsDisposed || DateTime.UtcNow > scalerHideUntil) { scalerHiding = false; return; }
+                // v2.81.2: once the game has been started, a Lossless Scaling window is never minimized any more: the window that scales the game and draws the FPS counter
+                // belongs to LosslessScaling.exe too, and minimizing it was what removed the counter a few seconds after the game started (only Steam's window is still kept away)
+                if (!launching && !scalerHideSteam && !scalerApplyHide) { scalerHiding = false; return; }
+                string hit = Native.MinimizeWindowsOf((launching || scalerApplyHide) ? (scalerHideSteam ? ScalerAndSteamNames : ScalerNames) : ScalerSteamOnly, scalerDone, scalerSeen, SelfPidOf(), 2);
+                if (hit != null) Log.Write("Lossless Scaling: its window was minimized so it does not cover the game");
+                RunAfter(120, ScalerHideTick);   // v2.81.7: was 500 ms (250 ms in v2.81.6)
+            }
+            catch (Exception) { scalerHiding = false; }
+        }
+
+        // v2.92.1: Lossless Scaling has run for 1.5 s and its main window exists and is not showing (it has loaded and been tucked away): the fixed 3 s settle is not needed any more.
+        bool ScalerLoaded()
+        {
+            try
+            {
+                Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                if (ps.Length == 0) return false;
+                int pid = ps[0].Id;
+                DateTime st = DateTime.MinValue;
+                try { st = ps[0].StartTime; } catch (Exception) { }
+                foreach (Process p in ps) { try { p.Dispose(); } catch (Exception) { } }
+                if (st == DateTime.MinValue || (DateTime.Now - st).TotalMilliseconds < 1000) return false;   // v2.93.0: was 1500
+                double ageMs = (DateTime.Now - st).TotalMilliseconds;   // v2.93.1
+                bool anyMini = false;
+                bool main = false, showing = false;
+                WEnum cb = delegate(IntPtr h, IntPtr l)
+                {
+                    try
+                    {
+                        if (GameFreeze.WindowPid(h) != pid || GetWindow(h, 4) != IntPtr.Zero) return true;
+                        WRect r;
+                        if (!GetWindowRect(h, out r)) return true;
+                        bool mini = IsIconic(h);   // v2.93.0: a minimized window reports about 160 x 28, which made v2.92.1 never see the main window
+                        if (!mini && (r.R - r.L < 500 || r.B - r.T < 300)) return true;
+                        main = true;
+                        if (mini) anyMini = true;   // v2.93.1: it has tucked itself away
+                        if (IsWindowVisible(h) && !mini) showing = true;
+                    }
+                    catch (Exception) { }
+                    return true;
+                };
+                try { EnumWindows(cb, IntPtr.Zero); }
+                catch (Exception) { return false; }
+                GC.KeepAlive(cb);
+                return main && !showing && (anyMini || ageMs >= 4500);   // v2.93.1: a main window that was never minimized had not finished loading in the 07:22 log
+            }
+            catch (Exception) { return false; }
+        }
+
+        // The Launching card is up: start Lossless Scaling first when this game wants it, wait (at most 8 s, never longer) until it runs, then launch the game.
+        // It has to be running before the game starts so that the launcher's own check of what is running (the baseline) already knows it and never takes it for the game.
+        // v2.93.1: the games that are still open are paused as soon as the launch starts, not after Lossless Scaling has been restarted (a game that is still loading made its start 3 to 5 s slow).
+        Game scalerEarlyFor;
+        DateTime scalerEarlyAt = DateTime.MinValue;
+        bool hookWaitLogged;
+
+        void PauseParkedEarly(Game next)
+        {
+            try
+            {
+                foreach (ParkedGame pk in new List<ParkedGame>(parkedGames))
+                {
+                    if (pk.Suspended || pk.Background || !PausesGame(pk.FileName) || string.Equals(pk.FileName, next.FileName, StringComparison.OrdinalIgnoreCase)) continue;
+                    Log.Write("Pausing " + pk.Name + " now, before Lossless Scaling restarts (a game that is still loading slows its start down)");
+                    PauseLater(pk);
+                }
+            }
+            catch (Exception) { }
+        }
+
+        void FinishLaunchOrWaitForScaler()
+        {
+            Game g = pendingLaunch;
+            try
+            {
+                if (g != null && launching && (scalerEarlyFor != g || (DateTime.UtcNow - scalerEarlyAt).TotalSeconds > 60) && ScalerOffered(g) && ScalerFile(g.FileName))   // v2.93.1
+                {
+                    scalerEarlyFor = g;
+                    scalerEarlyAt = DateTime.UtcNow;
+                    if (!IsBackgroundApp(g.Name, g.FileName, new List<int>())) PauseParkedEarly(g);
+                }
+                // v2.80.4: this game (started or resumed) has a profile that Lossless Scaling does not hold yet: restart it once, the file can only be written while it is closed
+                if (!scalerStarted && !scalerRestarting && g != null && launching && ScalerOffered(g) && ScalerFile(g.FileName) && ScalerRunning())
+                {
+                    scalerOwned = true;   // v2.81.1: also on a resume: Lossless Scaling is always fresh when a game comes to the front
+                    {
+                        scalerRestarting = true;
+                        scalerWait = 0;
+                        ScalerTop(true);   // v2.81.6
+                        ScalerCard("Restarting Lossless Scaling");
+                        KeyShield.Arm(25000);
+                        Log.Write("Lossless Scaling is restarted fresh for " + g.Name + " so every game's profile applies");
+                        ScalerCloseAsync("for a fresh start");
+                    }
+                }
+                if (scalerRestarting)
+                {
+                    if (ScalerRunning() && scalerWait < 12)
+                    {
+                        scalerWait++;
+                        RunAfter(500, delegate
+                        {
+                            if (IsDisposed) return;
+                            if (!launching || pendingLaunch != g) { scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false; return; }
+                            FinishLaunchOrWaitForScaler();
+                        });
+                        return;
+                    }
+                    scalerRestarting = false;
+                    scalerWait = 0;
+                    if (!ScalerRunning())
+                    {
+                        // it has closed (and saved its file): a short pause, then it starts again
+                        RunAfter(700, delegate
+                        {
+                            if (IsDisposed) return;
+                            if (!launching || pendingLaunch != g) { scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false; return; }
+                            FinishLaunchOrWaitForScaler();
+                        });
+                        return;
+                    }
+                }
+                if (scalerStarted && g != null && launching && scalerSettle < 23 && ScalerRunning() && !(scalerSettle >= 1 && ScalerLoaded()))   // v2.92.1: ends early once Lossless Scaling has loaded
+                {
+                    // v2.80.1: it has just appeared: give it a moment to finish loading and keep its window minimized before the game starts
+                    scalerSettle++;
+                    ScalerCard("Getting Lossless Scaling ready");   // v2.80.6; v2.93.0: up to 10 x 0.3 s (3 s) after it appeared, less when it has loaded
+                    KeepScalerHidden(15);
+                    RunAfter(300, delegate
+                    {
+                        if (IsDisposed) return;
+                        if (!launching || pendingLaunch != g) { scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false; return; }
+                        FinishLaunchOrWaitForScaler();
+                    });
+                    return;
+                }
+                if (g == null || !launching || !ScalerOffered(g) || !ScalerFile(g.FileName) || ScalerRunning())
+                {
+                    if (scalerStarted && g != null && ScalerRunning()) Log.Write("Lossless Scaling is running (waited " + (scalerWait * 500).ToString(CultureInfo.InvariantCulture) + " ms)");
+                    else if (g != null && launching && !scalerStarted && ScalerOffered(g) && ScalerFile(g.FileName) && ScalerRunning() && !ScalerProfilesCurrent())
+                        Log.Write("Lossless Scaling is already running: its settings file is left alone, this game's profile applies the next time Lossless Scaling starts fresh");   // v2.80.0
+                    scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false;
+                    FinishLaunch();
+                    return;
+                }
+                if (!scalerStarted)
+                {
+                    scalerStarted = true;
+                    scalerWait = 0;
+                    scalerSettle = 0;
+                    bool steamUp = ScalerSteamUp();
+                    string found = ScalerExePath();   // v2.81.0
+                    scalerViaSteam = found == null || ScalerLocator.InSteam(found);   // a copy outside Steam needs no Steam
+                    string scalerExe = (found != null && (steamUp || !scalerViaSteam)) ? found : null;
+                    scalerDirect = scalerExe != null;
+                    scalerFellBack = false;
+                    ScalerTop(true);   // v2.81.6
+                    ScalerCard("Starting Lossless Scaling");   // v2.80.6
+                    scalerOwned = true;   // v2.80.3: started by this launcher: it closes it after the game
+                    scalerHideSteam = !steamUp && scalerViaSteam;
+                    scalerLimit = (!steamUp && scalerViaSteam) ? 50 : (scalerDirect ? 24 : 16);   // v2.80.1: Steam has to start first: up to 25 s
+                    KeyShield.Arm(scalerLimit * 500 + 4000);
+                    KeepScalerHidden(steamUp ? 45 : 60);
+                    scalerPending = null; scalerApplyGen++;   // v2.123.3: every profile is written just below, so a change still waiting to be applied is done (it used to close this fresh copy)
+                    ApplyScalerProfile(g);   // v2.80.0: while it is closed, so the file is never changed under it
+                    if (scalerDirect)
+                    {
+                        Log.Write("Lossless Scaling is not running: starting it from its own folder before " + g.Name + " (" + scalerExe + ")");
+                        try
+                        {
+                            ProcessStartInfo dpsi = new ProcessStartInfo(scalerExe);
+                            dpsi.UseShellExecute = true;
+                            dpsi.WindowStyle = ProcessWindowStyle.Minimized;   // v2.81.7: asks it to open minimized (if it honours that its window is never seen at all)
+                            dpsi.WorkingDirectory = Path.GetDirectoryName(scalerExe);
+                            ScalerQuiet();
+                            Process.Start(dpsi);
+                        }
+                        catch (Exception dex)
+                        {
+                            Log.Write("Lossless Scaling direct start failed: " + dex.Message + "; asking Steam instead");
+                            scalerFellBack = true;
+                            StartScalerViaSteam();
+                        }
+                    }
+                    else
+                    {
+                        Log.Write("Lossless Scaling is not running: starting it through Steam before " + g.Name);
+                        StartScalerViaSteam();
+                    }
+                }
+                if (scalerDirect && scalerViaSteam && !scalerFellBack && scalerWait >= 10)
+                {
+                    scalerFellBack = true;
+                    Log.Write("Lossless Scaling did not show up after the direct start: asking Steam to start it");
+                    StartScalerViaSteam();
+                }
+                if (scalerWait >= scalerLimit)   // 8 s (25 s when Steam had to start): go on without it, the game must never be held back by a helper
+                {
+                    Log.Write("Lossless Scaling did not show up within " + (scalerLimit / 2).ToString(CultureInfo.InvariantCulture) + " s: starting " + g.Name + " without waiting");
+                    scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false;
+                    FinishLaunch();
+                    return;
+                }
+                scalerWait++;
+                RunAfter(500, delegate
+                {
+                    if (IsDisposed) return;
+                    if (!launching || pendingLaunch != g) { scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false; return; }   // cancelled meanwhile
+                    FinishLaunchOrWaitForScaler();
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Write("Lossless Scaling start failed: " + ex.Message + "; starting the game without it");
+                scalerWait = 0; scalerSettle = 0; scalerStarted = false; scalerRestarting = false;
+                if (launching && pendingLaunch != null) FinishLaunch();
+            }
+        }
+
         void FinishLaunch()
         {
+            ScalerTop(false);   // v2.81.6: the launcher steps back before the game starts or is resumed
+            ScalerQuietThroughLaunch();
             Game g = pendingLaunch;
             launching = false;
             pendingLaunch = null;
             if (g == null) { HideLaunchCard(); return; }
+            ScalerCard(resumeTarget != null ? "Resuming" : "Launching");   // v2.80.6: Lossless Scaling is done (or not wanted): the card says what it always said
             // v2.43.0: a resume instead of a start, and / or the game that is being played has to be parked first (see RouteRunning)
             ParkedGame resume = resumeTarget;
             resumeTarget = null;
             int park = pendingPark;
             pendingPark = 0;
             bool helper = IsBackgroundApp(g.Name, g.FileName, new List<int>());
-            if (park == 0 && !helper && ActiveNow() && !IsActiveGame(g) && !ActiveIsBackground()) park = 1;   // v2.49.10: tracked after the press
+            if (park == 0 && !helper && ActiveNow() && !IsActiveGame(g) && !ActiveIsBackground()) park = PausesGame(watchFile) ? 1 : 2;   // v2.49.10: tracked after the press
             if (park != 0 && !ParkActiveNow(park == 1))
             {
                 HideLaunchCard();
@@ -19110,7 +24934,10 @@ namespace GameLauncher
         // ---------------- hide launcher windows: after a game from Steam, Epic, GOG ... starts, minimize that launcher's own window
         void BeginHideLaunchers(Game g)
         {
-            if (!cfg.HideLaunchers || g == null || g.Source == "General") return;
+            if (!cfg.HideLaunchers || g == null) return;
+            hideOverGameOnly = g.Source == "General";
+            if (hideOverGameOnly && !(cfg.AfterLaunch == "Minimize" || (cfg.AfterLaunch == "Stay" && cfg.ExitCombo))) return;
+            hidePopped.Clear();
             if (cfg.AfterLaunch == "Close") return;   // this launcher is about to close, so nothing is left to do the minimizing
             hideDone.Clear();
             hidePids.Clear();
@@ -19130,15 +24957,20 @@ namespace GameLauncher
             try
             {
                 DateTime now = DateTime.UtcNow;
-                if (now > hideUntil || (hideFollowsWatch && watchSeen && (now - watchFirst).TotalSeconds > 8))
+                bool seen = hideFollowsWatch && watchSeen;
+                double sinceGame = seen ? (now - watchFirst).TotalSeconds : 0;
+                bool guard = seen && sinceGame > 8;   // v2.122.0: from here on only a launcher window that jumps over the game is touched
+                if (guard ? (sinceGame > PopupGuardSec || watchTracked.Count == 0) : now > hideUntil)
                 {
                     hideTimer.Stop();
                     hideDone.Clear();
                     hidePids.Clear();
+                    hidePopped.Clear();
                     Log.Debug("Hide launcher windows: finished (minimized " + Num(hideTotal) + " time(s))");
                     return;
                 }
                 if (launching || exitOpen) return;
+                if (guard || hideOverGameOnly) { if (seen && watchTracked.Count > 0) LauncherPopupCheck(); return; }
                 double age = (now - hideStart).TotalSeconds;
                 if (age > 20)
                 {
@@ -19157,6 +24989,22 @@ namespace GameLauncher
                 Log.Check("PASS", "Hide launcher windows", "minimized " + hit);
             }
             catch (Exception ex) { hideTimer.Stop(); Log.Write("Hide launcher windows failed: " + ex.Message); }
+        }
+
+        // v2.122.0: only a launcher window that has taken the front while the game's own window is up. Each window once: bring it back and it stays.
+        void LauncherPopupCheck()
+        {
+            IntPtr fg = KeyProbe.Foreground();
+            if (fg == IntPtr.Zero || hidePopped.Contains(fg) || watchTracked.Contains(GameFreeze.WindowPid(fg))) return;
+            string name = ProcNameOfWindow(fg);
+            if (name == null || !LauncherProcs.Contains(name) || IsIconic(fg)) return;
+            IntPtr game = NewestGameWindow(watchTracked);
+            if (game == IntPtr.Zero || game == fg) return;
+            hidePopped.Add(fg);
+            if (!ShowWindowAsync(fg, 7)) return;   // 7 = SW_SHOWMINNOACTIVE
+            Log.Write("Hide launcher windows: " + name + " came over the game and was minimized");
+            int gen = ++secureGen;
+            RunAfter(300, delegate { if (!IsDisposed && gen == secureGen) SecureGameFocus(new List<int>(watchTracked), IntPtr.Zero, gen, 0, 0); });
         }
 
         // ---------------- add a game: the + button (Ctrl+O) asks where the game comes from
@@ -19201,11 +25049,11 @@ namespace GameLauncher
             list.Add(null);
             MenuEntry exeEntry = new MenuEntry();   // v2.39.0: last group, just above "More ways to add"
             exeEntry.Glyph = "\uE8E5";
-            exeEntry.Text = "A program (.exe)\u2026";
+            exeEntry.Text = "A program (.exe)";
             exeEntry.Hint = "Pick a file";
             exeEntry.Action = delegate { AddGameFromExe(); };
             list.Add(exeEntry);
-            AddEntry(list, "\uE712", "More ways to add\u2026", delegate { AddOtherMenu(); });
+            AddEntry(list, "\uE712", "More ways to add", delegate { AddOtherMenu(); });
             MethodInvoker chosen = null;
             using (GameMenuForm f = new GameMenuForm("Add games from", false, list, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
             {
@@ -19221,8 +25069,8 @@ namespace GameLauncher
         {
             Log.Write("Add game: other chooser opened");
             List<MenuEntry> list = new List<MenuEntry>();
-            AddEntry(list, "\uE8B7", "A folder of games\u2026", delegate { AddGamesFromFolder(); });
-            AddEntry(list, "\uE71B", "A link or game ID\u2026", delegate { AddGameFromLink(); });
+            AddEntry(list, "\uE8B7", "A folder of games", delegate { AddGamesFromFolder(); });
+            AddEntry(list, "\uE71B", "A link or game ID", delegate { AddGameFromLink(); });
             MethodInvoker chosen = null;
             using (GameMenuForm f = new GameMenuForm("More ways to add", false, list, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
             {
@@ -19281,7 +25129,7 @@ namespace GameLauncher
                     body = "It doesn't look like " + app + " is installed on this PC. If your games are in a folder anyway, you can choose it yourself.";
                     noText = "Cancel";
                 }
-                if (!ConfirmForm.Ask(this, "Add games", head, body, "Choose folder\u2026", noText)) { Log.Write("Add from " + kind + ": closed without choosing a folder"); return; }
+                if (!ConfirmForm.Ask(this, "Add games", head, body, "Choose folder", noText)) { Log.Write("Add from " + kind + ": closed without choosing a folder"); return; }
                 string root = AskFolder("Choose " + FolderHint(kind) + ".", LauncherScan.LikelyFolder(kind));
                 if (root == null) { Log.Write("Add from " + kind + ": no folder chosen"); return; }
                 Log.Write("Add from " + kind + ": folder " + root);
@@ -19779,6 +25627,7 @@ namespace GameLauncher
                 if (dr == DialogResult.OK)
                 {
                     cfg.Save();
+                    RunAfter(300, ScalerPruneNow);   // v2.81.0: turned off in Settings = what the launcher added to Lossless Scaling's file is taken back
                     if (cfg.StartWithWindows != autoBefore) AutoStart.Apply(cfg);
                     pad.Enabled = cfg.Gamepad;
                     ApplyAppearance(f.BgChanged);   // also applies Dim behind menus and Fade menus
@@ -19883,7 +25732,7 @@ namespace GameLauncher
             }
             if (!ConfirmForm.Ask(this, "Xbox Mode", "Turning off is not finished",
                     "Try again now, or press Finish later in Settings > More > XBOX MODE.", "Try again", "Later")) return;
-            grid.ShowToast("Turning off\u2026");
+            grid.ShowToast("Turning off");
             Thread t = new Thread(delegate()
             {
                 XboxHome.ResumeError = XboxHome.IsPackaged ? "inside Xbox mode" : XboxHome.Restore();
@@ -19892,6 +25741,303 @@ namespace GameLauncher
             });
             t.IsBackground = true;
             t.Start();
+        }
+
+        // v2.122.0: Settings > Library > ARTWORK CACHE. A file on disk = saved; "not on SteamGridDB" is an answer SteamGridDB gave; "failed" is a download or save problem.
+        int[] ArtCacheCounts()
+        {
+            int[] c = new int[8];
+            foreach (Game g in all)
+            {
+                if (File.Exists(g.CachePath)) c[0]++;
+                else if (g.State == ArtState.NotFound) c[1]++;
+                else if (g.State == ArtState.Error) c[2]++;
+                else c[3]++;
+                if (File.Exists(g.LogoPath)) c[4]++;
+                else if (g.NoLogo || g.LogoState == ArtState.NotFound) c[5]++;
+                else if (g.LogoState == ArtState.Error) c[6]++;
+                else c[7]++;
+            }
+            return c;
+        }
+
+        int ClearArtCache(bool logos)
+        {
+            int failed = 0;
+            Sgdb.KeyRejected = false;
+            foreach (Game g in all)
+            {
+                string path = logos ? g.LogoPath : g.CachePath;
+                try { if (File.Exists(path)) File.Delete(path); }
+                catch (Exception ex) { failed++; Log.Write("Artwork cache: couldn't delete " + Path.GetFileName(path) + ": " + ex.Message); continue; }
+                if (logos)
+                {
+                    lib.Set(g.FileName, "nologo", null);
+                    g.NoLogo = false;
+                    g.LogoCandidates = null;
+                    if (g.LogoState != ArtState.Fetching) g.LogoState = ArtState.Pending;
+                }
+                else
+                {
+                    lib.Set(g.FileName, "nf", null);
+                    g.Candidates = null;
+                    g.DropBmp();
+                    g.ArtVersion = g.ArtVersion + 1;
+                    if (g.State != ArtState.Fetching) { g.State = ArtState.Pending; QueueCover(g); }
+                }
+            }
+            logoPhaseDone = false;
+            TryStartLogoPhase();
+            RequestSave();
+            UpdateBanner();
+            grid.Invalidate();
+            Log.Write("Artwork cache: " + (logos ? "logos" : "capsules") + " cleared" + (failed > 0 ? ", " + failed.ToString(CultureInfo.InvariantCulture) + " file(s) kept" : ""));
+            return failed;
+        }
+
+        // ---------------- v2.124.0: Settings > Library > DELETE SHORTCUTS
+        readonly Dictionary<string, string> dupKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // path|stamp -> what the shortcut starts (null = unknown)
+        string pendingToast;   // the result of a delete, shown in the pill when Settings has closed (Settings covers the pill)
+
+        // What a shortcut starts, so two shortcuts to the same thing are told apart from two different games. null = unknown: never a duplicate.
+        // cachedOnly = do not read the file now; missing is set when that left a key unknown.
+        string DupKey(Game g, bool cachedOnly, ref bool missing)
+        {
+            string ck = g.FullPath + "|" + g.Stamp.Ticks.ToString(CultureInfo.InvariantCulture);
+            string k;
+            if (dupKeys.TryGetValue(ck, out k)) return k;
+            if (cachedOnly) { missing = true; return null; }
+            k = null;
+            try
+            {
+                string ext = Path.GetExtension(g.FullPath).ToLowerInvariant();
+                if (ext == ".url")
+                {
+                    string url = ShortcutKinds.UrlOf(g.FullPath);
+                    if (!string.IsNullOrEmpty(url))
+                    {
+                        int id = ShortcutKinds.SteamId(url);
+                        k = id > 0 ? "steam:" + id.ToString(CultureInfo.InvariantCulture) : "url:" + url.Trim().TrimEnd('/').ToLowerInvariant();
+                    }
+                }
+                else if (ext == ".lnk")
+                {
+                    string[] p = LnkProps(g.FullPath, new string[] { "TargetPath", "Arguments" }, null);
+                    if (p != null && p[0].Length > 0 && p[0].IndexOf('?') < 0) k = "lnk:" + p[0].ToLowerInvariant() + "|" + p[1].Trim().ToLowerInvariant();
+                }
+            }
+            catch (Exception ex) { Log.Test("Duplicates: " + g.FileName + ": " + ex.Message); }
+            dupKeys[ck] = k;
+            return k;
+        }
+
+        // v2.124.1: the only files a delete may remove. A shortcut: a .lnk / .url directly inside the Shortcuts folder (never a program, a folder or anything a shortcut points to).
+        // Art: a file inside the launcher's own Covers / Logos folder.
+        static bool InsideFolder(string path, string folder)
+        {
+            try
+            {
+                string dir = Path.GetFullPath(Path.GetDirectoryName(path)).TrimEnd('\\');
+                return string.Equals(dir, Path.GetFullPath(folder).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { return false; }
+        }
+
+        static bool IsOwnShortcutFile(string path)
+        {
+            try
+            {
+                string ext = Path.GetExtension(path).ToLowerInvariant();
+                return (ext == ".lnk" || ext == ".url") && !Directory.Exists(path) && InsideFolder(path, Paths.Shortcuts);
+            }
+            catch (Exception) { return false; }
+        }
+
+        static bool IsOwnArtFile(string path) { return InsideFolder(path, Paths.Covers) || InsideFolder(path, Paths.Logos); }
+
+        // Of two shortcuts to the same thing, which one stays: the favorite, then the pinned one, then the one played last, then the shorter file name ("Game" over "Game - Copy").
+        static bool BetterToKeep(Game a, Game b)
+        {
+            if (a.Favorite != b.Favorite) return a.Favorite;
+            if ((a.Pin > 0) != (b.Pin > 0)) return a.Pin > 0;
+            if (a.LastPlayed != b.LastPlayed) return a.LastPlayed > b.LastPlayed;
+            if (a.FileName.Length != b.FileName.Length) return a.FileName.Length < b.FileName.Length;
+            return string.Compare(a.FileName, b.FileName, StringComparison.OrdinalIgnoreCase) < 0;
+        }
+
+        // The shortcuts to remove: every group that starts the same thing keeps one. budgetMs >= 0 reads at most that long (ready = false: some are still unknown, the rest
+        // is read on the next call); -1 reads everything. Programs (.exe ...) are never compared.
+        List<Game> DuplicateExtras(int budgetMs, out bool ready)
+        {
+            Stopwatch sw = Stopwatch.StartNew();
+            bool missing = false;
+            Dictionary<string, List<Game>> groups = new Dictionary<string, List<Game>>();
+            foreach (Game g in all)
+            {
+                if (ShortcutKinds.IsRealFile(g.FullPath)) continue;
+                string k = DupKey(g, budgetMs >= 0 && sw.ElapsedMilliseconds >= budgetMs, ref missing);
+                if (k == null) continue;
+                List<Game> grp;
+                if (!groups.TryGetValue(k, out grp)) { grp = new List<Game>(); groups[k] = grp; }
+                grp.Add(g);
+            }
+            ready = !missing;
+            List<Game> extra = new List<Game>();
+            foreach (List<Game> grp2 in groups.Values)
+            {
+                if (grp2.Count < 2) continue;
+                Game keep = grp2[0];
+                for (int i = 1; i < grp2.Count; i++) if (BetterToKeep(grp2[i], keep)) keep = grp2[i];
+                foreach (Game g in grp2) if (g != keep) extra.Add(g);
+            }
+            return extra;
+        }
+
+        // A shortcut whose game file is really gone. Same care as the launch check: only a plain drive-letter path, never a link, a store app or a path the script host could
+        // not read, and never a drive that is not plugged in (a portable drive is not a missing game).
+        List<Game> BrokenShortcuts()
+        {
+            List<Game> res = new List<Game>();
+            foreach (Game g in all)
+            {
+                if (!g.FullPath.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) continue;
+                string t = ShortcutTarget(g.FullPath);
+                if (t == null || t.Length < 4 || t[1] != ':' || t[2] != '\\' || t.IndexOf('?') >= 0) continue;
+                if (File.Exists(t) || Directory.Exists(t)) continue;
+                string native = t.Replace("\\Program Files (x86)\\", "\\Program Files\\");
+                if (File.Exists(native) || Directory.Exists(native)) continue;
+                try { DriveInfo di = new DriveInfo(t.Substring(0, 1)); if (!di.IsReady) continue; }
+                catch (Exception) { continue; }
+                res.Add(g);
+            }
+            return res;
+        }
+
+        // Programs hidden from the list earlier (their file is still in the Shortcuts folder).
+        List<string> HiddenFiles()
+        {
+            List<string> res = new List<string>();
+            try
+            {
+                foreach (string f in Directory.GetFiles(Paths.Shortcuts))
+                {
+                    if (!ShortcutKinds.IsLaunchable(Path.GetExtension(f).ToLowerInvariant())) continue;
+                    if (lib.GetLong(Path.GetFileName(f), "hidden", 0) == 1) res.Add(f);
+                }
+            }
+            catch (Exception ex) { Log.Write("Hidden games: couldn't read the Shortcuts folder: " + ex.Message); }
+            return res;
+        }
+
+        // The numbers behind the live hints of the DELETE SHORTCUTS rows (called once a second while Settings is open, so it never reads more than a moment's worth of shortcuts).
+        DeleteInfo DeleteCounts()
+        {
+            DeleteInfo d = new DeleteInfo();
+            Dictionary<string, int> tabs = new Dictionary<string, int>();
+            foreach (Game g in all)
+            {
+                if (ShortcutKinds.IsRealFile(g.FullPath)) d.Real++; else d.Total++;
+                int n;
+                tabs.TryGetValue(g.Source, out n);
+                tabs[g.Source] = n + 1;
+            }
+            foreach (string k in CategoryTabs.Order)
+            {
+                int n2;
+                if (tabs.TryGetValue(k, out n2)) d.Tabs.Add(new KeyValuePair<string, int>(k, n2));
+            }
+            bool ready;
+            d.Dups = DuplicateExtras(30, out ready).Count;
+            d.DupsReady = ready;
+            d.Hidden = HiddenFiles().Count;
+            return d;
+        }
+
+        static string DeleteToast(string kind, string arg, DeleteResult r)
+        {
+            if (kind == "hidden") return "Showing " + r.Shown.ToString(CultureInfo.InvariantCulture) + (r.Shown == 1 ? " hidden game" : " hidden games") + " again";
+            int n = r.Removed + r.Hidden;
+            string what = kind == "dups" ? "duplicate" : (kind == "broken" ? "broken shortcut" : (kind == "tab" ? arg + " shortcut" : "shortcut"));
+            string t = n == 0 ? "Nothing was removed" : "Removed " + n.ToString(CultureInfo.InvariantCulture) + " " + what + (n == 1 ? "" : "s");
+            if (r.Kept > 0) t += ", " + r.Kept.ToString(CultureInfo.InvariantCulture) + " running left alone";
+            if (r.Failed > 0) t += ", " + r.Failed.ToString(CultureInfo.InvariantCulture) + " could not be removed";
+            return t;
+        }
+
+        // kind: all | tab (arg = the tab) | dups | broken | hidden (shows hidden programs again). dryRun = only count what would happen. Same rules as DeleteGame: a shortcut
+        // is deleted with its capsule, logo and saved choices, a program is only hidden, a running game is left alone. A safety copy is saved first.
+        DeleteResult DeleteRun(string kind, string arg, bool dryRun)
+        {
+            DeleteResult r = new DeleteResult();
+            try
+            {
+                if (kind == "hidden")
+                {
+                    List<string> hid = HiddenFiles();
+                    if (dryRun) { r.Shown = hid.Count; return r; }
+                    foreach (string f in hid) { lib.Set(Path.GetFileName(f), "hidden", null); r.Shown++; }
+                    if (r.Shown > 0) { RequestSave(); Rescan(); UpdateHints(); }
+                    Log.Write("Hidden games: " + r.Shown.ToString(CultureInfo.InvariantCulture) + " shown in the list again");
+                    pendingToast = DeleteToast(kind, arg, r);
+                    return r;
+                }
+                List<Game> pick = new List<Game>();
+                bool ready;
+                if (kind == "all") pick.AddRange(all);
+                else if (kind == "tab") { foreach (Game g in all) if (g.Source == arg) pick.Add(g); }
+                else if (kind == "dups") pick = DuplicateExtras(-1, out ready);
+                else if (kind == "broken") pick = BrokenShortcuts();
+                List<Game> go = new List<Game>();
+                foreach (Game g in pick)
+                {
+                    if (g.RunState != 0 || IsActiveGame(g)) { r.Kept++; continue; }
+                    go.Add(g);
+                }
+                if (dryRun)
+                {
+                    foreach (Game g in go) { if (ShortcutKinds.IsRealFile(g.FullPath)) r.Hidden++; else r.Removed++; }
+                    return r;
+                }
+                if (go.Count > 0) AutoBackup.Snapshot("before delete");
+                foreach (Game g in go)
+                {
+                    if (ShortcutKinds.IsRealFile(g.FullPath))
+                    {
+                        foreach (string pinName in new string[] { "pin", "pin_imm", "pin_spot", "pin_marq" }) lib.Set(g.FileName, pinName, null);
+                        lib.Set(g.FileName, "hidden", (long)1);
+                        r.Hidden++;
+                        continue;
+                    }
+                    if (!IsOwnShortcutFile(g.FullPath))
+                    {
+                        r.Failed++;
+                        Log.Write("Delete refused: " + g.FullPath + " is not a .lnk / .url directly in the Shortcuts folder");
+                        continue;
+                    }
+                    try
+                    {
+                        g.Removed = true;   // the artwork service stops working on it
+                        if (File.Exists(g.FullPath)) File.Delete(g.FullPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        g.Removed = false;
+                        r.Failed++;
+                        Log.Write("Delete failed: " + g.FileName + " - " + ex.Message);
+                        continue;
+                    }
+                    lib.Remove(g.FileName);
+                    try { if (IsOwnArtFile(g.CachePath) && File.Exists(g.CachePath)) File.Delete(g.CachePath); } catch (Exception) { }
+                    try { if (IsOwnArtFile(g.LogoPath) && File.Exists(g.LogoPath)) File.Delete(g.LogoPath); } catch (Exception) { }
+                    r.Removed++;
+                }
+                if (go.Count > 0) { RequestSave(); Rescan(); UpdateHints(); }
+                Log.Write("Delete shortcuts (" + kind + (arg != null ? " " + arg : "") + "): " + r.Removed.ToString(CultureInfo.InvariantCulture) + " deleted, " + r.Hidden.ToString(CultureInfo.InvariantCulture)
+                    + " hidden, " + r.Kept.ToString(CultureInfo.InvariantCulture) + " running left alone, " + r.Failed.ToString(CultureInfo.InvariantCulture) + " failed");
+                pendingToast = DeleteToast(kind, arg, r);
+            }
+            catch (Exception ex) { Log.Write("Delete shortcuts (" + kind + "): " + ex.Message); r.Failed++; }
+            return r;
         }
 
         void OpenSettings()
@@ -19907,6 +26053,13 @@ namespace GameLauncher
             bool guideAgain = false;   // v2.60.0
             using (SettingsForm f = new SettingsForm(cfg))
             {
+                f.LsGames = ShowScalerList;
+                f.NoPauseGames = ShowNoPauseList;
+                f.CacheCounts = ArtCacheCounts;
+                f.CacheClear = ClearArtCache;
+                f.CacheCanFetch = delegate { return !string.IsNullOrEmpty(cfg.ApiKey) && !Sgdb.KeyRejected; };
+                f.DelCounts = DeleteCounts;   // v2.124.0
+                f.DelRun = DeleteRun;
                 DialogResult dr;
                 Stopwatch swScrim = Stopwatch.StartNew();
                 using (Scrim.Over(this)) { Log.Debug("Settings: dim layer ready in " + swScrim.ElapsedMilliseconds + " ms"); dr = f.ShowDialog(this); }
@@ -19915,12 +26068,21 @@ namespace GameLauncher
                 if (dr == DialogResult.OK)
                 {
                     cfg.Save();
+                    LayoutControls(); Invalidate();
+                    grid.Invalidate();
+                    RunAfter(300, ScalerPruneNow);   // v2.81.0: turned off in Settings = what the launcher added to Lossless Scaling's file is taken back
                     if (cfg.StartWithWindows != autoBefore) AutoStart.Apply(cfg);
                     if (cfg.TestLog != testBefore)
                     {
                         Log.TestOn = cfg.TestLog;
                         Log.Write("Startup self-check " + (cfg.TestLog ? "on" : "off"));
                         if (cfg.TestLog) FunctionCheck();
+                    }
+                    if (Log.Deep != cfg.DeepTrace)   // v2.92.0
+                    {
+                        Log.Deep = cfg.DeepTrace;
+                        Log.Write("Deep trace " + (Log.Deep ? "on" : "off"));
+                        if (Log.Deep) Deep.StartInfo(); else Deep.Quiet();
                     }
                     TileGrid.UseVsyncLoop = cfg.SmoothScroll;   // Debug switches in Settings take effect at once
                     if (Log.Verbose != (cfg.Debug || cfg.Perf)) { Log.Verbose = cfg.Debug || cfg.Perf; Log.Write("Detailed log " + (Log.Verbose ? "on" : "off")); }
@@ -19942,6 +26104,7 @@ namespace GameLauncher
                     guideAgain = f.ShowGuideRequested;   // v2.60.0
                 }
             }
+            if (pendingToast != null) { string pt = pendingToast; pendingToast = null; grid.ShowToast(pt); }   // v2.124.0: the result of a delete from Settings
             if (setupAgain)
             {
                 // v2.58.1: the wizard is dimmed behind like every other card (it opened undimmed: the dim layer of Settings had already started to fade out)
@@ -20029,19 +26192,30 @@ namespace GameLauncher
                 AddEntry(list, "\uE768", "Switch to game", delegate { LaunchGame(g); });
                 bool bgMenu = IsActiveGame(g) ? ActiveIsBackground() : (pkMenu != null && pkMenu.Background);
                 if (!bgMenu) AddEntry(list, "\uE769", "Pause game", delegate { SuspendFromMenu(g); });   // v2.45.0: not for an app that has to keep running
-                AddEntry(list, "\uE711", "Close game\u2026", delegate { CloseGameFromMenu(g); });
+                AddEntry(list, "\uE711", "Close game", delegate { CloseGameFromMenu(g); });
             }
             else if (pkMenu != null)
             {
                 AddEntry(list, "\uE768", ResumeLabel(g), delegate { LaunchGame(g); });
-                AddEntry(list, "\uE711", "Close game\u2026", delegate { CloseGameFromMenu(g); });
+                AddEntry(list, "\uE711", "Close game", delegate { CloseGameFromMenu(g); });
             }
             else AddEntry(list, "\uE768", "Launch", delegate { LaunchGame(g); });
             AddEntry(list, g.Favorite ? "\uE735" : "\uE734", g.Favorite ? "Remove from favorites" : "Add to favorites", delegate { ToggleFavorite(g); });
             AddEntry(list, g.Pin > 0 ? "\uE77A" : "\uE718", g.Pin > 0 ? "Unpin from Home" : "Pin to Home", delegate { TogglePin(g); });   // v2.71.0
+            if (cfg.PauseOnLeave)   // v2.77.0: only while pausing is on at all; one tick for online / anti-cheat games
+            {
+                AddEntry(list, "\uE823", "Auto-pause when I leave", delegate { ToggleNoPause(g); });   // v2.115.0: one row that shows its state (On / Off / Ask first)
+                list[list.Count - 1].Hint = PauseState(g.FileName);
+            }
+            if (ScalerOffered(g))   // v2.79.0: only when the person said they own it AND it is in their Steam library
+            {
+                bool useIt = ScalerFile(g.FileName);
+                AddEntry(list, "\uE7F4", "Lossless Scaling", delegate { ShowScalerMenu(g); });   // v2.80.0: a page of its own (was a single tick in v2.79.0)
+                list[list.Count - 1].Hint = useIt ? ScalerSummary(g.FileName) : "Off";   // v2.95.0: what it does for this game
+            }
             list.Add(null);
-            AddEntry(list, "\uE91B", "Change artwork\u2026", delegate { ChooseArt(g, false); });
-            AddEntry(list, "\uE712", "More artwork options\u2026", delegate { ShowArtworkMenu(g); });
+            AddEntry(list, "\uE91B", "Change artwork", delegate { ChooseArt(g, false); });
+            AddEntry(list, "\uE712", "More artwork options", delegate { ShowArtworkMenu(g); });
             list.Add(null);
             AddEntry(list, "\uE838", "Show in folder", delegate
             {
@@ -20049,7 +26223,7 @@ namespace GameLauncher
                 catch { }
             });
             list.Add(null);
-            AddEntry(list, "\uE74D", "Remove from list\u2026", delegate { DeleteGame(g); });
+            AddEntry(list, "\uE74D", "Remove from list", delegate { DeleteGame(g); });
             MethodInvoker chosen = null;
             using (GameMenuForm f = new GameMenuForm(g.Name, g.Favorite, list, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
             {
@@ -20064,11 +26238,11 @@ namespace GameLauncher
         {
             if (launching) return;
             List<MenuEntry> list = new List<MenuEntry>();
-            AddEntry(list, "\uE91B", "Change logo\u2026", delegate { ChooseArt(g, true); });
+            AddEntry(list, "\uE91B", "Change logo", delegate { ChooseArt(g, true); });
             AddEntry(list, "\uE72A", "Try the next artwork", delegate { RefetchArt(g, false, true); });
             AddEntry(list, "\uE896", "Download artwork again", delegate { RefetchArt(g, true, false); });
             list.Add(null);
-            AddEntry(list, "\uE721", "Search by another name\u2026", delegate
+            AddEntry(list, "\uE721", "Search by another name", delegate
             {
                 string cur = lib.GetString(g.FileName, "search");
                 if (string.IsNullOrEmpty(cur)) cur = NameUtil.SearchTerm(g.Name);
@@ -20081,7 +26255,7 @@ namespace GameLauncher
                 ForgetLogo(g, false);
                 RefetchArt(g, true, false);
             });
-            AddEntry(list, "\uE8AC", "Use a SteamGridDB game ID\u2026", delegate
+            AddEntry(list, "\uE8AC", "Use a SteamGridDB game ID", delegate
             {
                 string cur = g.GameId > 0 ? g.GameId.ToString(CultureInfo.InvariantCulture) : "";
                 string s = PromptForm.Ask(this, "SteamGridDB game ID", "Game ID (the number in the steamgriddb.com/game/<id> address):", cur, true);
@@ -20125,7 +26299,7 @@ namespace GameLauncher
                 // a .exe / .bat / .cmd / .appref-ms in the Shortcuts folder is the real thing, not a shortcut to it: never delete it, only hide it
                 if (!ConfirmForm.Ask(this, "Remove game", "Remove \"" + g.Name + "\" from the list?",
                     "This file is a program, not a shortcut, so it stays in the Shortcuts folder. It is only hidden from the list.", "Yes, remove")) { Log.Write("Remove cancelled: " + g.FileName); return; }
-                lib.Set(g.FileName, "pin", null);   // v2.71.0: a hidden game gives its place on Home back
+                foreach (string pinName in new string[] { "pin", "pin_imm", "pin_spot", "pin_marq" }) lib.Set(g.FileName, pinName, null);   // a hidden game gives its places on Home back
                 lib.Set(g.FileName, "hidden", (long)1);
                 RequestSave();
                 Log.Write("Hidden from the list (file kept): " + g.FileName);
@@ -20318,9 +26492,10 @@ namespace GameLauncher
                 if (g.Pin > 0)
                 {
                     g.Pin = 0;
-                    lib.Set(g.FileName, "pin", null);
+                    lib.Set(g.FileName, lib.PinKey, null);
+                    lib.Set(g.FileName, "pinv", 1L);   // this game's pins are per layout now
                     Log.Write("Unpinned from Home: " + g.FileName);
-                    grid.ShowToast("Removed from Home");
+                    grid.ShowToast("Unpinned");
                 }
                 else
                 {
@@ -20328,15 +26503,16 @@ namespace GameLauncher
                     long top = 0;
                     foreach (Game x in all)
                         if (x.Pin > 0 && !x.Removed) { count++; if (x.Pin > top) top = x.Pin; }
-                    if (count >= AppInfo.HomePins)
+                    if (count >= HomePinsCap())
                     {
-                        grid.ShowToast("Home holds " + AppInfo.HomePins.ToString(CultureInfo.InvariantCulture) + " games. Unpin one first.");
+                        grid.ShowToast(cfg.Layout + " holds " + HomePinsCap().ToString(CultureInfo.InvariantCulture) + " pinned games. Unpin one first.");
                         return;
                     }
                     g.Pin = top + 1;
-                    lib.Set(g.FileName, "pin", (object)g.Pin);
+                    lib.Set(g.FileName, lib.PinKey, (object)g.Pin);
+                    lib.Set(g.FileName, "pinv", 1L);
                     Log.Write("Pinned to Home: " + g.FileName);
-                    grid.ShowToast("Pinned to Home");
+                    grid.ShowToast("Pinned to Home (" + cfg.Layout + ")");
                 }
                 RequestSave();
                 if (category == CategoryTabs.PlayingKey) ApplyFilterSort();   // Home's list changed
@@ -20404,9 +26580,31 @@ namespace GameLauncher
         // ---------------- window plumbing
 
         // Width of the clock column: the widest time the clock can show, plus a little slack (it is right-aligned in it).
+        int clockWCache = -1;           // v2.123.9: the measured width, kept until the font or the language / time format changes
+        Font clockWFont;
+        string clockWCulture;
         int ClockWidth(float sc)
         {
-            return TextRenderer.MeasureText("00:00 PM", clockFont).Width + (int)(6 * sc);
+            string cult = CultureInfo.CurrentCulture.Name;
+            if (clockWCache < 0 || !object.ReferenceEquals(clockWFont, clockFont) || clockWCulture != cult)
+            {
+                int w = TextRenderer.MeasureText("00:00 PM", clockFont).Width;
+                try
+                {
+                    // v2.123.9: other languages write the time longer (an AM / PM marker in front, 24-hour clocks): the column fits the widest of a few samples, so the battery never runs into the buttons
+                    int[] hours = { 0, 10, 12, 23 };
+                    foreach (int hr in hours)
+                    {
+                        string ts = new DateTime(2000, 1, 1, hr, 38, 0).ToString("t", CultureInfo.CurrentCulture);
+                        w = Math.Max(w, TextRenderer.MeasureText(ts, clockFont).Width);
+                    }
+                }
+                catch (Exception) { }
+                clockWCache = w;
+                clockWFont = clockFont;
+                clockWCulture = cult;
+            }
+            return clockWCache + (int)(6 * sc);
         }
 
         // v2.32.0: reads the battery from Windows. Returns true when what is drawn (present / level / charger) changed.
@@ -20436,7 +26634,7 @@ namespace GameLauncher
         int BatteryReserve(float sc)
         {
             if (battPct == -2) RefreshBattery();
-            return battPct >= 0 ? (int)(54 * sc) : 0;
+            return battPct >= 0 ? (int)(54 * sc) + (cfg.BatteryPercent ? TextRenderer.MeasureText("100%", clockFont).Width + (int)(6 * sc) : 0) : 0;
         }
 
         // The battery: a rounded outline, a terminal on the right and a fill that follows the level. Amber at 20 % or less, red at 10 % or less,
@@ -20448,8 +26646,8 @@ namespace GameLauncher
             float y0 = (hh - bh) / 2f;
             SmoothingMode oldSm = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            Color fillCol = battPlugged ? Theme.Accent : (battPct <= 10 ? Theme.Bad : (battPct <= 20 ? Theme.Warn : Theme.Muted));
-            Color lineCol = battPlugged ? Theme.Accent : Theme.Muted;
+            Color fillCol = battPlugged ? Theme.Accent : (battPct <= 10 ? Theme.Bad : (battPct <= 20 ? Theme.Warn : Backdrop.BarText));
+            Color lineCol = battPlugged ? Theme.Accent : Backdrop.BarText;
             using (GraphicsPath body = Theme.Round(new RectangleF(x0 + 1f * sc, y0 + 1f * sc, bw - 2f * sc, bh - 2f * sc), 4.5f * sc))
             using (Pen op = new Pen(lineCol, 2f * sc))
                 g.DrawPath(op, body);
@@ -20482,8 +26680,22 @@ namespace GameLauncher
                 using (SolidBrush bb = new SolidBrush(boltCol)) g.FillPolygon(bb, bolt);
                 using (Pen bp = new Pen(edgeCol, 0.8f * sc)) { bp.LineJoin = LineJoin.Round; g.DrawPolygon(bp, bolt); }
             }
+            if (cfg.BatteryPercent)
+                using (StringFormat pf = new StringFormat(StringFormat.GenericTypographic))   // v2.123.9: no hidden GDI+ padding, so the gap to the battery is the one drawn here
+                using (SolidBrush pb = new SolidBrush(Backdrop.BarText))
+                {
+                    pf.Alignment = StringAlignment.Far;
+                    pf.LineAlignment = StringAlignment.Center;
+                    pf.FormatFlags |= StringFormatFlags.NoWrap;
+                    string pt = battPct.ToString(CultureInfo.CurrentCulture) + "%";
+                    RectangleF pr = new RectangleF(x0 - 8 * sc - 120 * sc, 0, 120 * sc, hh);
+                    if (Backdrop.BarClear) Theme.Shade(g, pt, clockFont, Backdrop.BarText, pr, pf, sc, 1f);
+                    g.DrawString(pt, clockFont, pb, pr, pf);
+                }
             g.SmoothingMode = oldSm;
         }
+
+        bool countShown = true;   // v2.123.9: false while the window is too narrow for the count and the tabs together (LayoutControls)
 
         void LayoutControls()
         {
@@ -20491,7 +26703,7 @@ namespace GameLauncher
             float sc = Native.Dpi(this) / 96f;
             int hh = (int)(Backdrop.HeaderPx * sc);
             int b = (int)(40 * sc);
-            int mr = (int)(28 * sc);
+            int mr = (int)(Backdrop.EdgePx * sc);   // v2.123.9: the same side margin as the footer (was 28 here, 36 there)
             int gp = (int)(10 * sc);
             int y = (hh - b) / 2;
             int x = ClientSize.Width - mr - ClockWidth(sc) - (int)(24 * sc) - BatteryReserve(sc) - b;
@@ -20500,11 +26712,28 @@ namespace GameLauncher
             btnRefresh.SetBounds(x, y, b, b);
             x -= b + gp;
             btnSort.SetBounds(x, y, b, b);
+            // v2.123.9: a narrow window (the 720 px minimum, or a small screen at 150 % scaling) used to leave the tabs no room at all, and the search box ran over the count.
+            // Now the tabs get at least a useful run: the search box shrinks first (never below a usable pill), then the count at the left is dropped.
             int sw = (int)Math.Min(340 * sc, Math.Max(180 * sc, ClientSize.Width * 0.28f));
-            x -= sw + gp * 2;
-            search.SetBounds(x, y, sw, b);
-            int tx = (int)(190 * sc);
-            tabs.SetBounds(tx, 0, Math.Max(0, x - gp * 2 - tx), hh);   // as tall as the bar, so the active tab's underline sits on its bottom edge
+            int swMin = (int)(130 * sc);
+            int want = (int)(300 * sc);
+            int searchRight = x - gp * 2;
+            int tx = mr + (int)(162 * sc);   // after the count (150 wide) and a 12 gap
+            int tabsW = searchRight - sw - gp * 2 - tx;
+            if (tabsW < want)
+            {
+                sw = Math.Max(swMin, sw - (want - tabsW));
+                tabsW = searchRight - sw - gp * 2 - tx;
+            }
+            countShown = true;
+            if (tabsW < want)
+            {
+                countShown = false;
+                tx = mr;
+                tabsW = searchRight - sw - gp * 2 - tx;
+            }
+            search.SetBounds(searchRight - sw, y, sw, b);
+            tabs.SetBounds(tx, 0, Math.Max(0, tabsW), hh);   // as tall as the bar, so the active tab's underline sits on its bottom edge
             grid.SetBounds(0, hh, ClientSize.Width, Math.Max(0, ClientSize.Height - hh));
         }
 
@@ -20526,37 +26755,46 @@ namespace GameLauncher
             int shown = 0, favCount = 0;
             bool onPlaying = category == CategoryTabs.PlayingKey;   // v2.61.0
             foreach (Game cg in all)
-                if (onPlaying ? (cg.Pin > 0 || cg.RunState != 0) : (category == "All" || cg.Source == category)) { shown++; if (cg.Favorite) favCount++; }
+                if (!onPlaying && (category == "All" || cg.Source == category)) { shown++; if (cg.Favorite) favCount++; }
+            if (onPlaying) shown = HomeSet().Count;   // v2.100.0: the games on Home (six at most)
             string count = (cfg.Sort == "Favorites" && !onPlaying)
                 ? favCount.ToString(CultureInfo.InvariantCulture) + (favCount == 1 ? " favorite" : " favorites")
                 : shown.ToString(CultureInfo.InvariantCulture) + (shown == 1 ? " game" : " games");
             if (grid.FocusedGame != null)   // while a game is selected the count shows where you are, e.g. "3 / 9"
                 count = (grid.FocusIndex + 1).ToString(CultureInfo.InvariantCulture) + " / " + grid.Items.Count.ToString(CultureInfo.InvariantCulture);
-            using (SolidBrush mb = new SolidBrush(Theme.Muted))
-            using (StringFormat lf = new StringFormat())
+            if (countShown)
             {
-                lf.LineAlignment = StringAlignment.Center;
-                lf.FormatFlags = StringFormatFlags.NoWrap;
-                g.DrawString(count, countFont, mb, new RectangleF(28 * sc, 0, 150 * sc, hh), lf);
+                using (SolidBrush mb = new SolidBrush(Backdrop.BarText))
+                using (StringFormat lf = new StringFormat(StringFormat.GenericTypographic))   // v2.123.9: flush with the margin, like the Exit button below it
+                {
+                    lf.LineAlignment = StringAlignment.Center;
+                    lf.FormatFlags |= StringFormatFlags.NoWrap;
+                    RectangleF cntR = new RectangleF(Backdrop.EdgePx * sc, 0, 150 * sc, hh);
+                    if (Backdrop.BarClear) Theme.Shade(g, count, countFont, Backdrop.BarText, cntR, lf, sc, 1f);
+                    g.DrawString(count, countFont, mb, cntR, lf);
+                }
             }
-            using (StringFormat rf = new StringFormat())
+            using (StringFormat rf = new StringFormat(StringFormat.GenericTypographic))   // v2.123.9: no hidden padding: the clock ends exactly on the margin and the battery gap is exact
             {
                 rf.Alignment = StringAlignment.Far;
                 rf.LineAlignment = StringAlignment.Center;
-                rf.FormatFlags = StringFormatFlags.NoWrap;
+                rf.FormatFlags |= StringFormatFlags.NoWrap;
                 int cw = ClockWidth(sc);
-                RectangleF cr = new RectangleF(ClientSize.Width - 28 * sc - cw, 0, cw, hh);
-                bool homeClock = onPlaying && grid.HomeOn;   // v2.71.0: Home shows the big time itself, so the small one is left out (the battery moves to the corner)
+                RectangleF cr = new RectangleF(ClientSize.Width - Backdrop.EdgePx * sc - cw, 0, cw, hh);
+                bool homeClock = onPlaying && grid.HomeOn && !grid.Marquee;   // v2.105.0: Marquee has no big clock, so the small one stays beside the battery   // v2.71.0: Home shows the big time itself, so the small one is left out (the battery moves to the corner)
                 if (!homeClock)
-                    using (SolidBrush cb = new SolidBrush(Theme.Muted))
+                {
+                    if (Backdrop.BarClear) Theme.Shade(g, DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont, Backdrop.BarText, cr, rf, sc, 1f);
+                    using (SolidBrush cb = new SolidBrush(Backdrop.BarText))
                         g.DrawString(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont, cb, cr, rf);
+                }
                 if (battPct == -2) RefreshBattery();
                 if (battPct >= 0)   // v2.32.0: just left of the clock text
                 {
                     if (homeClock) DrawBattery(g, sc, hh, cr.Right);
                     else
                     {
-                        int tw = TextRenderer.MeasureText(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont).Width;
+                        float tw = g.MeasureString(DateTime.Now.ToString("t", CultureInfo.CurrentCulture), clockFont, 100000, StringFormat.GenericTypographic).Width;   // v2.123.9: measured the way it is drawn
                         DrawBattery(g, sc, hh, cr.Right - tw - 10 * sc);
                     }
                 }
@@ -20588,6 +26826,7 @@ namespace GameLauncher
         protected override void OnActivated(EventArgs e)
         {
             base.OnActivated(e);
+            chimedUp = false;   // v2.123.8
             if (suppressHomeJump) { awayFromLauncher = false; return; }   // v2.76.1: brought forward for the taskbar Exit card: not a return from another program, so the tab and the selection stay
             if (!awayFromLauncher) return;
             awayFromLauncher = false;
@@ -20680,6 +26919,8 @@ namespace GameLauncher
             watchGrace = graceSec;
             watchNoWin.Clear();
             watchTracked.Clear();
+            watchOrder.Clear(); watchLastTracked = DateTime.MinValue; watchLastWin = IntPtr.Zero; watchWins.Clear(); watchWinsKnown = false;   // v2.88.0
+            lateFirstSeen.Clear(); lateSkip.Clear(); lateScanTick = 0;
             ClearKin();
             watchSeen = false;
             watchEmpty = 0;
@@ -20722,11 +26963,13 @@ namespace GameLauncher
                         watchEmpty = 0;
                         if (watchTimer.Interval != 1000) watchTimer.Interval = 1000;
                         KinScan(false);   // v2.44.0: a game started by a sub-launcher that is still open
+                        LateScan();       // v2.88.0: a new window of the game, or a new program that opened a window next to the launcher
                         return;
                     }
                     // every tracked process looks gone: let the full process list below decide, so a single odd reading
                     // can neither end the game early nor make the same process get "tracked" a second time
                 }
+                if (watchSeen && watchTracked.Count == 0 && !watchExitAsked && TryAdoptReal()) return;   // v2.90.0: the launcher ended but the real game window is up
                 int me = selfPid;
                 bool newGame = false;   // v2.44.0: the window of the game was found in this pass for the first time
                 bool rearm = DateTime.UtcNow < watchRearm;
@@ -20739,7 +26982,7 @@ namespace GameLauncher
                         alive.Add(id);
                         if (id == me || watchBase.Contains(id) || watchTracked.Contains(id)) continue;
                         string n = p.ProcessName;
-                        if (WatchIgnore.Contains(n) || IsSetupHelper(n) || n.IndexOf("overlay", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("helper", StringComparison.OrdinalIgnoreCase) >= 0) { watchBase.Add(id); Log.Test("Watch: ignoring '" + n + "' (" + id.ToString(CultureInfo.InvariantCulture) + ")"); continue; }
+                        if (WatchIgnore.Contains(n) || IsSetupHelper(n) || n.Equals("nvngx_update", StringComparison.OrdinalIgnoreCase) || (n.Equals("LosslessScaling", StringComparison.OrdinalIgnoreCase) && ScalerFile(watchFile)) || n.IndexOf("overlay", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("helper", StringComparison.OrdinalIgnoreCase) >= 0) { watchBase.Add(id); Log.Test("Watch: ignoring '" + n + "' (" + id.ToString(CultureInfo.InvariantCulture) + ")"); continue; }
                         if (p.MainWindowHandle == IntPtr.Zero)
                         {
                             if (Log.TestOn && watchNoWin.Add(id)) Log.Test("Watch: new process '" + n + "' (" + id.ToString(CultureInfo.InvariantCulture) + ") has no window yet");
@@ -20748,10 +26991,14 @@ namespace GameLauncher
                         else
                         {
                             watchTracked.Add(id);
+                            NoteTracked(id);   // v2.88.0
                             if (!watchSeen) { watchFirst = DateTime.UtcNow; newGame = true; }
+                            else newGame = true;   // v2.88.0: a window that comes after the first one (the real game once the launcher's Play was pressed) is brought forward too
                             watchSeen = true;
                             Log.Write("Tracking process: " + n + " (" + id.ToString(CultureInfo.InvariantCulture) + ")");
                             Log.Check("PASS", "Game tracking", "found the game window of '" + n + "'");
+                            RememberScalerExe(id);   // v2.80.0
+                            ScalerFrontGame();       // v2.81.0
                             KeyShield.Arm(1500);
                             if (rearm)
                             {
@@ -20823,7 +27070,7 @@ namespace GameLauncher
         // v2.44.0: the game card now lives INSIDE the launcher. Hold Back (or Ctrl + Alt + Q) while a game runs:
         //   1. the game's windows go to the taskbar and the launcher fades back in (BringLauncherBack, the same fade as after a game exit),
         //   2. a short settle (CardStep) until the launcher really has the focus,
-        //   3. the game's processes are frozen so it cannot react to the pad while you use the launcher (PauseGameOnCard),
+        //   3. the game's processes are frozen so it cannot react to the pad while you use the launcher (v2.77.0: unless pausing is off in Settings or for this game),
         //   4. (v2.50.0) no card any more: the game is paused and parked, its tile is selected (GoToLauncherFromHold). Resume / Close game... are on the tile's menu.
         const int CardWatchdogMs = 1300;   // v2.45.0: the card normally opens when the launcher's fade-in ends (about 0.4 s); this only catches a cut-short fade
 
@@ -20988,14 +27235,19 @@ namespace GameLauncher
         }
 
         // v2.50.0: the hold (Back / Ctrl + Alt + Q) goes straight to the launcher. The game is paused and parked (tile "Suspended"), or just parked
-        // (tile "Running") for an app that has to keep running and when GoToLauncherSuspends=0. Its tile is selected; its menu (Start / right-click)
+        // (tile "Running") for an app that has to keep running and when the game is not paused (Settings > Play, or "Don't pause this game" in its menu). Its tile is selected; its menu (Start / right-click)
         // has Resume game / Switch to game, Suspend game and Close game...
         void GoToLauncherFromHold()
         {
             returnShieldUntil = 0;   // v2.51.3: you asked for the launcher, so your next press counts
             Game tile = GameOfWatch();
             if (tile != null) { playingJump = tile; playingJumpTick = Environment.TickCount; playingJumpTouched = false; }   // v2.61.0: open on the Playing tab with this game selected
-            bool pauses = !cardBackground && cfg.GoToLauncherSuspends;
+            bool pauses = !cardBackground && PausesGame(watchFile);
+            if (pauses && GameStillStarting())   // v2.92.1: freezing a game before its real window has shown left it without a window for 9 minutes
+            {
+                pauses = false;
+                Log.Write("Exit shortcut: " + (string.IsNullOrEmpty(watchName) ? "the game" : watchName) + " is still starting (its real window has not shown yet), so it is not paused: it keeps loading in the background");
+            }
             cardPending = false;
             exitOpen = false;
             exitKeyFired = true;   // stays "fired" until the keys are let go
@@ -21008,7 +27260,32 @@ namespace GameLauncher
                 HoldGameInput();   // frozen at once, so a game that reads the pad without the focus cannot react while the launcher is used
                 SuspendFromCard();
             }
-            else KeepRunningFromCard();
+            else
+            {
+                string file = watchFile;
+                bool ask = !cardBackground && cfg.PauseOnLeave && Undecided(file) && !GameStillStarting();   // v2.112.0
+                KeepRunningFromCard();
+                if (ask) RunAfter(900, delegate { AskOnlinePause(file); });
+            }
+        }
+
+        // v2.92.1: a game that starts through its own launcher (the learned program is not the shortcut's program) and whose real window has not shown yet.
+        bool GameStillStarting()
+        {
+            try
+            {
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf) || !watchSeen || !ScalerFile(wf)) return false;
+                if ((DateTime.UtcNow - watchStart).TotalSeconds > 1800) return false;   // v2.99.0: was 240; waiting in a game's own launcher must not be nudged
+                if (RealGameWindow() != IntPtr.Zero) return false;
+                string learned = LearnedExeFor(wf);
+                if (string.IsNullOrEmpty(learned) || string.IsNullOrEmpty(realTarget) || realFor != wf) return false;
+                if (!realTarget.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return false;   // a Steam / URL shortcut: RealGameWindow cannot look for it, so "no window" says nothing
+                string dir = Path.GetDirectoryName(realTarget);
+                if (string.IsNullOrEmpty(dir) || dir.Length <= 3 || dir.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase)) return false;
+                return !string.Equals(learned, realTarget, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { return false; }
         }
 
         // Freezes the game while the card is open, so a game that reads the pad whether or not it has the focus cannot react to it.
@@ -21016,7 +27293,7 @@ namespace GameLauncher
         void HoldGameInput()
         {
             holdFrozen = null;
-            if (!cfg.PauseGameOnCard || cardBackground) return;   // v2.45.0: an app that must keep running is never frozen
+            if (cardBackground) return;   // v2.45.0: an app that must keep running is never frozen (v2.77.0: only called when the game is to be paused)
             try
             {
                 List<int> ids = new List<int>(watchTracked);
@@ -21028,7 +27305,7 @@ namespace GameLauncher
                 {
                     GameFreeze.Resume(frozen);
                     Log.Write("Going to the launcher: couldn't hold the game (" + refused.ToString(CultureInfo.InvariantCulture) + " process(es) refused); it keeps running, minimized");
-                    Log.Check("WARN", "Suspend", "going to the launcher: the game could not be paused at once (running as administrator?)");
+                    Log.Check("INFO", "Suspend", "going to the launcher: the first attempt to hold the game was refused (it may still be starting); the pause that follows tries again, and is reported below if it fails too");
                     return;
                 }
                 holdFrozen = frozen;
@@ -21071,7 +27348,7 @@ namespace GameLauncher
             }
         }
 
-        // Go to the launcher and leave the game running (in the background, not frozen). Used for an app that must keep running (Lossless Scaling ...) and when GoToLauncherSuspends=0. (v2.50.0: called by GoToLauncherFromHold.)
+        // Go to the launcher and leave the game running (in the background, not frozen). Used for an app that must keep running (Lossless Scaling ...) and when the game is not paused (PauseOnLeave=0, or "Don't pause this game"). (v2.50.0: called by GoToLauncherFromHold.)
         void KeepRunningFromCard()
         {
             string name = string.IsNullOrEmpty(watchName) ? "The game" : watchName;
@@ -21269,6 +27546,162 @@ namespace GameLauncher
 
         bool ActiveIsBackground() { return IsBackgroundApp(watchName, watchFile, watchTracked); }
 
+        // v2.77.0: the one rule for "is this game paused when it is put aside for the launcher or for another game?": the Settings switch (PauseOnLeave) is on
+        // and the game's own "Don't pause this game" (game menu, library.json "nopause") is off. A game that is not paused is only minimized and keeps running.
+        // Asking for a pause yourself (the game menu's Pause game) always works; this only decides what happens automatically.
+        bool NoPauseFile(string file)
+        {
+            try { if (string.IsNullOrEmpty(file)) return false;
+                long v = lib.GetLong(file, "nopause", 0);
+                return v == 1 || (v == 0 && ListedOnline(file)); }
+            catch (Exception) { return false; }
+        }
+
+        bool PausesGame(string file) { return cfg.PauseOnLeave && !NoPauseFile(file); }
+
+        // v2.112.0: is this tile on the list of mainstream online games? Looked at once per shortcut file.
+        readonly Dictionary<string, KeyValuePair<DateTime, bool>> onlineSeen = new Dictionary<string, KeyValuePair<DateTime, bool>>(StringComparer.OrdinalIgnoreCase);
+
+        bool ListedOnline(string file)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(file)) return false;
+                Game g = all.FirstOrDefault(y => string.Equals(y.FileName, file, StringComparison.OrdinalIgnoreCase));
+                if (g == null) return false;
+                if (OnlineGames.BySteamId(g.SteamAppId) || OnlineGames.ByName(g.Name) || OnlineGames.ByName(g.NameHint) || OnlineGames.ByExe(lib.GetString(file, "lsexe"))) return true;
+                KeyValuePair<DateTime, bool> hit;
+                if (onlineSeen.TryGetValue(file, out hit) && hit.Key == g.Stamp) return hit.Value;
+                string target = ShortcutTarget(g.FullPath);
+                bool listed = OnlineGames.ByExe(target);
+                if (!listed && target != null && target.EndsWith("RiotClientServices.exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    string[] args = LnkProps(g.FullPath, new string[] { "Arguments" }, null);
+                    listed = args != null && (args[0].IndexOf("valorant", StringComparison.OrdinalIgnoreCase) >= 0 || args[0].IndexOf("league_of_legends", StringComparison.OrdinalIgnoreCase) >= 0);
+                }
+                onlineSeen[file] = new KeyValuePair<DateTime, bool>(g.Stamp, listed);
+                return listed;
+            }
+            catch (Exception) { return false; }
+        }
+
+        // v2.112.0: "nopause" 1 = don't pause, 2 = pausing chosen for a listed game, nothing = no choice yet
+        bool Undecided(string file) { return ListedOnline(file) && lib.GetLong(file, "nopause", 0) == 0; }
+
+        // Asked once, after the game has been left running. Closing the card is "Keep running". If it cannot be shown now, it comes the next time.
+        void AskOnlinePause(string file)
+        {
+            try
+            {
+                if (IsDisposed || launching || exitFlowBusy || exitOpen || !Visible || !CanFocus || Form.ActiveForm != this || !cfg.PauseOnLeave || !Undecided(file)) return;
+                Game g = all.FirstOrDefault(y => string.Equals(y.FileName, file, StringComparison.OrdinalIgnoreCase));
+                if (g == null) return;
+                bool pause = ConfirmForm.Ask(this, "Pausing games", "Pause " + g.Name + " when you leave it?",
+                    "This is an online game. Pausing it can disconnect you or get you penalized. If it keeps running, it may still react to your controller. Change this any time in the game's menu.",
+                    "Pause it", "Keep running", 40);
+                lib.Set(file, "nopause", pause ? (object)2L : (object)1L);
+                RequestSave();
+                Log.Write("Online game " + file + ": " + (pause ? "pause chosen" : "keep running chosen"));
+                ParkedGame pk = FindParked(g);
+                if (pause && pk != null && !pk.Suspended) SuspendFromMenu(g);
+            }
+            catch (Exception ex) { Log.Write("Online game card: " + ex.Message); }
+        }
+
+        // v2.111.0: Settings > Play > Pausing games > Games not paused. The same kind of list as "Games using it" for Lossless Scaling.
+        void ShowNoPauseList(IWin32Window owner, bool pausingOn)
+        {
+            try
+            {
+                while (true)
+                {
+                    List<Game> off = all.Where(y => NoPauseFile(y.FileName)).OrderBy(y => y.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                    string where = pausingOn ? "Left / Right or A changes auto-pause for this game" : "Pausing is off for every game right now. Left / Right or A still changes this game";
+                    List<ScalerRow> rows = new List<ScalerRow>();
+                    foreach (Game x in off)
+                    {
+                        Game gx = x;
+                        bool listed = ListedOnline(gx.FileName);
+                        rows.Add(new ScalerRow
+                        {
+                            List = true, Glyph = "\uE768", Text = gx.Name, Switch = !listed,   // v2.121.0: changes in place (a known online game has three values)
+                            Value = delegate { string st = PauseState(gx.FileName); return st == "On" ? "Paused" : (st == "Off" ? "Not paused" : "Ask first"); },
+                            Changed = delegate { return PauseState(gx.FileName) != "Off"; },
+                            Step = delegate(int d) { NoPauseStep(gx, d); return true; },
+                            Help = where
+                        });
+                    }
+                    if (off.Count == 0)
+                        rows.Add(new ScalerRow { Info = true, Glyph = "\uE946", Text = "Every game can be paused", Help = pausingOn ? "Set \"Auto-pause when I leave\" to Off in a game's menu" : "Pausing is off for every game right now" });
+                    rows.Add(new ScalerRow { Divider = true });
+                    bool reset = false;
+                    List<Game> answered = all.Where(y => lib.GetLong(y.FileName, "nopause", 0) == 2 && ListedOnline(y.FileName)).ToList();   // v2.114.1: listed games already answered "Pause it"
+                    int todo = off.Count + answered.Count;
+                    rows.Add(new ScalerRow
+                    {
+                        Glyph = "\uE777", Text = "Reset all",
+                        Help = todo == 0 ? "Nothing to reset" : "Online games ask again; other games can be paused",
+                        Dim = delegate { return todo == 0; },
+                        Info = todo == 0,
+                        Act = delegate { reset = true; }
+                    });
+                    using (ScalerPageForm pf = new ScalerPageForm("Games not paused (" + off.Count.ToString(CultureInfo.InvariantCulture) + ")", rows, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
+                    {
+                        using (Scrim.Over(owner)) { pf.ShowDialog(owner); }
+                        if (pf.Chosen == null) return;
+                        pf.Chosen();
+                    }
+                    if (!reset) return;
+                    int ask = off.Count(y => ListedOnline(y.FileName)) + answered.Count;
+                    string what = (ask > 0 ? ask.ToString(CultureInfo.InvariantCulture) + (ask == 1 ? " known online game stays unpaused and asks again the next time you leave it. " : " known online games stay unpaused and ask again the next time you leave each one. ") : "")
+                        + (todo - ask > 0 ? (todo - ask).ToString(CultureInfo.InvariantCulture) + (todo - ask == 1 ? " other game can be paused again." : " other games can be paused again.") : "");
+                    if (!ConfirmForm.Ask(owner, "Pausing games", "Reset all?", what.Trim(), "Reset all", "Cancel", 20)) continue;
+                    foreach (Game x in off) lib.Set(x.FileName, "nopause", null);
+                    foreach (Game x in answered) lib.Set(x.FileName, "nopause", null);   // v2.114.0: listed games are asked again, nothing is switched on for you
+                    RequestSave();
+                    Log.Write("Pausing choices reset for " + todo.ToString(CultureInfo.InvariantCulture) + " game(s) from Settings (" + ask.ToString(CultureInfo.InvariantCulture) + " listed online game(s) will ask again)");
+                }
+            }
+            catch (Exception ex) { Log.Write("Not-paused list: " + ex.Message); }
+        }
+
+        // v2.115.0: what the game menu row shows. Ask first = a listed online game with no answer yet (the card asks, the game is not paused meanwhile).
+        string PauseState(string file)
+        {
+            try
+            {
+                if (Undecided(file)) return "Ask first";
+                return NoPauseFile(file) ? "Off" : "On";
+            }
+            catch (Exception) { return "On"; }
+        }
+
+        // v2.121.0: Left / A = next value, Right-to-left = previous (a known online game has three values, so back is two steps forward)
+        void NoPauseStep(Game g, int d)
+        {
+            int times = (d < 0 && ListedOnline(g.FileName)) ? 2 : 1;
+            for (int t = 0; t < times; t++) ToggleNoPause(g);
+        }
+
+        // Listed online games go Ask first > On > Off > Ask first; every other game just flips On / Off.
+        void ToggleNoPause(Game g)
+        {
+            try
+            {
+                string was = PauseState(g.FileName);
+                bool listed = ListedOnline(g.FileName);
+                object v;
+                if (listed) v = was == "Ask first" ? (object)2L : (was == "On" ? (object)1L : null);
+                else v = was == "On" ? (object)1L : null;
+                lib.Set(g.FileName, "nopause", v);
+                RequestSave();
+                string now = PauseState(g.FileName);
+                Log.Write("Auto-pause for " + g.FileName + ": " + was + " > " + now);
+                grid.ShowToast(g.Name + ": auto-pause " + (now == "Ask first" ? "will ask first" : (now == "On" ? "on" : "off")));
+            }
+            catch (Exception ex) { Log.Write("No-pause: " + ex.Message); }
+        }
+
         // Runs only while a game is suspended. A frozen game cannot answer when its taskbar button is clicked, so Windows shows it as "Not responding".
         // When the window that comes to the front belongs to a suspended game (or is Windows' stand-in "Ghost" window for it), it is sent back to the
         // taskbar and the launcher comes forward instead, where the game is resumed from its tile.
@@ -21456,7 +27889,7 @@ namespace GameLauncher
             catch (Exception ex) { Log.Write("Stray game check failed: " + ex.Message); }
         }
 
-        List<string> RunningNames()
+        internal List<string> RunningNames()
         {
             List<string> names = new List<string>();
             AdoptStrays();
@@ -21543,7 +27976,8 @@ namespace GameLauncher
             ShowProgress("Closing", names.Count == 1 ? names[0] : names.Count.ToString(CultureInfo.InvariantCulture) + " games and apps", one, names.Count == 1 ? null : NameList(names, 3));
             if (names.Count > 1 && progressCard != null) progressCard.SetList(names);
             ThreadPool.QueueUserWorkItem(delegate { ExitAllWorker(roots, baseCopy); });
-            RunAfter(45000, FinishExitAll);   // safety net: the exit never waits longer than this
+            RunAfter(30000, FinishExitAll);   // safety net: the exit never waits longer than this (v2.78.3: 30 s, the worker needs about 15 s at most)
+            ForceExitAfter(45000, "the exit did not finish");   // v2.78.3: last resort that does not need the UI thread
         }
 
         // Worker thread: the same careful closing as Exit game, for every game at once.
@@ -21555,10 +27989,35 @@ namespace GameLauncher
             catch (Exception) { }   // the launcher is already closing
         }
 
+        // v2.78.3: the last resort of the exit. Runs on its own thread (a System.Threading.Timer), so it works even when the UI thread is stuck and the Closing card never goes away.
+        // By then every game has been asked to close and ended (or the question "Couldn't close everything" was answered), so ending this process loses nothing but a few seconds.
+        static System.Threading.Timer forceExitTimer;
+        static void ForceExitAfter(int ms, string why)
+        {
+            try
+            {
+                CancelForceExit();
+                forceExitTimer = new System.Threading.Timer(delegate(object state)
+                {
+                    try { Log.Write("Exit watchdog: " + why + " after " + (ms / 1000).ToString(CultureInfo.InvariantCulture) + " s, ending the launcher"); } catch (Exception) { }
+                    try { Process.GetCurrentProcess().Kill(); }
+                    catch (Exception) { Environment.Exit(0); }
+                }, null, ms, System.Threading.Timeout.Infinite);
+            }
+            catch (Exception) { }
+        }
+
+        static void CancelForceExit()
+        {
+            try { if (forceExitTimer != null) { forceExitTimer.Dispose(); forceExitTimer = null; } }
+            catch (Exception) { }
+        }
+
         void FinishExitAll()
         {
             if (exitAllDone || IsDisposed) return;
             exitAllDone = true;
+            CancelForceExit();   // v2.78.3: the exit got this far; a card that asks you something may take as long as you need
             HideProgress();
             watchTracked.RemoveWhere(delegate(int id) { return !IsAlive(id); });
             List<string> left = RunningNames();
@@ -21580,6 +28039,7 @@ namespace GameLauncher
             }
             Log.Write("Exit: done, closing the launcher");
             exitCleared = true;
+            ForceExitAfter(15000, "the launcher did not close");   // v2.78.3: Close() must end the process; if it does not, it is ended
             RunAfter(300, delegate { exitFlowBusy = false; Close(); });   // v2.47.1: the Closing card finishes fading out first (exitFlowBusy keeps launches blocked meanwhile)
         }
 
@@ -21711,11 +28171,783 @@ namespace GameLauncher
         void TrackSpawned(int id, string n)
         {
             watchTracked.Add(id);
+            NoteTracked(id);   // v2.88.0
             watchHandoffUntil = DateTime.MinValue;
             watchEmpty = 0;
             Log.Write("Tracking spawned process: " + n + " (" + id.ToString(CultureInfo.InvariantCulture) + ") started by the game's launcher");
             Log.Check("PASS", "Game tracking", "re-attached to the game window of '" + n + "' started by a sub-launcher");
+            RememberScalerExe(id);   // v2.88.0: Lossless Scaling has to recognise this program, the last window, as the game
+            ScalerFrontGame();       // v2.88.0
+            KeyShield.Arm(1500);
             FrontNewGame();
+        }
+
+        // v2.88.0: the newest program of the game that has a window, then the older ones
+        void NoteTracked(int id)
+        {
+            watchOrder.Remove(id);
+            watchOrder.Add(id);
+            watchLastTracked = DateTime.UtcNow;
+            watchLastWin = IntPtr.Zero;
+        }
+
+        // v2.90.0: THE game window, decided one way everywhere (bringing the game forward, the Lossless Scaling guard, a resume, a switch):
+        //  (1) the program Lossless Scaling has the profile for (the learned program) wins: any visible window of that exact program, however long ago it started and
+        //      whatever the watch's own list says; while it is known, the game's launcher (and any other program of the game) is never the answer;
+        //  (2) first run (nothing learned yet) or the learned file is gone and cannot be found again: any other program inside the tile's folder that has a window;
+        //  (3) of several windows of that program the NEWEST one counts (first seen last); a bigger window only breaks a tie.
+        string realFor, realTarget;
+        readonly Dictionary<IntPtr, int> realSeen = new Dictionary<IntPtr, int>();
+        readonly Dictionary<int, string> realExe = new Dictionary<int, string>();
+        int realSeq, realExeTick, realFrontTries;
+        IntPtr realLast;
+        DateTime realFrontLast = DateTime.MinValue;
+        readonly Dictionary<string, DateTime> lsMovedTry = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+
+        string RealExeOf(int pid)
+        {
+            int now = Environment.TickCount;
+            if (unchecked(now - realExeTick) > 10000) { realExe.Clear(); realExeTick = now; }
+            string exe;
+            if (!realExe.TryGetValue(pid, out exe))
+            {
+                exe = ProcPath.Of(pid);
+                if (!string.IsNullOrEmpty(exe)) realExe[pid] = exe;
+            }
+            return exe;
+        }
+
+        // The program learned for a game. When the file is gone (a game that keeps each version in its own folder, like Longshot, was updated) the same file name is looked for
+        // under the tile's folder (at most once a minute, 1.5 s at most) and the newest copy is learned instead, so an update does not need a new first run.
+        string LearnedExeFor(string wf)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(wf)) return null;
+                string saved = lib.GetString(wf, "lsexe");
+                if (string.IsNullOrEmpty(saved) || ScalerNotGame.Contains(Path.GetFileName(saved))) return null;
+                if (File.Exists(saved)) return saved;
+                DateTime last, nowU = DateTime.UtcNow;
+                if (lsMovedTry.TryGetValue(wf, out last) && (nowU - last).TotalSeconds < 60) return null;
+                lsMovedTry[wf] = nowU;
+                string target = null;
+                foreach (Game x in all) if (string.Equals(x.FileName, wf, StringComparison.OrdinalIgnoreCase)) { target = ShortcutTarget(x.FullPath); break; }
+                string dir = string.IsNullOrEmpty(target) ? null : Path.GetDirectoryName(target);
+                if (string.IsNullOrEmpty(dir) || dir.Length <= 3 || !Directory.Exists(dir)) return null;
+                string name = Path.GetFileName(saved), best = null;
+                DateTime bestT = DateTime.MinValue;
+                int began = Environment.TickCount;
+                try
+                {
+                    foreach (string f in Directory.EnumerateFiles(dir, name, SearchOption.AllDirectories))
+                    {
+                        DateTime t = File.GetLastWriteTimeUtc(f);
+                        if (best == null || t > bestT) { best = f; bestT = t; }
+                        if (unchecked(Environment.TickCount - began) > 1500) break;
+                    }
+                }
+                catch (Exception) { }
+                if (best == null) return null;
+                lib.Set(wf, "lsexe", best);
+                RequestSave();
+                Log.Write("Lossless Scaling: the program of " + wf + " moved (the game was updated?), now " + best);
+                return best;
+            }
+            catch (Exception) { return null; }
+        }
+
+        IntPtr RealGameWindow()
+        {
+            try
+            {
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf)) return IntPtr.Zero;
+                if (wf != realFor)
+                {
+                    realFor = wf;
+                    realTarget = null;
+                    realSeen.Clear();
+                    realLast = IntPtr.Zero;
+                    realFrontTries = 0;
+                    realWhyLast = null;
+                    realRulesLogged = null;
+                    realMissingSince = DateTime.MinValue;
+                    WinTrace.GameDir = null;
+                    foreach (Game x in all) if (string.Equals(x.FileName, wf, StringComparison.OrdinalIgnoreCase)) { realTarget = ShortcutTarget(x.FullPath); break; }
+                }
+                if (string.IsNullOrEmpty(realTarget) || !realTarget.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    RealWhy("the shortcut's target is " + (string.IsNullOrEmpty(realTarget) ? "not a program the launcher can read (a Steam or other URL shortcut?)" : realTarget + " (not an .exe)") + ", so there is no folder to look in");
+                    return IntPtr.Zero;
+                }
+                string dir = Path.GetDirectoryName(realTarget);
+                if (string.IsNullOrEmpty(dir) || dir.Length <= 3 || dir.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase))
+                {
+                    RealWhy("the program's folder (" + dir + ") is too general to look in");
+                    return IntPtr.Zero;
+                }
+                WinTrace.GameDir = dir;
+                string learned = LearnedExeFor(wf);
+                bool strict = learned != null && !string.Equals(learned, realTarget, StringComparison.OrdinalIgnoreCase);
+                bool diag = TraceOn();
+                if (diag)
+                {
+                    string rules = realTarget + "|" + learned;
+                    if (rules != realRulesLogged)
+                    {
+                        realRulesLogged = rules;
+                        Log.Write("[why] Rules for " + wf + ": the shortcut starts " + realTarget + "; Lossless Scaling's learned program is " + (learned == null ? "not known yet" : learned)
+                            + "; so the game window is " + (strict ? "any visible window of the learned program (its launcher and every other program are ignored)" : "a window of any other program in " + dir));
+                    }
+                }
+                List<string> cands = new List<string>();
+                IntPtr best = IntPtr.Zero;
+                int bestSeq = -1;
+                long bestArea = -1;
+                WEnum cb = delegate(IntPtr h, IntPtr l)
+                {
+                    try
+                    {
+                        if (!IsWindowVisible(h) || GetWindow(h, 4) != IntPtr.Zero) return true;
+                        int pid = GameFreeze.WindowPid(h);
+                        if (pid == 0 || pid == selfPid) return true;
+                        long area = 0;
+                        if (!IsIconic(h))
+                        {
+                            WRect r;
+                            if (!GetWindowRect(h, out r) || r.R - r.L < 200 || r.B - r.T < 120)
+                            {
+                                if (diag && cands.Count < 8 && (watchTracked.Contains(pid) || RealMatches(RealExeOf(pid), learned, strict, dir))) cands.Add(CandText(pid, h, "too small"));
+                                return true;
+                            }
+                            area = (long)(r.R - r.L) * (r.B - r.T);
+                        }
+                        string exe = RealExeOf(pid);
+                        if (string.IsNullOrEmpty(exe))
+                        {
+                            if (diag && cands.Count < 8 && watchTracked.Contains(pid)) cands.Add(CandText(pid, h, "its program path cannot be read" + (Deep.IsElevated ? "" : " (it runs with more rights than the launcher?)")));
+                            return true;
+                        }
+                        if (strict)
+                        {
+                            if (!string.Equals(exe, learned, StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (diag && cands.Count < 8 && (watchTracked.Contains(pid) || exe.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase))) cands.Add(CandText(pid, h, "not the learned program"));
+                                return true;
+                            }
+                        }
+                        else
+                        {
+                            if (!exe.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase)) return true;
+                            string name = Path.GetFileName(exe).ToLowerInvariant();
+                            if (string.Equals(exe, realTarget, StringComparison.OrdinalIgnoreCase) || ScalerNotGame.Contains(name) || name.Contains("crash") || name.StartsWith("unins") || name.Contains("setup"))
+                            {
+                                if (diag && cands.Count < 8) cands.Add(CandText(pid, h, string.Equals(exe, realTarget, StringComparison.OrdinalIgnoreCase) ? "it is the shortcut's own program (the launcher, not the game)" : "helper program"));
+                                return true;
+                            }
+                        }
+                        int seq;
+                        if (!realSeen.TryGetValue(h, out seq)) { seq = ++realSeq; realSeen[h] = seq; }
+                        if (seq > bestSeq || (seq == bestSeq && area > bestArea)) { best = h; bestSeq = seq; bestArea = area; }
+                    }
+                    catch (Exception) { }
+                    return true;
+                };
+                try { EnumWindows(cb, IntPtr.Zero); }
+                catch (Exception) { }
+                GC.KeepAlive(cb);
+                if (realSeen.Count > 64) { List<IntPtr> dead = new List<IntPtr>(); foreach (IntPtr k in realSeen.Keys) if (!GameFreeze.WindowAlive(k)) dead.Add(k); foreach (IntPtr k in dead) realSeen.Remove(k); }
+                if (best == IntPtr.Zero)
+                {
+                    string why = strict ? "the learned program " + Path.GetFileName(learned) + " has no visible window of at least 200x120 right now"
+                        : "no program in " + dir + " other than the shortcut's own " + Path.GetFileName(realTarget) + " has a visible window of at least 200x120 right now";
+                    if (cands.Count > 0) why += "; seen but not used: " + string.Join("; ", cands.ToArray());
+                    RealWhy(why);
+                }
+                else if (realMissingSince != DateTime.MinValue)
+                {
+                    if (diag) Log.Write("[why] The real game window was found after " + (DateTime.UtcNow - realMissingSince).TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + " s of looking");
+                    realMissingSince = DateTime.MinValue;
+                    realWhyLast = null;
+                }
+                if (best != realLast)
+                {
+                    realLast = best;
+                    realFrontTries = 0;
+                    if (best != IntPtr.Zero)
+                    {
+                        Log.Write("Game window: " + ProcNameOfWindow(best) + " [" + GameFreeze.ClassOf(best) + "] is the one the focus and Lossless Scaling follow ("
+                            + (strict ? "the learned program" : "a program in the game's own folder") + "); the game's launcher and older windows are ignored");
+                        if (Log.Deep) Log.Write("[deep] Game window details: " + Deep.Window(best) + " | launcher rights: " + (Deep.IsElevated ? "administrator" : "normal"));
+                    }
+                }
+                return best;
+            }
+            catch (Exception) { return IntPtr.Zero; }
+        }
+
+        // ---------------- v2.92.0: the extra logging ([why] [switch] [ls] [scale] [track])
+        string realWhyLast, realRulesLogged;
+        DateTime realWhyAt = DateTime.MinValue, realMissingSince = DateTime.MinValue;
+
+        static bool TraceOn() { return Log.Verbose || Log.Deep || Log.TestOn; }
+
+        static string Secs(double t) { return t.ToString("0.00", CultureInfo.InvariantCulture); }
+
+        // why RealGameWindow found nothing: logged when the reason changes and every 10 s while it stays the same
+        void RealWhy(string why)
+        {
+            try
+            {
+                if (!TraceOn() || !watchSeen) return;
+                DateTime now = DateTime.UtcNow;
+                if (realMissingSince == DateTime.MinValue) realMissingSince = now;
+                if (why == realWhyLast && (now - realWhyAt).TotalSeconds < 10) return;
+                realWhyLast = why;
+                realWhyAt = now;
+                Log.Write("[why] No real game window (" + (now - realMissingSince).TotalSeconds.ToString("0", CultureInfo.InvariantCulture) + " s so far): " + why);
+            }
+            catch (Exception) { }
+        }
+
+        static bool RealMatches(string exe, string learned, bool strict, string dir)
+        {
+            if (string.IsNullOrEmpty(exe)) return false;
+            if (strict) return string.Equals(exe, learned, StringComparison.OrdinalIgnoreCase);
+            return exe.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase);
+        }
+
+        string CandText(int pid, IntPtr h, string why)
+        {
+            string e = RealExeOf(pid);
+            return (string.IsNullOrEmpty(e) ? "pid " + pid.ToString(CultureInfo.InvariantCulture) : Path.GetFileName(e)) + " [" + GameFreeze.ClassOf(h) + "] " + why;
+        }
+
+        // ---- one block per launch / switch / resume: who had the focus when, when Lossless Scaling's scaling window came up, and a RESULT line
+        bool swActive, swFront, swScaled, swUsesLs, swScaleGone;
+        int swGen, swLines, swLoss;
+        DateTime swT0 = DateTime.MinValue, swBothSince = DateTime.MinValue;
+        string swName, swLastFg, swLastLs;
+        double swFrontAt = -1, swScaledAt = -1;
+
+        string swFile;
+
+        // v2.92.1: the game was paused, closed or replaced: its [switch] block ends here instead of writing a false NOT SCALED 25 s later
+        void SwitchEnd(string why)
+        {
+            try
+            {
+                if (!swActive) return;
+                swActive = false;
+                swGen++;
+                Log.Write("[switch] ended without a result (" + why + ")");
+            }
+            catch (Exception) { swActive = false; }
+        }
+
+        void SwitchBegin(string why)
+        {
+            try
+            {
+                if (!TraceOn()) return;
+                string wf = watchFile;
+                if (string.IsNullOrEmpty(wf)) return;
+                if (swActive && !string.Equals(swFile, wf, StringComparison.OrdinalIgnoreCase)) SwitchEnd("another game came to the front");   // v2.92.1
+                if (swActive) return;
+                swFile = wf;
+                swActive = true;
+                swGen++;
+                swT0 = DateTime.UtcNow;
+                swName = string.IsNullOrEmpty(watchName) ? wf : watchName;
+                swFront = swScaled = swScaleGone = false;
+                swFrontAt = swScaledAt = -1;
+                swLastFg = null; swLastLs = null; swLines = 0; swLoss = 0;
+                swBothSince = DateTime.MinValue;
+                swUsesLs = ScalerFile(wf);
+                Log.Write("[switch] begin (" + why + "): " + swName + " | uses Lossless Scaling: " + (swUsesLs ? "yes" : "no") + " | launcher rights: " + (Deep.IsElevated ? "administrator" : "normal") + " | tracked processes: " + watchTracked.Count.ToString(CultureInfo.InvariantCulture));
+                if (swUsesLs) ScalerReport("switch begin");
+                int gen = swGen;
+                RunAfter(250, delegate { SwitchTick(gen); });
+            }
+            catch (Exception) { swActive = false; }
+        }
+
+        void SwitchTick(int gen)
+        {
+            try
+            {
+                if (gen != swGen || !swActive || IsDisposed) return;
+                DateTime now = DateTime.UtcNow;
+                double t = (now - swT0).TotalSeconds;
+                IntPtr fg = KeyProbe.Foreground();
+                IntPtr real = RealGameWindow();
+                int fgPid = fg == IntPtr.Zero ? 0 : GameFreeze.WindowPid(fg);
+                bool front;
+                if (real != IntPtr.Zero) front = fgPid != 0 && !IsIconic(fg) && (fg == real || fgPid == GameFreeze.WindowPid(real));
+                else front = fgPid != 0 && !IsIconic(fg) && watchTracked.Contains(fgPid);
+                string fgText = fg == IntPtr.Zero ? "no window" : ProcNameOfWindow(fg) + " [" + GameFreeze.ClassOf(fg) + "]";
+                if (fgText != swLastFg && swLines < 30)
+                {
+                    swLastFg = fgText;
+                    swLines++;
+                    Log.Write("[switch] +" + Secs(t) + " s focus: " + fgText + (front ? "  <- the game" : (fgPid == selfPid ? "  (this launcher)" : "")));
+                }
+                if (front && !swFront) { swFront = true; if (swFrontAt < 0) swFrontAt = t; }
+                else if (!front && swFront) { swFront = false; swLoss++; }
+                bool scaling;
+                List<string> ls = Deep.ProgramWindows("LosslessScaling", out scaling);
+                string lsText = ls.Count == 0 ? "none" : string.Join(", ", ls.ToArray());
+                if (lsText != swLastLs && swLines < 30) { swLastLs = lsText; swLines++; Log.Write("[switch] +" + Secs(t) + " s Lossless Scaling windows: " + lsText); }
+                if (scaling && !swScaled) { swScaled = true; if (swScaledAt < 0) swScaledAt = t; Log.Write("[switch] +" + Secs(t) + " s Lossless Scaling's scaling window is up" + (swFront ? " (game in front)" : " (the game is NOT in front: " + fgText + ")")); }
+                else if (!scaling && swScaled) { swScaled = false; swScaleGone = true; Log.Write("[switch] +" + Secs(t) + " s Lossless Scaling's scaling window went away"); }
+                LsWatch();
+                TrackedDiff();
+                if (fgPid == selfPid && swFrontAt >= 0) { SwitchEnd("you went back to the launcher"); return; }   // v2.123.7: not a failed hook
+                if (swFront && (swScaled || !swUsesLs))
+                {
+                    if (swBothSince == DateTime.MinValue) swBothSince = now;
+                    else if ((now - swBothSince).TotalSeconds >= 3)
+                    {
+                        swActive = false;
+                        Log.Write("[switch] RESULT: OK - " + swName + ": game window in front after " + Secs(swFrontAt) + " s"
+                            + (swUsesLs ? ", Lossless Scaling's scaling window up after " + Secs(swScaledAt) + " s" : " (the game does not use Lossless Scaling)")
+                            + "; stable for 3 s; focus lost " + swLoss.ToString(CultureInfo.InvariantCulture) + " time(s)" + (swScaleGone ? "; the scaling window went away once in between" : ""));
+                        return;
+                    }
+                }
+                else swBothSince = DateTime.MinValue;
+                if (t >= 25)
+                {
+                    swActive = false;
+                    Log.Write("[switch] RESULT: " + (swUsesLs ? "NOT SCALED" : "NOT IN FRONT") + " after 25 s - " + swName + ": game window in front "
+                        + (swFrontAt >= 0 ? "first at " + Secs(swFrontAt) + " s" : "NEVER") + " (now " + (swFront ? "yes" : "no") + "); "
+                        + (swUsesLs ? "Lossless Scaling's scaling window " + (swScaledAt >= 0 ? "was up at " + Secs(swScaledAt) + " s" : "NEVER came up") + " (now " + (swScaled ? "up" : "not up") + "); Lossless Scaling windows now: " + lsText + "; " : "")
+                        + "focus now: " + fgText + "; real game window: " + (real == IntPtr.Zero ? "not found" : Deep.Window(real)));
+                    if (swUsesLs) ScalerReport("switch failed");
+                    return;
+                }
+                RunAfter(250, delegate { SwitchTick(gen); });
+            }
+            catch (Exception) { swActive = false; }
+        }
+
+        // ---- is Lossless Scaling running, since when, with which rights, is its profile file older or newer than it, is the game's profile current in the file
+        void ScalerReport(string moment)
+        {
+            try
+            {
+                string file = ScalerSettingsFile();
+                DateTime fileAt = DateTime.MinValue;
+                if (File.Exists(file)) fileAt = File.GetLastWriteTime(file);
+                string run = "not running";
+                DateTime started = DateTime.MinValue;
+                Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                if (ps.Length > 0)
+                {
+                    try { started = ps[0].StartTime; } catch (Exception) { }
+                    run = "running (pid " + ps[0].Id.ToString(CultureInfo.InvariantCulture) + (started != DateTime.MinValue ? ", started " + started.ToString("HH:mm:ss", CultureInfo.InvariantCulture) : ", start time unknown") + ", rights " + Deep.Elevation(ps[0].Id) + ")";
+                }
+                foreach (Process p in ps) p.Dispose();
+                string cmp = "";
+                if (started != DateTime.MinValue && fileAt != DateTime.MinValue)
+                    cmp = fileAt > started ? ((lsWroteAt != DateTime.MinValue && lsWroteAt > started) ? " | Settings.xml is NEWER than this Lossless Scaling start (it may not have loaded the latest profile)"
+                        : " | Settings.xml was saved after this Lossless Scaling start by Lossless Scaling itself (it saves its settings when it loads; the launcher did not write it since): normal") : " | Settings.xml is older than this Lossless Scaling start (it loaded the file as it is now)";
+                Log.Write("[ls] (" + moment + ") Lossless Scaling " + run + " | Settings.xml " + (fileAt == DateTime.MinValue ? "missing" : "written " + fileAt.ToString("HH:mm:ss", CultureInfo.InvariantCulture))
+                    + (lsWroteAt == DateTime.MinValue ? "" : " (the launcher last wrote it at " + lsWroteAt.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + ")") + cmp);
+                Game gm = null;
+                foreach (Game x in all) if (string.Equals(x.FileName, watchFile, StringComparison.OrdinalIgnoreCase)) { gm = x; break; }
+                if (gm == null) return;
+                string exe = ScalerExeFor(gm);
+                if (exe == null) { Log.Write("[ls] profile of " + gm.Name + ": its program is not known yet, so there is no profile for it"); return; }
+                string why;
+                bool ok = ScalerWriteProfile(gm.Name, exe, ScalerExtras(gm.FileName), false, out why);
+                Log.Write("[ls] profile of " + gm.Name + " for " + exe + ": " + (ok ? "current in the file" : (why == "stale" ? "STALE: the file differs from what the launcher wants" : "cannot be checked: " + why)));
+                if (Log.Deep && File.Exists(file))
+                {
+                    string txt = File.ReadAllText(file);
+                    int i = txt.IndexOf(Path.GetFileName(exe), StringComparison.OrdinalIgnoreCase);
+                    if (i < 0) Log.Write("[deep] Settings.xml has no entry that mentions " + Path.GetFileName(exe));
+                    else
+                    {
+                        int a = Math.Max(0, i - 250);
+                        string snip = Regex.Replace(txt.Substring(a, Math.Min(700, txt.Length - a)), @"\s+", " ");
+                        Log.Write("[deep] Settings.xml around " + Path.GetFileName(exe) + ": " + snip);
+                    }
+                }
+            }
+            catch (Exception ex) { Log.Write("[ls] report failed: " + ex.Message); }
+        }
+
+        // ---- Lossless Scaling's own life: when it starts (new pid), when it ends (exit code, how long it ran, whether the launcher asked it to close)
+        int lsWatchPid;
+        bool lsWasUp;
+
+        void LsWatch()
+        {
+            try
+            {
+                if (!TraceOn()) return;
+                Process[] ps = Process.GetProcessesByName("LosslessScaling");
+                if (ps.Length == 0)
+                {
+                    if (lsWasUp)
+                    {
+                        lsWasUp = false;
+                        double ago = (DateTime.UtcNow - lsClosedByUsAt).TotalSeconds;
+                        Log.Write("[ls] Lossless Scaling (pid " + lsWatchPid.ToString(CultureInfo.InvariantCulture) + ") is no longer running; " + (ago < 15 ? "the launcher asked it to close " + ago.ToString("0.0", CultureInfo.InvariantCulture) + " s ago" : "the launcher did NOT ask it to close: it ended on its own or something else closed it"));
+                        lsWatchPid = 0;
+                    }
+                    return;
+                }
+                Process p = ps[0];
+                for (int i = 1; i < ps.Length; i++) ps[i].Dispose();
+                lsWasUp = true;
+                if (p.Id == lsWatchPid) { p.Dispose(); return; }
+                lsWatchPid = p.Id;
+                DateTime st = DateTime.MinValue;
+                try { st = p.StartTime; } catch (Exception) { }
+                int pid = p.Id;
+                Log.Write("[ls] Lossless Scaling seen: pid " + pid.ToString(CultureInfo.InvariantCulture) + (st != DateTime.MinValue ? ", started " + st.ToString("HH:mm:ss", CultureInfo.InvariantCulture) : "") + ", rights " + Deep.Elevation(pid) + ", " + (ProcPath.Of(pid) ?? "(path not readable)"));
+                try
+                {
+                    DateTime started = st;
+                    p.EnableRaisingEvents = true;
+                    p.Exited += delegate
+                    {
+                        string code = "unknown (no access)";
+                        try { code = "0x" + p.ExitCode.ToString("X", CultureInfo.InvariantCulture) + (p.ExitCode == 0 ? " (normal close)" : " (NOT a normal close)"); }
+                        catch (Exception) { }
+                        double up = started == DateTime.MinValue ? -1 : (DateTime.Now - started).TotalSeconds;
+                        double ago = (DateTime.UtcNow - lsClosedByUsAt).TotalSeconds;
+                        IntPtr fgNow = KeyProbe.Foreground();
+                        Log.Write("[ls] Lossless Scaling (pid " + pid.ToString(CultureInfo.InvariantCulture) + ") ENDED: exit code " + code + (up >= 0 ? ", ran " + up.ToString("0", CultureInfo.InvariantCulture) + " s" : "") + "; "
+                            + (ago < 15 ? "the launcher had asked it to close " + ago.ToString("0.0", CultureInfo.InvariantCulture) + " s before" : "the launcher had NOT asked it to close") + "; focus then: " + (fgNow == IntPtr.Zero ? "none" : Deep.Window(fgNow)));
+                        try { p.Dispose(); } catch (Exception) { }
+                    };
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("[ls] cannot watch how it ends (" + ex.Message + "): its rights are higher than the launcher's");
+                    try { p.Dispose(); } catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
+        }
+
+        // ---- what the 2-second Lossless Scaling check sees: written only when it changes
+        string scaleLast;
+
+        void ScaleTrace(IntPtr fg, bool lsRunning, bool game, IntPtr real)
+        {
+            try
+            {
+                if (!TraceOn()) return;
+                bool scaling = false;
+                List<string> ls = new List<string>();
+                if (lsRunning) ls = Deep.ProgramWindows("LosslessScaling", out scaling);
+                string fgText = fg == IntPtr.Zero ? "no window" : ProcNameOfWindow(fg) + " [" + GameFreeze.ClassOf(fg) + "]";
+                string st = "in front: " + fgText + " | counted as the game: " + (game ? "yes" : "no") + " | real game window: "
+                    + (real == IntPtr.Zero ? "none" : ProcNameOfWindow(real) + " [" + GameFreeze.ClassOf(real) + "]") + " | Lossless Scaling "
+                    + (lsRunning ? "running, windows: " + (ls.Count == 0 ? "none" : string.Join(", ", ls.ToArray())) + (scaling ? " (scaling window up)" : " (no scaling window)") : "NOT RUNNING");
+                if (st == scaleLast) return;
+                scaleLast = st;
+                Log.Write("[scale] check: " + st);
+            }
+            catch (Exception) { }
+        }
+
+        // ---- the tracked process list: every addition and removal
+        readonly Dictionary<int, string> trkLogged = new Dictionary<int, string>();
+        string trkFor;
+
+        void TrackedDiff()
+        {
+            try
+            {
+                if (!TraceOn()) return;
+                if (watchFile != trkFor) { trkFor = watchFile; trkLogged.Clear(); }
+                List<string> add = new List<string>(), del = new List<string>(), cmds = new List<string>();
+                foreach (int id in new List<int>(watchTracked))
+                {
+                    if (trkLogged.ContainsKey(id)) continue;
+                    string e = ProcPath.Of(id);
+                    string d = (e != null ? Path.GetFileName(e) : "?") + " (" + id.ToString(CultureInfo.InvariantCulture) + ")";
+                    if (Log.Deep)
+                    {
+                        d += " rights " + Deep.Elevation(id);
+                        string c = Deep.CommandLine(id);
+                        if (cmds.Count < 6) cmds.Add(d + ": " + (c == null ? "(command line not readable)" : (c.Length > 300 ? c.Substring(0, 300) + "..." : c)));
+                    }
+                    trkLogged[id] = d;
+                    add.Add(d);
+                }
+                List<int> gone = new List<int>();
+                foreach (KeyValuePair<int, string> kv in trkLogged) if (!watchTracked.Contains(kv.Key)) gone.Add(kv.Key);
+                foreach (int id in gone) { del.Add(trkLogged[id]); trkLogged.Remove(id); }
+                if (add.Count == 0 && del.Count == 0) return;
+                List<string> now = new List<string>(trkLogged.Values);
+                Log.Write("[track] " + (string.IsNullOrEmpty(watchName) ? "game" : watchName) + ": " + (add.Count > 0 ? "added " + string.Join(", ", add.Take(12).ToArray()) + (add.Count > 12 ? " and " + (add.Count - 12).ToString(CultureInfo.InvariantCulture) + " more" : "") : "")
+                    + (add.Count > 0 && del.Count > 0 ? "; " : "") + (del.Count > 0 ? "dropped " + string.Join(", ", del.Take(12).ToArray()) + (del.Count > 12 ? " and " + (del.Count - 12).ToString(CultureInfo.InvariantCulture) + " more" : "") : "")
+                    + " | now " + now.Count.ToString(CultureInfo.InvariantCulture) + " tracked");
+                foreach (string c in cmds) Log.Write("[deep] " + c);
+            }
+            catch (Exception) { }
+        }
+
+        // true when one of the process ids runs a program inside the folder of the tile's own program (the game's launcher counts as part of the game)
+        bool IdsInGameDir(ICollection<int> ids)
+        {
+            try
+            {
+                if (ids == null || string.IsNullOrEmpty(realTarget) || realFor != watchFile) return false;
+                string dir = Path.GetDirectoryName(realTarget);
+                if (string.IsNullOrEmpty(dir) || dir.Length <= 3) return false;
+                foreach (int id in ids)
+                {
+                    string e = RealExeOf(id);
+                    if (!string.IsNullOrEmpty(e) && e.StartsWith(dir + "\\", StringComparison.OrdinalIgnoreCase)) return true;
+                }
+            }
+            catch (Exception) { }
+            return false;
+        }
+
+        // The real game has a window but the watch does not track it (its launcher ended, or it was never seen starting): track it now.
+        bool TryAdoptReal()
+        {
+            try
+            {
+                IntPtr real = RealGameWindow();
+                if (real == IntPtr.Zero) return false;
+                int rid = GameFreeze.WindowPid(real);
+                if (!watchTracked.Add(rid)) return false;
+                NoteTracked(rid);
+                watchWins.Add(real);
+                watchLastWin = real;
+                watchEmpty = 0;
+                watchHandoffUntil = DateTime.MinValue;
+                Log.Write("Tracking process: " + ProcNameOfWindow(real) + " (" + rid.ToString(CultureInfo.InvariantCulture) + ") is the real game window");
+                RememberScalerExe(rid);
+                ScalerFrontGame();
+                FrontNewGame();
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        // Every second while the game runs: when the real game window is up but a window of the game's launcher (or an older window of the game) has the focus,
+        // the real game window is brought forward (3 tries, then 20 s of rest). Another program or this launcher in front is left alone.
+        void RealWindowGuard(IntPtr real)
+        {
+            try
+            {
+                if (cfg.AfterLaunch == "Close" || exitOpen || cardPending || launching || exitFlowBusy || exitingAll || freezeBusy || OpenLauncherDialog() != null) return;
+                IntPtr fg = KeyProbe.Foreground();
+                if (fg == IntPtr.Zero || fg == real) { realFrontTries = 0; return; }
+                int fp = GameFreeze.WindowPid(fg), rp = GameFreeze.WindowPid(real);
+                if (fp == 0 || fp == rp || fp == selfPid || GameFreeze.IsFrozenPid(rp)) return;
+                List<int> ids = new List<int>(watchTracked);
+                if (!ids.Contains(fp) && !SameProgramInFront(fg, ids)) return;
+                if (realFrontTries >= 3 && (DateTime.UtcNow - realFrontLast).TotalSeconds < 20) return;
+                if (!Native.IsResponsive(real, 120)) return;
+                realFrontTries++;
+                realFrontLast = DateTime.UtcNow;
+                Log.Write("Game window: " + ProcNameOfWindow(fg) + " [" + GameFreeze.ClassOf(fg) + "] had the focus while the real game window (" + ProcNameOfWindow(real) + ") was up; bringing the game window forward (try " + realFrontTries.ToString(CultureInfo.InvariantCulture) + ")");
+                if (IsIconic(real)) ShowWindowAsync(real, 9);
+                Native.ForceForeground(real);
+            }
+            catch (Exception) { }
+        }
+
+        // v2.123.7: tool / click-through / no-activate AND tiny: Parasite Eve 2's "Winit Thread Event Target" (22 x 22). Never the game.
+        static bool HelperWindow(IntPtr h)
+        {
+            try
+            {
+                if (h == IntPtr.Zero || (LsStyle(h, -20) & (0x00000080 | 0x08000000 | 0x00000020)) == 0) return false;
+                WPlace p = new WPlace();
+                p.Length = Marshal.SizeOf(typeof(WPlace));
+                return GetWindowPlacement(h, ref p) && (p.Normal.R - p.Normal.L < 200 || p.Normal.B - p.Normal.T < 120);
+            }
+            catch (Exception) { return false; }
+        }
+
+        // v2.123.7: the biggest normal window of these programs, minimized or not; Zero when there is none
+        static IntPtr NormalWindowOf(ICollection<int> ids)
+        {
+            IntPtr best = IntPtr.Zero;
+            long area = 0;
+            WEnum cb = delegate(IntPtr h, IntPtr l)
+            {
+                if (!ids.Contains(GameFreeze.WindowPid(h)) || !IsWindowVisible(h) || GetWindow(h, 4) != IntPtr.Zero) return true;
+                if ((LsStyle(h, -20) & (0x00000080 | 0x08000000 | 0x00000020)) != 0) return true;
+                WPlace p = new WPlace();
+                p.Length = Marshal.SizeOf(typeof(WPlace));
+                if (!GetWindowPlacement(h, ref p)) return true;
+                long w = p.Normal.R - p.Normal.L, t = p.Normal.B - p.Normal.T;
+                if (w >= 200 && t >= 120 && w * t > area) { area = w * t; best = h; }
+                return true;
+            };
+            EnumWindows(cb, IntPtr.Zero);
+            GC.KeepAlive(cb);
+            return best;
+        }
+
+        IntPtr NewestGameWindow(ICollection<int> ids)
+        {
+            try
+            {
+                IntPtr rw = RealGameWindow();
+                if (rw != IntPtr.Zero && ids != null)
+                {
+                    bool mine = ids.Contains(GameFreeze.WindowPid(rw));
+                    foreach (int id in ids) if (watchTracked.Contains(id)) mine = true;
+                    if (!mine) mine = IdsInGameDir(ids);   // v2.90.0: the game's launcher (the tile's own program) is part of the game
+                    if (mine) return rw;
+                }
+                for (int pass = 0; pass < 2; pass++)   // v2.123.7: normal windows first, any window only when there is no normal one
+                for (int i = watchOrder.Count - 1; i >= 0; i--)
+                {
+                    int pid = watchOrder[i];
+                    if (ids == null || !ids.Contains(pid)) continue;
+                    IntPtr w = pass == 0 ? NormalWindowOf(new int[] { pid }) : GameFreeze.FindWindow(new int[] { pid });
+                    if (w != IntPtr.Zero) return w;
+                }
+            }
+            catch (Exception) { }
+            return IntPtr.Zero;
+        }
+
+        // true when the window in front belongs to an OLDER program of the game than the window we want (the launcher while the real game is up)
+        bool OlderGameWindow(IntPtr fg, IntPtr w)
+        {
+            try
+            {
+                int fp = GameFreeze.WindowPid(fg), wp = GameFreeze.WindowPid(w);
+                if (fp == 0 || wp == 0 || fp == wp) return false;
+                int ia = watchOrder.IndexOf(fp), ib = watchOrder.IndexOf(wp);
+                if (ia >= 0 && ib >= 0) return ia < ib;
+                return realLast != IntPtr.Zero && GameFreeze.WindowPid(realLast) == wp;   // v2.90.0: the real game window is newer than any other window of the game
+            }
+            catch (Exception) { return false; }
+        }
+
+        // visible, unowned, not minimized windows of 200 x 120 px or more
+        static List<IntPtr> BigWindowsOf(ICollection<int> ids)
+        {
+            List<IntPtr> res = new List<IntPtr>();
+            WEnum cb = delegate(IntPtr h, IntPtr l)
+            {
+                try
+                {
+                    if (!ids.Contains(GameFreeze.WindowPid(h)) || !IsWindowVisible(h) || GetWindow(h, 4) != IntPtr.Zero || IsIconic(h)) return true;
+                    WRect r;
+                    if (!GetWindowRect(h, out r)) return true;
+                    if (r.R - r.L >= 200 && r.B - r.T >= 120) res.Add(h);
+                }
+                catch (Exception) { }
+                return true;
+            };
+            try { EnumWindows(cb, IntPtr.Zero); }
+            catch (Exception) { }
+            GC.KeepAlive(cb);
+            return res;
+        }
+
+        bool RelatedToTracked(int id)
+        {
+            try
+            {
+                string pe = ProcPath.Of(id);
+                if (string.IsNullOrEmpty(pe)) return false;
+                foreach (int t in new List<int>(watchTracked))
+                {
+                    string te = ProcPath.Of(t);
+                    if (string.IsNullOrEmpty(te)) continue;
+                    string d = Path.GetDirectoryName(te);
+                    if (string.IsNullOrEmpty(d) || d.Length <= 3) continue;
+                    if (pe.StartsWith(d.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return true;
+                }
+            }
+            catch (Exception) { }
+            return false;
+        }
+
+        // v2.88.0: while a game runs (every second): (1) a new big window of a tracked program is "the newest window of the game" (a launcher that shows the real game itself),
+        // (2) every 2nd second a new program with a window that sits in the folder of a tracked program, or opened a big window within 2 minutes of the last tracked one, is the game.
+        void LateScan()
+        {
+            try
+            {
+                TrackedDiff();   // v2.92.0
+                if (watchExitAsked || !watchSeen || watchTracked.Count == 0) return;
+                IntPtr real = RealGameWindow();
+                if (real != IntPtr.Zero)
+                {
+                    int rid = GameFreeze.WindowPid(real);
+                    if (watchTracked.Add(rid))   // v2.89.0: whatever the baseline or the 150 s limit said before
+                    {
+                        NoteTracked(rid);
+                        watchWins.Add(real);
+                        watchLastWin = real;
+                        Log.Write("Tracking process: " + ProcNameOfWindow(real) + " (" + rid.ToString(CultureInfo.InvariantCulture) + ") is the real game in its launcher's folder");
+                        RememberScalerExe(rid);
+                        ScalerFrontGame();
+                        FrontNewGame();
+                        return;
+                    }
+                    RealWindowGuard(real);   // v2.90.0
+                }
+                List<IntPtr> wins = BigWindowsOf(watchTracked);
+                ScalerNewWindows(wins);   // v2.120.0
+                IntPtr fresh = IntPtr.Zero;
+                foreach (IntPtr h in wins) if (watchWins.Add(h)) fresh = h;
+                if (watchWins.Count > 64) watchWins.RemoveWhere(delegate(IntPtr h) { return !GameFreeze.WindowAlive(h); });
+                if (fresh != IntPtr.Zero && real != IntPtr.Zero && GameFreeze.WindowPid(fresh) != GameFreeze.WindowPid(real)) fresh = IntPtr.Zero;
+                if (fresh != IntPtr.Zero && watchWinsKnown)
+                {
+                    watchLastWin = fresh;
+                    Log.Write("New window of the game: " + ProcNameOfWindow(fresh) + " [" + GameFreeze.ClassOf(fresh) + "], bringing it forward");
+                    FrontNewGame();
+                }
+                watchWinsKnown = true;
+                if ((++lateScanTick & 1) != 0) return;
+                DateTime nowU = DateTime.UtcNow;
+                foreach (Process p in Process.GetProcesses())
+                {
+                    try
+                    {
+                        int id = p.Id;
+                        if (id == selfPid || watchBase.Contains(id) || watchTracked.Contains(id) || lateSkip.Contains(id)) continue;
+                        DateTime first;
+                        if (!lateFirstSeen.TryGetValue(id, out first)) { first = nowU; lateFirstSeen[id] = first; }
+                        if ((nowU - first).TotalSeconds > 150) { lateSkip.Add(id); lateFirstSeen.Remove(id); continue; }
+                        string n = p.ProcessName;
+                        if (WatchIgnore.Contains(n) || IsSetupHelper(n) || n.Equals("nvngx_update", StringComparison.OrdinalIgnoreCase) || (n.Equals("LosslessScaling", StringComparison.OrdinalIgnoreCase) && ScalerFile(watchFile)) || IsProtectedName(n) || IsSupportName(n)) { lateSkip.Add(id); continue; }
+                        IntPtr mw = p.MainWindowHandle;
+                        if (mw == IntPtr.Zero) continue;
+                        bool related = RelatedToTracked(id);
+                        if (!related && (nowU - watchLastTracked).TotalSeconds < 120)
+                        {
+                            WRect r;
+                            related = GetWindowRect(mw, out r) && r.R - r.L >= 400 && r.B - r.T >= 300;
+                        }
+                        if (!related) { lateSkip.Add(id); continue; }
+                        watchTracked.Add(id);
+                        NoteTracked(id);
+                        watchEmpty = 0;
+                        Log.Write("Tracking process: " + n + " (" + id.ToString(CultureInfo.InvariantCulture) + ") opened its window after the game's launcher, it is the game now");
+                        Log.Check("PASS", "Game tracking", "re-attached to the newest game window, '" + n + "'");
+                        RememberScalerExe(id);
+                        ScalerFrontGame();
+                        KeyShield.Arm(1500);
+                        FrontNewGame();
+                    }
+                    catch (Exception) { }
+                    finally { p.Dispose(); }
+                }
+            }
+            catch (Exception ex) { Log.Debug("Late window scan: " + ex.Message); }
         }
 
         // Everything the watch tracked is gone, but a process it started is still alive: the launcher handed over to the real game, whose window is not up yet.
@@ -21769,20 +29001,39 @@ namespace GameLauncher
         {
             if (cfg.AfterLaunch == "Close") return;
             int gen = ++frontGameGen;
+            frontWait = 0;
             RunAfter(600, delegate { FrontGameStep(gen, 0); });
         }
 
         void FrontGameStep(int gen, int n)
         {
-            if (gen != frontGameGen || IsDisposed || exitOpen || cardPending || launching || !ActiveNow()) return;
-            IntPtr w = GameFreeze.FindWindow(new List<int>(watchTracked));
+            if (gen != frontGameGen || IsDisposed || exitOpen || cardPending || !ActiveNow()) return;
+            if (OpenLauncherDialog() != null) return;   // v2.88.0: Settings or another card of the launcher is open: it is not taken away
+            if (launching)   // v2.88.0: the Launching card is still up: wait for it instead of giving up
+            {
+                if (++frontWait < 24) RunAfter(500, delegate { FrontGameStep(gen, n); });
+                return;
+            }
+            List<int> fids = new List<int>(watchTracked);
+            IntPtr w = IntPtr.Zero;
+            IntPtr rw0 = RealGameWindow();   // v2.90.0: the real game window first, the newest window of the game next
+            if (rw0 != IntPtr.Zero && GameFreeze.WindowAlive(rw0)) w = rw0;
+            else if (watchLastWin != IntPtr.Zero && GameFreeze.WindowAlive(watchLastWin)) w = watchLastWin;   // v2.88.0: the newest window, not the one on top or the largest
+            if (w == IntPtr.Zero) w = NewestGameWindow(fids);
+            if (w == IntPtr.Zero) w = GameFreeze.FindWindow(fids);
             if (w == IntPtr.Zero)
             {
                 if (n < 6) RunAfter(500, delegate { FrontGameStep(gen, n + 1); });
                 return;
             }
             if (Native.IsForeground(w)) return;
-            if (!FocusIsOurs()) { Log.Debug("New game window: the focus is on another program, not taking it"); return; }
+            string fcls = GameFreeze.ClassOf(KeyProbe.Foreground());
+            if (fcls == "XamlExplorerHostIslandWindow" || fcls == "MultitaskingViewFrame" || fcls == "ForegroundStaging")
+            {
+                if (n < 12) RunAfter(400, delegate { FrontGameStep(gen, n + 1); });   // never fight the Windows task switcher
+                return;
+            }
+            if (!FocusIsOurs()) Log.Debug("New game window: the focus was on another program, bringing the game forward anyway");   // v2.88.0: no matter what (was: not taking the focus)
             if (!Native.IsResponsive(w, 120))
             {
                 // v2.54.0: the window is still loading and not answering: asking it for the focus would freeze this launcher until it does (3 s in the v2.51 log). Ask again shortly.
@@ -22032,6 +29283,7 @@ namespace GameLauncher
                 if (sig != playingSig)
                 {
                     playingSig = sig;
+                    UpdateHints();   // v2.78.0: Y  Close appears on Home while a game is open
                     bool wasOn = category == CategoryTabs.PlayingKey;
                     Game keep = grid.FocusedGame;
                     RefreshCategories();   // adds, removes or recounts the tab (and shows / hides the tab line)
@@ -22098,6 +29350,7 @@ namespace GameLauncher
             {
                 if (IsDisposed) return;
                 bool frozenChanged = false;
+                bool goneAny = false;
                 for (int i = parkedGames.Count - 1; i >= 0; i--)
                 {
                     ParkedGame p = parkedGames[i];
@@ -22105,8 +29358,10 @@ namespace GameLauncher
                     parkedGames.RemoveAt(i);
                     if (p.Suspended) { GameFreeze.Resume(p.Procs); frozenChanged = true; }   // what the game left behind must not stay frozen
                     Log.Write("Parked game is gone: " + p.Name);
+                    goneAny = true;
                 }
                 if (frozenChanged) SaveFrozen();
+                if (goneAny && scalerOwned && !launching && !watchTimer.Enabled && watchTracked.Count == 0) CloseScalerWithGame();   // v2.81.0: the last game was closed from the exit card: Lossless Scaling goes with it
                 RefreshRunState();
             }
             catch (Exception ex) { Log.Write("Park check: " + ex.Message); }
@@ -22348,7 +29603,7 @@ namespace GameLauncher
             try
             {
                 foreach (ParkedGame pk in new List<ParkedGame>(parkedGames))
-                    if (!pk.Suspended && !pk.Background && cfg.GoToLauncherSuspends && !string.Equals(pk.FileName, next.FileName, StringComparison.OrdinalIgnoreCase))
+                    if (!pk.Suspended && !pk.Background && PausesGame(pk.FileName) && !string.Equals(pk.FileName, next.FileName, StringComparison.OrdinalIgnoreCase))
                         PauseLater(pk);
                 string keep = HomeOf(next);
                 HashSet<int> owned = OwnedIds();
@@ -22424,7 +29679,7 @@ namespace GameLauncher
             pk.Roots.Add(root);
             if (AddParked(pk) != pk) return;   // already listed: nothing to pause twice
             Log.Write("One game at a time: " + g.Name + " was running outside the launcher's tracking");
-            if (cfg.GoToLauncherSuspends) PauseLater(pk);
+            if (PausesGame(g.FileName)) PauseLater(pk);
             RefreshRunState();
         }
 
@@ -22456,7 +29711,7 @@ namespace GameLauncher
                     {
                         if (IsActiveGame(g)) { watchTracked.Add(pid); return; }
                         if (!ActiveIsBackground()) GameFreeze.Minimize(new List<int>(watchTracked));
-                        if (!ParkActiveNow(!ActiveIsBackground() && cfg.GoToLauncherSuspends) && !ParkActiveNow(false)) return;
+                        if (!ParkActiveNow(!ActiveIsBackground() && PausesGame(watchFile)) && !ParkActiveNow(false)) return;
                     }
                     lateName = g.Name;
                     lateFile = g.FileName;
@@ -22643,7 +29898,7 @@ namespace GameLauncher
             try
             {
                 GameFreeze.Minimize(new List<int>(watchTracked));
-                if (showLauncher) BringLauncherBack("Pausing " + name + "\u2026");
+                if (showLauncher) BringLauncherBack("Pausing " + name + "");
                 RunAfter(450, delegate { FinishSuspend(name); });
             }
             catch (Exception ex)
@@ -22665,6 +29920,8 @@ namespace GameLauncher
             if (ParkActiveNow(true))
             {
                 grid.ShowToast(name + " paused");
+                SwitchEnd("the game was paused");   // v2.92.1
+                ScalerPauseWithGame(suspendedFile);   // v2.81.1: Lossless Scaling closes while the game is paused
                 suspendGuardFile = suspendedFile;
                 suspendGuardUntil = unchecked(Environment.TickCount + 250) | 1;
             }
@@ -22760,7 +30017,7 @@ namespace GameLauncher
             if (!ActiveNow() || IsActiveGame(g) || ActiveIsBackground() || IsBackgroundApp(g.Name, g.FileName, new List<int>())) return "Resume game";
             string cur = string.IsNullOrEmpty(watchName) ? "current game" : watchName;
             if (cur.Length > 18) cur = cur.Substring(0, 17) + "\u2026";
-            return "Pause " + cur + " and resume\u2026";
+            return "Pause " + cur + " and resume";
         }
 
         bool FinishResume(Game g, ParkedGame pk)
@@ -22776,7 +30033,7 @@ namespace GameLauncher
             }
             catch (Exception ex) { Log.Write("After resume: " + ex.Message); }
             List<int> ids = new List<int>(watchTracked);
-            GameFreeze.Restore(ids);   // v2.49.1: the game's windows come back BEFORE the launcher steps aside, so the game is the next window in the stacking order (not Explorer / Chrome)
+            GameFreeze.Restore(RestoreIdsFor(ids));   // v2.93.0: only the real game window of a launcher-style game. v2.49.1: the game's windows come back BEFORE the launcher steps aside, so the game is the next window in the stacking order (not Explorer / Chrome)
             if (cfg.AfterLaunch == "Minimize" && WindowState != FormWindowState.Minimized) Handoff(ids, ++secureGen, 0);
             else { HideLaunchCard(); FrontLater(ids); }
             return true;
@@ -22788,7 +30045,7 @@ namespace GameLauncher
             int gen = ++secureGen;
             RunAfter(250, delegate
             {
-                GameFreeze.Restore(ids);
+                GameFreeze.Restore(RestoreIdsFor(ids));   // v2.93.0
                 SecureGameFocus(ids, IntPtr.Zero, gen, 0, 0);   // v2.49.1: checked and repeated until the game is really in front
             });
         }
@@ -22803,7 +30060,8 @@ namespace GameLauncher
         {
             if (gen != secureGen || IsDisposed) return;
             if (n == 0) { KeyShield.Arm(4000); switchUntil = unchecked(Environment.TickCount + 2000) | 1; }
-            IntPtr w = MainWindowOf(ids);
+            IntPtr w = NewestGameWindow(ids);   // v2.93.0: the real game window first (MainWindowOf could pick the game's launcher)
+            if (w == IntPtr.Zero) w = MainWindowOf(ids);
             if (n < 20 && (w == IntPtr.Zero || IsIconic(w) || GameFreeze.IsFrozenWindow(w)))
             {
                 if (w != IntPtr.Zero && IsIconic(w)) ShowWindowAsync(w, 4);
@@ -22833,6 +30091,7 @@ namespace GameLauncher
                 if (n == 0)
                 {
                     secureMouse = Cursor.Position;
+                    SwitchBegin("focus check");   // v2.92.0: one [switch] block per launch / switch / resume
                     secureFollows = false;
                     foreach (int id in ids) if (watchTracked.Contains(id)) secureFollows = true;
                 }
@@ -22849,7 +30108,8 @@ namespace GameLauncher
                     if (t != IntPtr.Zero) FlashWindow(t, true);
                     return;
                 }
-                IntPtr w = MainWindowOf(ids);
+                IntPtr w = NewestGameWindow(ids);   // v2.88.0: the newest window of the game first, then the largest
+                if (w == IntPtr.Zero) w = MainWindowOf(ids);
                 if (w == IntPtr.Zero && GameFreeze.WindowAlive(prefer)) w = prefer;
                 if (w == IntPtr.Zero)
                 {
@@ -22863,13 +30123,16 @@ namespace GameLauncher
                     RunAfter(300, delegate { SecureGameFocus(ids, prefer, gen, n + 1, 0); });   // v2.52.0: never fight the Windows task switcher
                     return;
                 }
-                bool inFront = fg == w || (fg != IntPtr.Zero && ids.Contains(GameFreeze.WindowPid(fg)));
+                bool inFront = fg == w || (fg != IntPtr.Zero && ids.Contains(GameFreeze.WindowPid(fg))) || SameProgramInFront(fg, ids);
+                if (inFront && fg != w && HelperWindow(fg)) inFront = false;   // v2.123.7
+                if (inFront && fg != w && OlderGameWindow(fg, w)) inFront = false;   // v2.88.0: the game's launcher in front is not the game in front   // v2.78.1: also a window of another process of the game's own program
                 if (inFront && !IsIconic(w))
                 {
                     if (okCount >= 1)
                     {
                         KeyShield.Arm(0);
-                        Log.Write("Game is in front (check " + (n + 1).ToString(CultureInfo.InvariantCulture) + ", window " + GameFreeze.ClassOf(w) + ")");
+                        Log.Write("Game is in front (check " + (n + 1).ToString(CultureInfo.InvariantCulture) + ", window " + GameFreeze.ClassOf(w) + ", program " + ProcNameOfWindow(w) + ")");
+                        ScalerWatchStart();   // v2.81.3
                         return;
                     }
                     RunAfter(300, delegate { SecureGameFocus(ids, prefer, gen, n + 1, okCount + 1); });
@@ -22877,7 +30140,8 @@ namespace GameLauncher
                 }
                 if (n == 0 || okCount > 0) Log.Write("Game window was not in front: " + ProcNameOfWindow(fg) + " had the focus; bringing the game forward");
                 if (fg != IntPtr.Zero && GameFreeze.IsFrozenPid(GameFreeze.WindowPid(fg))) GameFreeze.MinimizeOne(fg);   // v2.49.5: a frozen game's window that kept the focus goes to the taskbar (posted, never waited for)
-                if (GameFreeze.AnyMinimized(ids)) GameFreeze.Restore(ids);
+                List<int> rids = RestoreIdsFor(ids);   // v2.93.0
+                if (GameFreeze.AnyMinimized(rids)) GameFreeze.Restore(rids);
                 int began = Environment.TickCount;
                 if (IsIconic(w)) ShowWindowAsync(w, 9);
                 Native.ForceForeground(w);
@@ -22886,6 +30150,28 @@ namespace GameLauncher
                 RunAfter(n < 10 ? 250 : 500, delegate { SecureGameFocus(ids, prefer, gen, n + 1, 0); });
             }
             catch (Exception ex) { Log.Write("Game focus check: " + ex.Message); }
+        }
+
+        // v2.78.1: a window of another process of the same program as the game (a game that started through its own launcher, or runs as two processes of one exe) counts as the game being in front.
+        // Before, only the tracked process ids counted, so the launcher kept pulling the game forward until it gave up (v2.76.1 log, 15:38: focus fefw-launcher [Tauri Window], game window Tauri Window).
+        // Never true for this launcher, for Windows' own shells or for the known helper programs (IsProtectedName), so a real stray window is still pushed back.
+        bool SameProgramInFront(IntPtr fg, List<int> ids)
+        {
+            try
+            {
+                if (fg == IntPtr.Zero || ids == null) return false;
+                int fp = GameFreeze.WindowPid(fg);
+                if (fp == 0 || fp == selfPid) return false;
+                string fn = ProcNameOfWindow(fg);
+                if (IsProtectedName(fn)) return false;
+                foreach (int id in ids)
+                {
+                    try { using (Process p = Process.GetProcessById(id)) if (string.Equals(p.ProcessName, fn, StringComparison.OrdinalIgnoreCase)) return true; }
+                    catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
+            return false;
         }
 
         static string ProcNameOfWindow(IntPtr h)
@@ -22903,7 +30189,8 @@ namespace GameLauncher
         void FrontGame(List<int> ids, string name)
         {
             Log.Write("Switch to " + name);
-            GameFreeze.Restore(ids);
+            if (scalerPending != null && !launching && !exitFlowBusy) { scalerApplyGen++; ScalerApplyNow(scalerPending); }   // v2.123.7: apply a change BEFORE the game is scaled, not on top of it
+            GameFreeze.Restore(RestoreIdsFor(ids));   // v2.93.0
             IntPtr w = GameFreeze.FindWindow(ids);
             if (cfg.AfterLaunch == "Minimize" && WindowState != FormWindowState.Minimized) Handoff(ids, ++secureGen, 0);
             else SecureGameFocus(ids, w, ++secureGen, 0, 0);
@@ -22916,11 +30203,11 @@ namespace GameLauncher
             List<string> names = new List<string>();
             try
             {
-                if (ActiveNow() && !ActiveIsBackground() && !string.Equals(watchFile, nextFile, StringComparison.OrdinalIgnoreCase))
+                if (ActiveNow() && !ActiveIsBackground() && PausesGame(watchFile) && !string.Equals(watchFile, nextFile, StringComparison.OrdinalIgnoreCase))
                     names.Add(string.IsNullOrEmpty(watchName) ? "The game" : watchName);
-                if (freezeOthers && cfg.GoToLauncherSuspends)
+                if (freezeOthers)
                     foreach (ParkedGame pk in parkedGames)
-                        if (!pk.Suspended && !pk.Background && !string.Equals(pk.FileName, nextFile, StringComparison.OrdinalIgnoreCase)
+                        if (!pk.Suspended && !pk.Background && PausesGame(pk.FileName) && !string.Equals(pk.FileName, nextFile, StringComparison.OrdinalIgnoreCase)
                             && LiveRoots(pk).Count > 0 && !names.Contains(pk.Name))
                             names.Add(pk.Name);
             }
@@ -22947,16 +30234,17 @@ namespace GameLauncher
             }
             string who = running.Count == 1 ? running[0] : Num(running.Count) + " running games";
             int choice = 1;   // 0 = suspend, 1 = cancel (v2.49.10: one game at a time)
-            try
+            if (!cfg.AskBeforePause) { choice = 0; Log.Write("Pausing " + who + " without asking (Settings > Play > Pausing games)"); }   // v2.78.3
+            else try
             {
-                string[] labels = { "Pause " + who + " first", "Cancel" };
+                string[] labels = { running.Count == 1 ? "Pause it and start" : "Pause them and start", "Cancel" };   // v2.78.2: the name is in the title already; short labels never get cut
                 string[] descs =
                 {
-                    running.Count == 1 ? "Freezes it so " + next + " can start. Resume it from its tile." : string.Join(", ", running.ToArray()),
-                    running.Count == 1 ? "Keep playing " + running[0] + "." : "Keep the games that are running."
+                    running.Count == 1 ? "It waits where it is. Resume it any time from Home." : "They wait where they are: " + string.Join(", ", running.ToArray()),
+                    "Stay in the launcher. Nothing changes."
                 };
                 string[] glyphs = { "\uE769", "\uE711" };
-                using (ChoiceCardForm f = new ChoiceCardForm("Starting " + next, running.Count == 1 ? who + " is still running" : "Other games are still running", labels, descs, glyphs, 0, 1, -1, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
+                using (ChoiceCardForm f = new ChoiceCardForm("Starting " + next, running.Count == 1 ? who + " is still open" : Num(running.Count) + " games are still open", labels, descs, glyphs, 0, 1, -1, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
                 using (Scrim.Over(this))
                 {
                     f.ShowDialog(this);
@@ -22970,7 +30258,7 @@ namespace GameLauncher
                 Log.Write("Launch cancelled: " + who + (running.Count == 1 ? " is" : " are") + " still running");
                 return false;
             }
-            if (active && !ActiveIsBackground())
+            if (active && !ActiveIsBackground() && PausesGame(watchFile))
             {
                 pendingPark = 1;
                 GameFreeze.Minimize(new List<int>(watchTracked));   // its windows go to the taskbar now; the freeze follows when the launch starts
@@ -23016,10 +30304,10 @@ namespace GameLauncher
             WinTimer watchdog = null;
             try
             {
-                string[] labels = { "Start " + g.Name + " anyway", "Keep waiting for " + cur };
-                string[] descs = { "Only one game runs at a time: the one that opens last takes over.", cur + " is still opening." };
+                string[] labels = { "Start anyway", "Keep waiting" };   // v2.78.2: short labels; the names are in the header and the title
+                string[] descs = { "Opens it now. The game that opens last takes over.", "Stay here until " + cur + " has opened." };
                 string[] glyphs = { "\uE768", "\uE711" };
-                using (ChoiceCardForm f = new ChoiceCardForm("Starting " + g.Name, cur + " is still starting", labels, descs, glyphs, 1, 1, -1, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
+                using (ChoiceCardForm f = new ChoiceCardForm("Starting " + g.Name, cur + " is still opening", labels, descs, glyphs, 1, 1, -1, Native.Dpi(this) / 96f, Screen.FromControl(this).Bounds))
                 using (Scrim.Over(this))
                 {
                     watchdog = new WinTimer();
@@ -23100,6 +30388,7 @@ namespace GameLauncher
         // The launching card was cancelled: forget what was prepared.
         void CancelPending()
         {
+            ScalerTop(false);   // v2.81.6
             resumeTarget = null;
             if (pendingPark == 1) GameFreeze.Restore(new List<int>(watchTracked));
             pendingPark = 0;
@@ -23120,7 +30409,7 @@ namespace GameLauncher
             }
             catch (Exception ex) { Log.Write("Close game card failed: " + ex.Message); }
             if (!yes) return;
-            if (IsActiveGame(g)) { ExitGameNow(); grid.ShowToast("Closing " + g.Name + "\u2026"); return; }
+            if (IsActiveGame(g)) { ExitGameNow(); grid.ShowToast("Closing " + g.Name + ""); return; }
             ParkedGame pk = FindParked(g);
             if (pk == null) return;
             List<int> roots = LiveRoots(pk);
@@ -23135,7 +30424,7 @@ namespace GameLauncher
             HashSet<int> baseCopy = new HashSet<int>(watchBase);
             Log.Write("Close game: closing " + pk.Name + " (parked), " + roots.Count.ToString(CultureInfo.InvariantCulture) + " tracked process(es)");
             ThreadPool.QueueUserWorkItem(delegate { ExitGameWorker(roots, baseCopy); });
-            grid.ShowToast("Closing " + g.Name + "\u2026");
+            grid.ShowToast("Closing " + g.Name + "");
         }
 
         void SuspendFromMenu(Game g)
@@ -23148,6 +30437,8 @@ namespace GameLauncher
         void RestoreLauncher()
         {
             if (exitingAll) { watchTracked.Clear(); watchTimer.Stop(); return; }   // v2.47.0: the games are being closed for the exit: nothing to bring back
+            bool scalerBack = scalerOwned;   // v2.80.3: Lossless Scaling (and maybe Steam) were opened for this game: bring the launcher forward and close Lossless Scaling
+            CloseScalerWithGame();
             returnShieldUntil = unchecked(Environment.TickCount + 800) | 1;   // v2.49.3
             ClearKin();
             HideProgress();
@@ -23161,8 +30452,8 @@ namespace GameLauncher
                 watchTracked.Clear();
                 watchEmpty = 0;
                 watchTimer.Stop();
-                Log.Write("Game exited" + (asked ? ", bringing the launcher forward" : ""));
-                if (!asked || IsDisposed) return;
+                Log.Write("Game exited" + ((asked || scalerBack) ? ", bringing the launcher forward" : ""));
+                if ((!asked && !scalerBack) || IsDisposed) return;
             }
             bool shortRun = !quiet && !asked && (DateTime.UtcNow - watchFirst).TotalSeconds < 20;   // an exit you asked for is never a hand-off
             watchTracked.Clear();
@@ -23269,6 +30560,10 @@ namespace GameLauncher
         {
             Log.Verbose = cfg.Debug || cfg.Perf;
             Log.TestOn = cfg.TestLog;
+            Log.Deep = cfg.DeepTrace;
+            WinTrace.Start();   // v2.91.0: writes [win] lines while the detailed log or the startup self-check is on
+            ScaleEvent.Set(cfg.ScalerChime, ScalerChimeNow);   // v2.123.4: the hook chime at the moment the scaling starts
+            if (Log.Deep) Deep.StartInfoOnce();   // v2.92.0
             TileGrid.UseVsyncLoop = cfg.SmoothScroll;
             Sfx.Enabled = cfg.Sounds;
             Scrim.Enabled = cfg.DimDialogs;
@@ -23279,8 +30574,9 @@ namespace GameLauncher
             int glyphNow = Glyphs.FromName(cfg.GlyphSet);
             if (glyphNow != Glyphs.Style) Log.Write("Button glyphs: " + Glyphs.NameOf(glyphNow));
             Glyphs.Style = glyphNow;   // hint bar, tab badges and dialog hints are redrawn by the Invalidate at the end
-            Theme.TextScale = cfg.TextSize == "Small" ? 1.2f : (cfg.TextSize == "Large" ? 1.7f : 1.4f);   // v2.66.0: Small 1.2, Normal 1.4 (the default), Large 1.7 (before: 1.0 / 1.2 / 1.45, too small to read comfortably on a handheld screen)
+            Theme.TextScale = cfg.TextSize == "Small" ? 1.0f : (cfg.TextSize == "Large" ? 1.4f : 1.2f);   // v2.123.10: Small 1.0, Normal 1.2 (the default; it was Small), Large 1.4 (it was Normal); the old Large (1.7) is gone.   // v2.66.0: Small 1.2, Normal 1.4 (the default), Large 1.7 (before: 1.0 / 1.2 / 1.45, too small to read comfortably on a handheld screen)
             Backdrop.Dim = cfg.BgDim;
+            Theme.TextShadow = cfg.TextShadow;
             Theme.ApplyMode(cfg.ColorMode);   // Dark / Light / System: the palette is rewritten here, everything else reads it when it paints
             if (reloadBg)
             {
@@ -23290,14 +30586,27 @@ namespace GameLauncher
             else Backdrop.Rebuild();
             Theme.ApplyAccent(cfg.Accent);   // after the picture is loaded, so "Wallpaper" can use its colour
             titleFont.Dispose(); countFont.Dispose(); clockFont.Dispose();
-            titleFont = new Font("Segoe UI Semibold", 17f * Theme.TextScale);
-            countFont = new Font("Segoe UI", 11f * Theme.TextScale);
-            clockFont = new Font("Segoe UI", 11f * Theme.TextScale);
-            grid.Compact = cfg.Layout == "Compact";
+            titleFont = AppFont.Make(AppFont.Semibold, 17f * Theme.TextScale);
+            countFont = AppFont.Make(AppFont.Regular, 11f * Theme.TextScale);
+            clockFont = AppFont.Make(AppFont.Regular, 11f * Theme.TextScale);
+            string pinKey = LibraryData.PinKeyFor(cfg.Layout);   // v2.122.0: the other layout has its own pins
+            if (lib.PinKey != pinKey)
+            {
+                lib.PinKey = pinKey;
+                foreach (Game pg in all) pg.Pin = lib.GetLong(pg.FileName, pinKey, 0);
+            }
+            grid.Spotlight = cfg.Layout == "Spotlight";   // v2.103.0
+            grid.Marquee = cfg.Layout == "Marquee";      // v2.105.0
+            grid.HomeSlots = HomeCardsCap();             // v2.104.0
+            Backdrop.BarClear = grid.Spotlight || grid.Marquee;          // v2.103.0: the header bar is see-through in Spotlight
             grid.ApplyTextScale();
             grid.ReflowView();
-            string layoutNow = cfg.Layout == "Compact" ? "Compact" : "Immersive";
-            if (loggedLayout != null && loggedLayout != layoutNow) Log.Write("Layout changed: " + loggedLayout + " -> " + layoutNow + " (" + grid.LayoutInfo() + ")");
+            string layoutNow = AppInfo.LayoutName(AppInfo.LayoutIndex(cfg.Layout));
+            if (loggedLayout != null && loggedLayout != layoutNow)
+            {
+                if (category == CategoryTabs.PlayingKey) ApplyFilterSort();   // v2.104.0: the two layouts show a different number of pinned / recent games on Home
+                Log.Write("Layout changed: " + loggedLayout + " -> " + layoutNow + " (" + grid.LayoutInfo() + ")");
+            }
             loggedLayout = layoutNow;
             search.ApplyTextScale();
             search.RefreshColors();
@@ -23310,6 +30619,7 @@ namespace GameLauncher
 
         void ToggleSort()
         {
+            if (category == CategoryTabs.PlayingKey) { grid.ShowToast("Home keeps your pinned order. Sorting works on the other tabs"); return; }   // v2.77.0: Home is never sorted
             cfg.Sort = cfg.Sort == "Name" ? "Recent" : (cfg.Sort == "Recent" ? "Favorites" : "Name");
             UpdateSortTip();
             ApplyFilterSort();
@@ -23329,10 +30639,12 @@ namespace GameLauncher
         // The bottom hint bar (pad only). LB / RB change the tab while the tab line exists, otherwise they page.
         void UpdateHints()
         {
+            bool anyOpen = false;   // v2.78.0: Home offers Y  Close only while a game is running or paused
+            foreach (Game hg in all) if (hg.RunState != 0) { anyOpen = true; break; }
             grid.HintHeader = padOn ? "D-pad  Move     A  Select" + (tabs.Visible ? "     LB / RB  Tabs" : "") + "     B  Back" : null;
             grid.HintFooter = padOn ? "D-pad  Move     A  Open     B  Back" : null;
             grid.HintShort = padOn ? "A  Select     B  Back     X  Favorite     LT  Exit" : null;
-            grid.HintText = padOn ? "A  Select     B  Back     X  Favorite     Start  Menu     Y  Sort     LT  Exit     RT  Search     LB / RB  " + (tabs.Visible ? "Tabs" : "Page") + "     Back  Settings" : null;
+            grid.HintText = padOn ? "A  Select     B  Back     X  Favorite     Start  Menu     " + (category == CategoryTabs.PlayingKey ? (anyOpen ? "Y  Close     " : "") : "Y  Sort     ") + "LT  Exit     RT  Search     LB / RB  " + (tabs.Visible ? "Tabs" : "Page") + "     Back  Settings" : null;
             grid.Invalidate();
             Invalidate(HeaderRect());
         }
@@ -23549,6 +30861,17 @@ namespace GameLauncher
             ShowMenuAt(fg, grid.FocusedScreenPoint());
         }
 
+        // v2.99.5: the right stick scrolls the window that is in front (Settings), if it can scroll
+        void OnPadStick(int ry)
+        {
+            if (cardPending || progressCard != null || Switching) return;
+            IPadScroll ps = Form.ActiveForm as IPadScroll;
+            if (ps == null) return;
+            RevealForm fading = ps as RevealForm;
+            if (fading != null && fading.Leaving) return;
+            ps.PadScroll(ry);
+        }
+
         void OnPad(PadBtn b)
         {
             OskForm.PadLast = true;
@@ -23570,6 +30893,7 @@ namespace GameLauncher
             }
             if (launching) { if (b == PadBtn.B) CancelLaunch(); return; }
             if (minimizing) return;
+            if (grid.NavPaused) { grid.NavRefused(); return; }   // v2.123.2: artwork is downloading: no button does anything
             // v2.28.3: just after a menu or card closed, the activation buttons do nothing (the tail of the press that closed it); moving and Back still work
             if (InputShield.Active && b != PadBtn.B && b != PadBtn.Up && b != PadBtn.Down && b != PadBtn.Left && b != PadBtn.Right && b != PadBtn.LB && b != PadBtn.RB) return;
             if (b == PadBtn.B) { GoBack(); return; }
@@ -23600,7 +30924,14 @@ namespace GameLauncher
                 case PadBtn.Start:
                     if (zone == 0 && grid.FooterIndex < 0) ShowFocusedMenu();   // not while a header or footer button is selected
                     break;
-                case PadBtn.Y: ToggleSort(); break;
+                case PadBtn.Y:
+                    if (category != CategoryTabs.PlayingKey) ToggleSort();   // v2.77.0: nothing to sort on Home
+                    else if (zone == 0 && grid.FooterIndex < 0 && !exitFlowBusy)   // v2.78.0: on Home Y closes the selected game when it is running or paused (the same Close game card as the menu)
+                    {
+                        Game yg = grid.FocusedGame;
+                        if (yg != null && yg.RunState != 0) { Sfx.Select(); CloseGameFromMenu(yg); }
+                    }
+                    break;
                 case PadBtn.LT:
                     if (zone == 1) LeaveHeader();
                     grid.ToggleFooter();
@@ -23625,13 +30956,15 @@ namespace GameLauncher
                 { padCursor.Hide(); playingJumpTouched = true; }   // navigating with the keyboard: hide the mouse pointer until the mouse moves (v2.65.0: and the jump back to a game is dropped)
             if (launching) { if (keyData == Keys.Escape) CancelLaunch(); return true; }
             if (cardPending || progressCard != null || Switching) return true;   // v2.44.0
+            if (grid.NavPaused && !search.Box.Focused && (keyData & (Keys.Control | Keys.Alt)) == 0 && zone == 1
+                && (navKey == Keys.Left || navKey == Keys.Right || navKey == Keys.Up || navKey == Keys.Down)) { grid.NavRefused(); return true; }   // v2.123.1
             if (zone == 1 && !search.Box.Focused && HeaderKey(keyData)) return true;
             if (keyData == Keys.Escape && GoBack()) return true;
             if (keyData == Keys.Apps || keyData == (Keys.Shift | Keys.F10)) { ShowFocusedMenu(); return true; }
-            if (keyData == Keys.Tab && !search.Box.Focused) { if (zone == 1) LeaveHeader(); grid.ToggleFooter(); return true; }
+            if (keyData == Keys.Tab && !search.Box.Focused) { if (grid.NavPaused) { grid.NavRefused(); return true; } if (zone == 1) LeaveHeader(); grid.ToggleFooter(); return true; }
             if (keyData == (Keys.Control | Keys.Q)) { CloseApp(); return true; }
-            if (keyData == (Keys.Control | Keys.Tab)) { if (tabs.Visible) tabs.Step(1, true); return true; }
-            if (keyData == (Keys.Control | Keys.Shift | Keys.Tab)) { if (tabs.Visible) tabs.Step(-1, true); return true; }
+            if (keyData == (Keys.Control | Keys.Tab)) { if (grid.NavPaused) grid.NavRefused(); else if (tabs.Visible) tabs.Step(1, true); return true; }   // v2.123.1
+            if (keyData == (Keys.Control | Keys.Shift | Keys.Tab)) { if (grid.NavPaused) grid.NavRefused(); else if (tabs.Visible) tabs.Step(-1, true); return true; }
             if (keyData == (Keys.Control | Keys.F))
             {
                 search.Box.Focus();
@@ -23708,6 +31041,7 @@ namespace GameLauncher
                 try { Application.RemoveMessageFilter(echoGuard); } catch { }
                 try { Application.RemoveMessageFilter(clickBlock); } catch { }
                 try { Application.RemoveMessageFilter(keyGuard); } catch { }
+                try { if (fetchGate != null) Application.RemoveMessageFilter(fetchGate); } catch { }
                 frontTimer.Stop();
                 watchTimer.Stop();
                 launchTimer.Stop();
@@ -24145,6 +31479,13 @@ namespace GameLauncher
         [STAThread]
         static void Main(string[] args)
         {
+            // v2.122.0: started by "Restart as administrator": wait for the old copy to close before the single-copy check
+            int oldPid;
+            if (args.Length == 2 && args[0] == "--elevated-restart" && int.TryParse(args[1], out oldPid))
+            {
+                try { using (Process old = Process.GetProcessById(oldPid)) old.WaitForExit(60000); }
+                catch (Exception) { }   // already gone
+            }
             try
             {
                 ServicePointManager.SecurityProtocol = ServicePointManager.SecurityProtocol | (SecurityProtocolType)3072;
@@ -24184,6 +31525,7 @@ namespace GameLauncher
                 return;
             }
             Log.Write("---- start ---- GameLauncher " + AppInfo.Full + " | " + Environment.OSVersion + (Environment.Is64BitProcess ? " x64" : " x86") + " .NET " + Environment.Version);
+            Log.Write("Font: " + AppFont.State);   // v2.116.0
             XboxHome.Tidy();     // v2.55.1
             Updater.Cleanup();   // v2.29.0: the .old exe an update / rollback left behind, and a half-finished download
             Application.AddMessageFilter(new InputModeFilter());
