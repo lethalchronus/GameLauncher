@@ -1,6 +1,6 @@
 <div align="center">
 
-https://github.com/user-attachments/assets/5ebc332d-c4d5-41c3-b9ff-0ba73188cbba
+https://github.com/user-attachments/assets/c2c9f0bf-107b-4bed-bca6-1b7e209f933a
 
 # GameLauncher
 
