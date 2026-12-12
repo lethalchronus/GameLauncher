@@ -374,4 +374,6 @@ SimpleLauncher is free software released under the [MIT License](LICENSE). You a
 
 Artwork provided by [SteamGridDB](https://www.steamgriddb.com/) and its contributors. The artwork belongs to its creators and the game publishers, and is not part of this project.
 
-Steam, Epic Games, GOG, Ubisoft, Xbox, EA and other names belong to their owners. This project is an independent hobby project and is not affiliated with or endorsed by any of them.
+The optional per-game scaling feature works with [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/), a separate program by its own author. It is not included with SimpleLauncher, and you need your own copy to use it.
+
+Steam, Epic Games, GOG, Ubisoft, Xbox, EA, Lossless Scaling and other names belong to their owners. This project is an independent hobby project and is not affiliated with or endorsed by any of them.
