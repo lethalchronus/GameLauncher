@@ -1,6 +1,6 @@
 <div align="center">
 
-# SimpleLauncher
+https://github.com/user-attachments/assets/813781fb-2c20-4800-b492-a157b5592335
 
 **Your games, laid out like a console. One exe, one folder, nothing to install.**
 
